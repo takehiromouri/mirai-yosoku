@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MIRAIMA Phase 1 Prototype</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#007AFF;--blue-light:#E8F2FF;--blue-dark:#0055CC;
+  --orange:#FF9500;--orange-light:#FFF3E0;
+  --coin-blue:#4FC3F7;--point-gold:#FFB300;
+  --red:#FF3B30;--green:#34C759;
+  --gray-50:#FAFAFA;--gray-100:#F5F5F5;--gray-200:#EEEEEE;
+  --gray-300:#E0E0E0;--gray-400:#BDBDBD;--gray-500:#9E9E9E;
+  --gray-600:#757575;--gray-700:#616161;--gray-800:#424242;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg:0 4px 24px rgba(0,0,0,0.12);
+}
+html,body{
+  height:100%;overflow:hidden;
+  font-family:-apple-system,'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif;
+  color:#1a1a1a;background:#000;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;border:none;cursor:pointer;background:none}
+input,select{font-family:inherit;border:none;outline:none}
+
+/* ===== PHONE FRAME ===== */
+.phone{
+  width:393px;height:852px;
+  position:relative;margin:0 auto;
+  background:#fff;overflow:hidden;
+}
+@media(max-width:420px){.phone{width:100%;height:100vh;height:100dvh}}
+@media(min-width:421px){
+  body{display:flex;align-items:center;justify-content:center;background:#1a1a2e}
+  .phone{border-radius:40px;border:8px solid #333;margin:10px auto}
+}
+
+/* ===== SCOPE NOTES LAYER ===== */
+.scope-toggle{
+  position:fixed;top:12px;right:12px;z-index:9999;
+  padding:8px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  background:#FF9500;color:#fff;box-shadow:0 2px 12px rgba(255,149,0,0.4);
+  cursor:pointer;transition:all .2s;
+}
+.scope-toggle:hover{transform:scale(1.05)}
+.scope-toggle.active{background:#34C759}
+@media(max-width:420px){.scope-toggle{top:auto;bottom:90px;right:12px}}
+
+.scope-badge{
+  display:none;
+  position:absolute;top:4px;right:4px;z-index:80;
+  padding:3px 8px;border-radius:6px;font-size:9px;font-weight:700;
+  letter-spacing:0.5px;pointer-events:none;
+}
+.scope-badge.p1{background:#34C759;color:#fff}
+.scope-badge.p2{background:#FF9500;color:#fff}
+.scope-badge.deferred{background:#FF3B30;color:#fff}
+body.show-scope .scope-badge{display:block}
+
+.scope-overlay{
+  display:none;position:absolute;inset:0;z-index:70;
+  background:repeating-linear-gradient(45deg,rgba(255,0,0,0.03),rgba(255,0,0,0.03) 10px,transparent 10px,transparent 20px);
+  pointer-events:none;border:2px dashed rgba(255,0,0,0.3);border-radius:inherit;
+}
+body.show-scope .deferred-feature .scope-overlay{display:block}
+
+/* ===== SCREEN SYSTEM ===== */
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s;
+  transform:translateX(30px);
+  background:#fff;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.screen.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.screen.slide-out{opacity:0;transform:translateX(-30px)}
+
+/* ===== TOP BAR ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 8px;background:#fff;
+  position:sticky;top:0;z-index:50;min-height:52px;
+}
+.wallet-chips{
+  display:flex;gap:4px;align-items:center;
+  background:#F5F5F5;border-radius:20px;padding:6px 14px;
+  font-size:13px;font-weight:600;
+}
+.wallet-chips .p-icon{
+  width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(135deg,#FFD54F,#FF8F00);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:10px;font-weight:700;
+}
+.wallet-chips .c-icon{
+  width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(135deg,#4FC3F7,#0288D1);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:10px;font-weight:700;margin-left:8px;
+}
+.topbar-title{font-size:16px;font-weight:600}
+.topbar-icons{display:flex;gap:12px;align-items:center}
+.topbar-icons .icon-btn{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#666;border:1.5px solid #ddd;
+}
+.topbar-icons .icon-btn.no-border{border:none;font-size:22px}
+
+/* ===== BOTTOM TAB BAR ===== */
+.tabbar{
+  position:absolute;bottom:0;left:0;right:0;
+  display:flex;justify-content:space-around;align-items:flex-end;
+  background:#fff;border-top:1px solid #eee;
+  padding:6px 0 20px;z-index:100;
+}
+.tabbar .tab{
+  display:flex;flex-direction:column;align-items:center;
+  gap:2px;font-size:10px;color:#999;padding:4px 0;
+  flex:1;transition:all .2s;
+}
+.tabbar .tab.active{color:var(--blue)}
+.tabbar .tab .tab-icon{
+  width:40px;height:32px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;transition:all .2s;
+}
+.tabbar .tab.active .tab-icon{background:var(--blue-light);color:var(--blue)}
+
+/* ===== ONBOARDING ===== */
+.screen-splash{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mascot-large{width:200px;height:200px;margin-bottom:20px}
+
+.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:80px 32px 40px}
+.login-logo-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.login-buttons{width:100%;display:flex;flex-direction:column;gap:16px}
+.btn-google{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  width:100%;padding:16px;border-radius:28px;
+  border:1.5px solid #ddd;background:#fff;font-size:16px;font-weight:500;color:#333;
+}
+.btn-apple{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  width:100%;padding:16px;border-radius:28px;
+  background:#111;color:#fff;font-size:16px;font-weight:500;
+}
+.login-register{color:var(--blue);font-size:14px;font-weight:600;text-decoration:underline;margin-top:20px}
+.login-terms{font-size:11px;color:#999;text-align:center;margin-top:12px;line-height:1.6}
+.login-terms a{color:var(--blue)}
+.login-company{font-size:14px;font-weight:800;letter-spacing:2px;margin-top:32px;color:#111}
+
+/* Onboarding steps */
+.onboard-screen{display:flex;flex-direction:column;padding:20px 24px;min-height:100%}
+.step-dots{display:flex;justify-content:center;gap:6px;margin:16px 0 32px}
+.step-dots .dot{width:8px;height:8px;border-radius:4px;background:#ddd;transition:all .3s}
+.step-dots .dot.done{background:var(--blue);width:8px}
+.step-dots .dot.current{background:var(--blue);width:20px}
+.onboard-back{font-size:24px;color:#333;padding:4px;align-self:flex-start}
+.onboard-title{font-size:24px;font-weight:700;text-align:center;margin-bottom:16px}
+.onboard-subtitle{font-size:14px;color:#999;text-align:center;margin-bottom:32px}
+.onboard-input{
+  width:100%;padding:16px 20px;border-radius:12px;
+  background:#F5F5F5;font-size:16px;text-align:center;margin-bottom:16px;
+}
+.onboard-spacer{flex:1}
+.btn-next{
+  width:100%;padding:18px;border-radius:30px;
+  background:linear-gradient(135deg,#4FC3F7,#007AFF);
+  color:#fff;font-size:17px;font-weight:600;margin-bottom:8px;
+}
+.btn-skip{width:100%;padding:14px;color:#aaa;font-size:14px;text-align:center}
+.gender-options{display:flex;gap:12px;justify-content:center;margin-bottom:8px}
+.gender-btn{
+  padding:14px 28px;border-radius:12px;border:2px solid #E0E0E0;
+  font-size:16px;color:#555;transition:all .2s;
+}
+.gender-btn.selected{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.onboard-note{font-size:12px;color:#bbb;text-align:center;margin-top:8px}
+.avatar-area{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:24px}
+.avatar-circle{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,#E3F2FD,#BBDEFB);
+  display:flex;align-items:center;justify-content:center;font-size:32px;
+}
+.avatar-change-btn{
+  padding:8px 16px;border-radius:20px;border:1.5px solid var(--blue);
+  color:var(--blue);font-size:13px;
+}
+.permission-card{
+  background:#F5F5F5;border-radius:16px;padding:24px;text-align:center;margin-bottom:16px;
+}
+.permission-card .perm-text{font-size:15px;font-weight:500;margin-bottom:16px;line-height:1.5}
+.permission-card .perm-actions{display:flex;border-top:1px solid #ddd}
+.permission-card .perm-actions button{flex:1;padding:14px;font-size:15px}
+.perm-deny{color:var(--blue)}
+.perm-allow{color:var(--blue);font-weight:600}
+
+/* Loading & Bonus */
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%}
+.loading-percent{font-size:72px;font-weight:700;color:var(--blue);margin-bottom:16px}
+.loading-bar{width:240px;height:8px;background:#E0E0E0;border-radius:4px;overflow:hidden}
+.loading-bar-fill{height:100%;background:var(--blue);border-radius:4px;transition:width 1.5s ease}
+.loading-text{font-size:14px;color:#999;margin-top:12px}
+.bonus-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;min-height:100%}
+.bonus-title{font-size:22px;font-weight:700;margin-bottom:8px}
+.bonus-sub{font-size:14px;color:#999;margin-bottom:32px}
+.bonus-coin-display{
+  display:flex;align-items:center;gap:8px;
+  font-size:48px;font-weight:700;color:var(--blue);margin-bottom:32px;
+}
+.bonus-coin-icon{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,#4FC3F7,#0288D1);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:20px;font-weight:700;
+}
+.btn-bonus-claim{
+  width:100%;padding:18px;border-radius:30px;
+  background:linear-gradient(135deg,#FF9500,#FF6D00);
+  color:#fff;font-size:17px;font-weight:600;
+}
+
+/* ===== HOME ===== */
+.category-tabs{
+  display:flex;gap:0;overflow-x:auto;padding:0 16px 8px;
+  scrollbar-width:none;border-bottom:1px solid #eee;
+}
+.category-tabs::-webkit-scrollbar{display:none}
+.cat-tab{
+  padding:10px 16px;font-size:14px;font-weight:500;
+  color:#999;white-space:nowrap;position:relative;flex-shrink:0;
+}
+.cat-tab.active{color:var(--blue);font-weight:700}
+.cat-tab.active::after{
+  content:'';position:absolute;bottom:0;left:16px;right:16px;
+  height:3px;background:var(--blue);border-radius:2px;
+}
+.home-content{flex:1;overflow-y:auto;padding-bottom:80px}
+
+.hero-carousel{
+  margin:12px 16px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(135deg,#1a1a2e,#16213e);
+  position:relative;height:180px;
+}
+.hero-slide{padding:20px;color:#fff;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.hero-title{font-size:18px;font-weight:700;margin-bottom:8px;line-height:1.4}
+.hero-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.hero-bar-label{font-size:11px;padding:3px 8px;background:rgba(255,255,255,0.2);border-radius:4px}
+.hero-bar-fill{flex:1;height:6px;background:rgba(255,255,255,0.2);border-radius:3px;overflow:hidden}
+.hero-bar-fill-inner{height:100%;background:linear-gradient(90deg,#4FC3F7,#00BCD4);border-radius:3px}
+.hero-meta{display:flex;gap:12px;font-size:11px;opacity:0.7;margin-bottom:12px}
+.hero-predict-btn{
+  align-self:flex-end;padding:10px 24px;
+  background:linear-gradient(135deg,#4FC3F7,#007AFF);
+  color:#fff;border-radius:20px;font-size:14px;font-weight:600;
+}
+
+.feed-card{
+  margin:10px 16px;background:#fff;border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;position:relative;
+}
+.feed-card-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.feed-card-icon{
+  width:40px;height:40px;border-radius:10px;background:#E3F2FD;
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.feed-card-title{font-size:15px;font-weight:600;line-height:1.4;flex:1}
+.feed-card-gauge{
+  width:52px;height:52px;position:relative;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.gauge-circle{transform:rotate(-90deg)}
+.gauge-bg{fill:none;stroke:#eee;stroke-width:4}
+.gauge-fill{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round}
+.gauge-text{position:absolute;font-size:14px;font-weight:700;color:var(--blue)}
+.gauge-label{position:absolute;font-size:8px;color:#999;bottom:2px}
+
+.option-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.option-chip{
+  flex:1;min-width:0;padding:10px 12px;border-radius:10px;
+  text-align:center;font-size:13px;font-weight:600;
+  border:2px solid transparent;cursor:pointer;
+}
+.option-chip.blue{background:#E3F2FD;color:#1976D2;border-color:#BBDEFB}
+.option-chip.pink{background:#FCE4EC;color:#C62828;border-color:#F8BBD0}
+.option-chip.green{background:#E8F5E9;color:#2E7D32;border-color:#C8E6C9}
+.option-chip.orange{background:#FFF3E0;color:#E65100;border-color:#FFE0B2}
+.option-chip.purple{background:#F3E5F5;color:#6A1B9A;border-color:#E1BEE7}
+
+.binary-options{display:flex;gap:12px;margin-bottom:12px}
+.binary-btn{
+  flex:1;padding:12px;border-radius:12px;text-align:center;
+  font-size:15px;font-weight:700;cursor:pointer;
+}
+.binary-btn.yes{background:#E3F2FD;color:#1976D2}
+.binary-btn.no{background:#FCE4EC;color:#E53935}
+
+.feed-meta{display:flex;gap:12px;font-size:11px;color:#999;align-items:center}
+.feed-meta span{display:flex;align-items:center;gap:3px}
+.feed-source{margin-left:auto;display:flex;align-items:center;gap:4px}
+.feed-source-avatar{width:18px;height:18px;border-radius:50%;background:#ddd}
+
+.prob-row{display:flex;align-items:center;gap:8px;padding:6px 0}
+.prob-team-icon{width:24px;height:24px;border-radius:50%;background:#eee;font-size:12px;display:flex;align-items:center;justify-content:center}
+.prob-team-name{flex:1;font-size:14px;font-weight:500}
+.prob-pct{font-size:16px;font-weight:700}
+.prob-pct.high{color:var(--blue)}
+.prob-pct.low{color:#999}
+
+.sort-row{display:flex;align-items:center;justify-content:flex-end;padding:8px 16px}
+.sort-btn{display:flex;align-items:center;gap:4px;font-size:12px;color:#999;padding:6px 12px;background:#F5F5F5;border-radius:8px}
+
+/* ===== MARKET DETAIL ===== */
+.detail-screen{background:#fff}
+.detail-header{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #eee}
+.detail-back{font-size:24px;padding:4px 8px;color:#333}
+.detail-title-area{flex:1;padding:0 12px}
+.detail-title{font-size:16px;font-weight:700}
+.detail-publisher{font-size:12px;color:#999}
+.detail-share{font-size:20px;color:#666;padding:4px}
+.detail-body{flex:1;overflow-y:auto;padding-bottom:200px}
+.detail-options{padding:16px}
+.detail-option-row{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid #f0f0f0;cursor:pointer}
+.detail-option-label{flex:1;font-size:15px;font-weight:500}
+.detail-option-pct{font-size:18px;font-weight:700;color:var(--blue)}
+
+.chart-area{padding:16px;margin:0 16px;background:#FAFAFA;border-radius:12px}
+.chart-placeholder{
+  width:100%;height:160px;
+  background:linear-gradient(180deg,rgba(0,122,255,0.05),rgba(0,122,255,0.02));
+  border-radius:8px;position:relative;overflow:hidden;
+}
+.chart-filters{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.chart-filter{padding:6px 14px;border-radius:8px;font-size:12px;color:#999;background:#fff;border:1px solid #eee}
+.chart-filter.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.detail-rules{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px;margin:12px 16px;background:#F5F5F5;border-radius:12px;font-size:14px;color:#666;
+}
+
+.predict-sheet{
+  position:absolute;bottom:0;left:0;right:0;
+  background:#fff;border-radius:20px 20px 0 0;
+  box-shadow:0 -4px 24px rgba(0,0,0,0.15);
+  padding:20px 20px 32px;z-index:60;
+  transform:translateY(100%);transition:transform .3s ease;
+}
+.predict-sheet.open{transform:translateY(0)}
+.predict-sheet-handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 16px}
+.predict-selected{
+  display:flex;align-items:center;gap:8px;
+  padding:12px;background:var(--blue-light);border-radius:12px;margin-bottom:16px;
+}
+.predict-selected-dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.predict-selected-label{font-size:15px;font-weight:600;color:var(--blue)}
+.predict-amount-label{font-size:13px;color:#999;margin-bottom:8px}
+.predict-amount-controls{display:flex;align-items:center;gap:12px;justify-content:center}
+.predict-minus,.predict-plus{
+  width:44px;height:44px;border-radius:22px;background:#F5F5F5;
+  display:flex;align-items:center;justify-content:center;font-size:24px;color:#666;
+}
+.predict-value{font-size:32px;font-weight:700;min-width:80px;text-align:center}
+.predict-quick-btns{display:flex;gap:8px;justify-content:center;margin:16px 0 20px}
+.predict-quick-btn{padding:8px 16px;border-radius:20px;background:#F5F5F5;font-size:13px;color:#666}
+.predict-submit{
+  width:100%;padding:18px;border-radius:30px;
+  background:linear-gradient(135deg,#4FC3F7,#007AFF);
+  color:#fff;font-size:17px;font-weight:600;
+}
+
+/* ===== EARN (Phase 1: Mission only) ===== */
+.earn-content{flex:1;overflow-y:auto;padding-bottom:80px;background:var(--gray-50)}
+.mission-section{padding:16px}
+.mission-section-title{font-size:16px;font-weight:700;margin-bottom:12px}
+.mission-card{
+  background:#fff;border-radius:var(--radius);padding:16px;
+  margin-bottom:10px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:12px;
+}
+.mission-info{flex:1}
+.mission-name{font-size:15px;font-weight:600;margin-bottom:4px}
+.mission-desc{font-size:12px;color:#999}
+.mission-reward{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.mission-reward .c-icon-sm{
+  width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(135deg,#4FC3F7,#0288D1);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:8px;font-weight:700;
+}
+.mission-reward-val{font-size:15px;font-weight:700;color:#333}
+.btn-get{
+  padding:10px 24px;border-radius:20px;
+  background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+}
+
+/* ===== HISTORY ===== */
+.history-segments{display:flex;gap:8px;padding:12px 16px}
+.history-seg{
+  padding:10px 20px;border-radius:20px;font-size:14px;font-weight:600;
+  display:flex;align-items:center;gap:6px;
+}
+.history-seg.active{background:var(--blue);color:#fff}
+.history-seg.inactive{background:#F0F0F0;color:#999}
+.history-empty{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:40px;
+}
+.history-empty-text{font-size:15px;color:#999;margin-bottom:24px}
+.btn-challenge{
+  width:100%;padding:16px;border-radius:12px;
+  border:2px solid var(--blue);color:var(--blue);
+  font-size:15px;font-weight:600;text-align:center;
+}
+
+/* ===== MY PAGE ===== */
+.mypage-content{flex:1;overflow-y:auto;padding-bottom:80px;background:var(--gray-50)}
+.rank-card{
+  margin:12px 16px;border-radius:20px;
+  background:linear-gradient(135deg,#4FC3F7,#0D47A1);
+  padding:24px 20px;color:#fff;position:relative;overflow:hidden;
+}
+.rank-card::before{
+  content:'';position:absolute;top:-20px;right:-20px;
+  width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.1);
+}
+.rank-card-header{font-size:20px;font-weight:800;font-style:italic;margin-bottom:4px;opacity:0.9}
+.rank-card-sub{font-size:11px;opacity:0.7;text-align:right;margin-bottom:12px}
+.rank-stats{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rank-stat{text-align:center}
+.rank-stat-label{font-size:10px;opacity:0.8;margin-bottom:4px;display:flex;align-items:center;gap:4px;justify-content:center}
+.rank-stat-value{font-size:28px;font-weight:700}
+.rank-stat-unit{font-size:12px;opacity:0.8}
+.rank-stat-sub{font-size:11px;opacity:0.6;margin-top:2px}
+.rank-avatar{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,#FFE0B2,#FFAB40);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;border:3px solid rgba(255,255,255,0.5);
+}
+.rank-name{text-align:center;font-size:14px;font-weight:600;margin-bottom:12px}
+.rank-actions{display:flex;gap:8px}
+.rank-action-btn{
+  flex:1;padding:10px;border-radius:12px;
+  background:rgba(255,255,255,0.2);text-align:center;
+  font-size:12px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+}
+
+.items-section{background:#fff;margin:0 16px;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.items-title{font-size:16px;font-weight:700;margin-bottom:12px}
+.item-row{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid #f5f5f5}
+.item-row:last-child{border-bottom:none}
+.item-icon{margin-right:8px}
+.item-label{flex:1;font-size:15px;font-weight:500}
+.item-value{font-size:18px;font-weight:700;margin-right:12px}
+.item-value.blue{color:var(--blue)}
+.item-value.orange{color:var(--orange)}
+.item-action{
+  padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;
+  display:flex;align-items:center;gap:4px;
+}
+.item-action.earn{background:#E8EAF6;color:#3F51B5}
+
+.referral-banner{
+  margin:16px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(135deg,#FF6F00,#FF9800,#FFB74D);
+  padding:20px;color:#fff;position:relative;
+}
+.referral-title{font-size:12px;font-weight:600;margin-bottom:4px;opacity:0.9}
+.referral-big{font-size:28px;font-weight:800;margin-bottom:4px}
+.referral-sub{font-size:13px;opacity:0.9;margin-bottom:12px}
+.referral-btn{
+  display:inline-block;padding:10px 24px;border-radius:20px;
+  background:#fff;color:var(--orange);font-size:13px;font-weight:700;
+}
+
+.settings-section{background:#fff;margin:16px;border-radius:16px;padding:4px 16px;box-shadow:var(--shadow)}
+.settings-header{font-size:16px;font-weight:700;padding:14px 0 8px}
+.settings-item{
+  display:flex;align-items:center;padding:16px 0;
+  border-bottom:1px solid #f5f5f5;font-size:15px;cursor:pointer;
+}
+.settings-item:last-child{border-bottom:none}
+.settings-item-icon{width:24px;text-align:center;margin-right:12px;font-size:16px;color:#666}
+.settings-item-label{flex:1}
+.settings-item-status{font-size:13px;margin-right:4px}
+.settings-item-status.red{color:var(--red)}
+.settings-item-arrow{color:#ccc;font-size:14px}
+
+.btn-logout{
+  margin:16px;padding:16px;border-radius:12px;
+  border:2px solid var(--blue);color:var(--blue);
+  font-size:15px;font-weight:600;text-align:center;background:#fff;
+}
+
+/* ===== TOAST ===== */
+.toast{
+  position:absolute;top:60px;left:50%;transform:translateX(-50%) translateY(-20px);
+  background:#333;color:#fff;padding:12px 24px;border-radius:12px;
+  font-size:14px;opacity:0;transition:all .3s;z-index:200;pointer-events:none;
+  max-width:90%;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== SCOPE LEGEND ===== */
+.scope-legend{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:2px solid #eee;padding:12px 16px 24px;
+  z-index:10000;font-size:12px;
+}
+body.show-scope .scope-legend{display:block}
+@media(min-width:421px){
+  .scope-legend{max-width:393px;left:50%;transform:translateX(-50%);border-radius:16px 16px 0 0}
+}
+.scope-legend h4{font-size:13px;margin-bottom:8px}
+.scope-legend-items{display:flex;gap:16px;flex-wrap:wrap}
+.scope-legend-item{display:flex;align-items:center;gap:6px}
+.scope-dot{width:10px;height:10px;border-radius:3px}
+.scope-dot.p1{background:#34C759}
+.scope-dot.p2{background:#FF9500}
+.scope-dot.out{background:#FF3B30}
+</style>
+</head>
+<body>
+<button class="scope-toggle" id="scopeToggle" onclick="toggleScope()">📋 Show Scope Notes</button>
+
+<div class="scope-legend">
+  <h4>Phase 1 Scope Legend</h4>
+  <div class="scope-legend-items">
+    <div class="scope-legend-item"><div class="scope-dot p1"></div> Phase 1 (in scope)</div>
+    <div class="scope-legend-item"><div class="scope-dot p2"></div> Phase 1 UI shell only</div>
+    <div class="scope-legend-item"><div class="scope-dot out"></div> Deferred (Phase 2+)</div>
+  </div>
+</div>
+
+<div class="phone" id="app">
+<div class="toast" id="toast"></div>
+
+<!-- ===== SPLASH ===== -->
+<div class="screen screen-splash active" id="screen-splash">
+  <div class="mascot-large">
+    <svg viewBox="0 0 200 200" width="200" height="200">
+      <defs><linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#B3CCFF"/><stop offset="100%" style="stop-color:#8FA8E8"/></linearGradient></defs>
+      <ellipse cx="100" cy="115" rx="72" ry="65" fill="url(#cg)" stroke="#3355AA" stroke-width="3"/>
+      <polygon points="38,75 28,25 68,58" fill="url(#cg)" stroke="#3355AA" stroke-width="3"/>
+      <polygon points="162,75 172,25 132,58" fill="url(#cg)" stroke="#3355AA" stroke-width="3"/>
+      <polygon points="42,70 36,35 65,58" fill="#D5E0FF"/><polygon points="158,70 164,35 135,58" fill="#D5E0FF"/>
+      <ellipse cx="72" cy="108" rx="18" ry="20" fill="#1A237E" stroke="#3355AA" stroke-width="2"/>
+      <ellipse cx="128" cy="108" rx="18" ry="20" fill="#1A237E" stroke="#3355AA" stroke-width="2"/>
+      <polygon points="72,100 74,106 80,108 74,110 72,116 70,110 64,108 70,106" fill="#FFD54F"/>
+      <polygon points="128,100 130,106 136,108 130,110 128,116 126,110 120,108 126,106" fill="#FFD54F"/>
+      <circle cx="66" cy="100" r="4" fill="rgba(255,255,255,0.6)"/><circle cx="122" cy="100" r="4" fill="rgba(255,255,255,0.6)"/>
+      <path d="M90,132 Q100,140 110,132" fill="none" stroke="#3355AA" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="55" cy="128" rx="10" ry="6" fill="rgba(255,150,150,0.3)"/>
+      <ellipse cx="145" cy="128" rx="10" ry="6" fill="rgba(255,150,150,0.3)"/>
+      <circle cx="35" cy="120" r="8" fill="url(#cg)" stroke="#3355AA" stroke-width="2"/>
+    </svg>
+  </div>
+  <div style="font-size:28px;font-weight:800;letter-spacing:1px;color:#333">MIRAIMA</div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div class="screen login-screen" id="screen-login">
+  <div class="scope-badge p1">Phase 1</div>
+  <div class="login-logo-area">
+    <div class="mascot-large">
+      <svg viewBox="0 0 200 200" width="200" height="200">
+        <ellipse cx="100" cy="115" rx="72" ry="65" fill="url(#cg)" stroke="#3355AA" stroke-width="3"/>
+        <polygon points="38,75 28,25 68,58" fill="url(#cg)" stroke="#3355AA" stroke-width="3"/>
+        <polygon points="162,75 172,25 132,58" fill="url(#cg)" stroke="#3355AA" stroke-width="3"/>
+        <polygon points="42,70 36,35 65,58" fill="#D5E0FF"/><polygon points="158,70 164,35 135,58" fill="#D5E0FF"/>
+        <ellipse cx="72" cy="108" rx="18" ry="20" fill="#1A237E" stroke="#3355AA" stroke-width="2"/>
+        <ellipse cx="128" cy="108" rx="18" ry="20" fill="#1A237E" stroke="#3355AA" stroke-width="2"/>
+        <polygon points="72,100 74,106 80,108 74,110 72,116 70,110 64,108 70,106" fill="#FFD54F"/>
+        <polygon points="128,100 130,106 136,108 130,110 128,116 126,110 120,108 126,106" fill="#FFD54F"/>
+        <circle cx="66" cy="100" r="4" fill="rgba(255,255,255,0.6)"/><circle cx="122" cy="100" r="4" fill="rgba(255,255,255,0.6)"/>
+        <path d="M90,132 Q100,140 110,132" fill="none" stroke="#3355AA" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="55" cy="128" rx="10" ry="6" fill="rgba(255,150,150,0.3)"/>
+        <ellipse cx="145" cy="128" rx="10" ry="6" fill="rgba(255,150,150,0.3)"/>
+        <circle cx="35" cy="120" r="8" fill="url(#cg)" stroke="#3355AA" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+  <div class="login-buttons">
+    <button class="btn-google" onclick="goScreen('screen-onboard-1')">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Googleでログイン
+    </button>
+    <button class="btn-apple" onclick="goScreen('screen-onboard-1')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+      Appleでログイン
+    </button>
+    <button class="login-register" onclick="goScreen('screen-onboard-1')">新規登録はこちら</button>
+    <div class="login-terms">ログインすることで、<a>利用規約</a>と<a>プライバシーポリシー</a>に<br>同意したものとみなされます。</div>
+    <div class="login-company">MASENT!C</div>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING STEP 1: Nickname ===== -->
+<div class="screen onboard-screen" id="screen-onboard-1">
+  <div class="scope-badge p1">Phase 1</div>
+  <div class="step-dots"><div class="dot current"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="onboard-title">あなたのニックネームは？</div>
+  <input class="onboard-input" value="Kumi" placeholder="ニックネーム">
+  <div class="avatar-area">
+    <div class="avatar-circle">👤</div>
+    <button class="avatar-change-btn">写真を登録/変更</button>
+  </div>
+  <div class="onboard-spacer"></div>
+  <button class="btn-next" onclick="goScreen('screen-onboard-2')">次へ</button>
+</div>
+
+<!-- ===== ONBOARDING STEP 2: Gender ===== -->
+<div class="screen onboard-screen" id="screen-onboard-2">
+  <button class="onboard-back" onclick="goScreen('screen-onboard-1')">‹</button>
+  <div class="step-dots"><div class="dot done"></div><div class="dot current"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="onboard-spacer"></div>
+  <div class="onboard-title">あなたの性別は？</div>
+  <div class="gender-options">
+    <button class="gender-btn" onclick="selectGender(this)">男性</button>
+    <button class="gender-btn" onclick="selectGender(this)">女性</button>
+    <button class="gender-btn" onclick="selectGender(this)">無回答</button>
+  </div>
+  <div class="onboard-note">性別は公開されることはありません</div>
+  <div class="onboard-spacer"></div>
+  <button class="btn-next" onclick="goScreen('screen-onboard-3')">次へ</button>
+  <button class="btn-skip" onclick="goScreen('screen-onboard-3')">スキップ</button>
+</div>
+
+<!-- ===== ONBOARDING STEP 3: Birthday ===== -->
+<div class="screen onboard-screen" id="screen-onboard-3">
+  <button class="onboard-back" onclick="goScreen('screen-onboard-2')">‹</button>
+  <div class="step-dots"><div class="dot done"></div><div class="dot done"></div><div class="dot current"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="onboard-spacer"></div>
+  <div class="onboard-title">生年月日は？</div>
+  <div class="onboard-subtitle">あなたの興味に合わせたコンテンツを<br>用意するために教えてください</div>
+  <div style="position:relative;margin:0 20px">
+    <input class="onboard-input" type="text" value="2001/02/12" readonly style="text-align:left;padding-right:40px">
+    <span style="position:absolute;right:32px;top:50%;transform:translateY(-50%);color:var(--blue);font-size:14px">▼</span>
+  </div>
+  <div class="onboard-note">生年月日は公開されることはありません</div>
+  <div class="onboard-spacer"></div>
+  <button class="btn-next" onclick="goScreen('screen-onboard-4')">次へ</button>
+  <button class="btn-skip" onclick="goScreen('screen-onboard-4')">スキップ</button>
+</div>
+
+<!-- ===== ONBOARDING STEP 4: Invite code ===== -->
+<div class="screen onboard-screen" id="screen-onboard-4">
+  <button class="onboard-back" onclick="goScreen('screen-onboard-3')">‹</button>
+  <div class="step-dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot current"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="onboard-spacer"></div>
+  <div class="onboard-title">招待コードをお持ちですか？</div>
+  <div class="onboard-subtitle">招待コードを入力するとボーナスがもらえます</div>
+  <input class="onboard-input" placeholder="招待コードを入力">
+  <div class="onboard-spacer"></div>
+  <button class="btn-next" onclick="goScreen('screen-onboard-5')">次へ</button>
+  <button class="btn-skip" onclick="goScreen('screen-onboard-5')">スキップ</button>
+</div>
+
+<!-- ===== ONBOARDING STEP 5: Push notification ===== -->
+<div class="screen onboard-screen" id="screen-onboard-5">
+  <button class="onboard-back" onclick="goScreen('screen-onboard-4')">‹</button>
+  <div class="step-dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot current"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="onboard-spacer"></div>
+  <div class="onboard-title">お得なキャンペーンを<br>見逃さないで！</div>
+  <div style="text-align:center;margin:24px 0">
+    <svg width="120" height="120" viewBox="0 0 200 200">
+      <ellipse cx="100" cy="115" rx="60" ry="52" fill="#B3CCFF" stroke="#3355AA" stroke-width="2.5"/>
+      <polygon points="48,78 40,35 72,62" fill="#B3CCFF" stroke="#3355AA" stroke-width="2.5"/>
+      <polygon points="152,78 160,35 128,62" fill="#B3CCFF" stroke="#3355AA" stroke-width="2.5"/>
+      <circle cx="76" cy="105" r="14" fill="#1A237E"/><circle cx="124" cy="105" r="14" fill="#1A237E"/>
+      <circle cx="76" cy="105" r="6" fill="#FFD54F"/><circle cx="124" cy="105" r="6" fill="#FFD54F"/>
+      <path d="M88,128 Q100,135 112,128" fill="none" stroke="#3355AA" stroke-width="2" stroke-linecap="round"/>
+      <rect x="130" y="60" width="24" height="40" rx="4" fill="#FF9500" transform="rotate(15,142,80)"/>
+    </svg>
+  </div>
+  <div class="permission-card">
+    <div class="perm-text">MIRAIMAは通知を送信します。<br>よろしいですか？</div>
+    <div class="perm-actions">
+      <button class="perm-deny" onclick="goScreen('screen-onboard-6')">許可しない</button>
+      <button class="perm-allow" onclick="goScreen('screen-onboard-6')">許可する</button>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#bbb;text-align:center">※ご体験の最適化を目的として提示される選択肢の一つです。</div>
+  <div class="onboard-spacer"></div>
+  <button class="btn-next" onclick="goScreen('screen-onboard-6')">次へ</button>
+</div>
+
+<!-- ===== ONBOARDING STEP 6: Phone (skippable) ===== -->
+<div class="screen onboard-screen" id="screen-onboard-6">
+  <button class="onboard-back" onclick="goScreen('screen-onboard-5')">‹</button>
+  <div class="step-dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot current"></div><div class="dot"></div></div>
+  <div class="onboard-spacer"></div>
+  <div class="onboard-title">電話番号を登録しますか？</div>
+  <div class="onboard-subtitle">アカウントのセキュリティを強化できます</div>
+  <input class="onboard-input" placeholder="090-1234-5678" type="tel">
+  <div class="onboard-spacer"></div>
+  <button class="btn-next" onclick="goScreen('screen-onboard-loading')">次へ</button>
+  <button class="btn-skip" onclick="goScreen('screen-onboard-loading')">スキップ</button>
+</div>
+
+<!-- ===== ONBOARDING: Loading ===== -->
+<div class="screen" id="screen-onboard-loading">
+  <div class="loading-screen">
+    <div class="loading-percent" id="loading-pct">0%</div>
+    <div class="loading-bar"><div class="loading-bar-fill" id="loading-fill" style="width:0%"></div></div>
+    <div class="loading-text">もう少しで完了...</div>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING: Bonus ===== -->
+<div class="screen" id="screen-onboard-bonus">
+  <div class="bonus-screen">
+    <div style="margin-bottom:24px">
+      <svg width="100" height="100" viewBox="0 0 200 200">
+        <ellipse cx="100" cy="115" rx="60" ry="52" fill="#B3CCFF" stroke="#3355AA" stroke-width="2.5"/>
+        <polygon points="48,78 40,35 72,62" fill="#B3CCFF" stroke="#3355AA" stroke-width="2.5"/>
+        <polygon points="152,78 160,35 128,62" fill="#B3CCFF" stroke="#3355AA" stroke-width="2.5"/>
+        <circle cx="76" cy="105" r="14" fill="#1A237E"/><circle cx="124" cy="105" r="14" fill="#1A237E"/>
+        <polygon points="76,99 77.5,103 82,105 77.5,107 76,111 74.5,107 70,105 74.5,103" fill="#FFD54F"/>
+        <polygon points="124,99 125.5,103 130,105 125.5,107 124,111 122.5,107 118,105 122.5,103" fill="#FFD54F"/>
+        <path d="M88,128 Q100,135 112,128" fill="none" stroke="#3355AA" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="bonus-title">登録完了おめでとう！</div>
+    <div class="bonus-sub">登録ボーナスをプレゼント！</div>
+    <div class="bonus-coin-display">
+      <div class="bonus-coin-icon">C</div>500
+    </div>
+    <button class="btn-bonus-claim" onclick="goScreen('screen-home');showTabs()">受け取る</button>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div class="screen" id="screen-home">
+  <div class="scope-badge p1">Phase 1</div>
+  <div class="topbar">
+    <div class="wallet-chips">
+      <div class="p-icon">P</div><span>0</span>
+      <div class="c-icon">C</div><span>500</span>
+    </div>
+    <div class="topbar-icons">
+      <button class="icon-btn">?</button>
+      <button class="icon-btn no-border" onclick="showToast('通知はありません')">🔔</button>
+      <button class="icon-btn no-border" onclick="showToast('検索機能')">🔍</button>
+    </div>
+  </div>
+  <div class="category-tabs">
+    <button class="cat-tab active" onclick="selectCat(this)">TOP</button>
+    <button class="cat-tab" onclick="selectCat(this)">Daily</button>
+    <button class="cat-tab" onclick="selectCat(this)">サッカー</button>
+    <button class="cat-tab" onclick="selectCat(this)">トレンド</button>
+    <button class="cat-tab" onclick="selectCat(this)">冬季オリンピック</button>
+    <button class="cat-tab" onclick="selectCat(this)">バスケ</button>
+    <button class="cat-tab" onclick="selectCat(this)">WBC</button>
+  </div>
+  <div class="home-content">
+    <!-- Hero -->
+    <div class="hero-carousel" onclick="openDetail('hero')">
+      <div class="hero-slide" style="background:linear-gradient(135deg,rgba(20,20,40,0.85),rgba(30,30,60,0.9))">
+        <div class="hero-title">平野歩夢は金メダルを獲得するか？</div>
+        <div class="hero-bar">
+          <div class="hero-bar-label">No 75%</div>
+          <div class="hero-bar-fill"><div class="hero-bar-fill-inner" style="width:75%"></div></div>
+        </div>
+        <div class="hero-meta"><span>👥 592</span><span>💬 5</span><span>📅 02/14 (土)</span></div>
+        <button class="hero-predict-btn" onclick="event.stopPropagation();openDetail('hero')">予想する</button>
+      </div>
+    </div>
+
+    <div class="sort-row"><button class="sort-btn">おすすめ順 ▼</button></div>
+
+    <!-- Card 1: Binary -->
+    <div class="feed-card" onclick="openDetail('binary')">
+      <div class="feed-card-header">
+        <div class="feed-card-icon">⚽</div>
+        <div class="feed-card-title">久保建英は3月の日本代表戦に出場できるか？</div>
+        <div class="feed-card-gauge">
+          <svg class="gauge-circle" width="52" height="52" viewBox="0 0 52 52">
+            <circle class="gauge-bg" cx="26" cy="26" r="22"/>
+            <circle class="gauge-fill" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="71.8"/>
+          </svg>
+          <span class="gauge-text">48%</span><span class="gauge-label">YES</span>
+        </div>
+      </div>
+      <div class="binary-options">
+        <button class="binary-btn yes">YES</button>
+        <button class="binary-btn no">NO</button>
+      </div>
+      <div class="feed-meta"><span>👥 306</span><span>💬 3</span><span>📅 02/28 (土)</span></div>
+    </div>
+
+    <!-- Card 2: Multi-option -->
+    <div class="feed-card" onclick="openDetail('multi')">
+      <div class="prob-row">
+        <div class="prob-team-icon">🏀</div><div class="prob-team-name">レイカーズ</div><div class="prob-pct high">81%</div>
+      </div>
+      <div class="prob-row">
+        <div class="prob-team-icon">🏀</div><div class="prob-team-name">マーベリックス</div><div class="prob-pct low">18%</div>
+      </div>
+      <div class="option-chips">
+        <button class="option-chip blue">レイカーズ</button>
+        <button class="option-chip pink">マーベリックス</button>
+      </div>
+      <div class="feed-meta">
+        <span>👥 46</span><span>💬 0</span><span>📅 20:08:59</span>
+        <div class="feed-source"><div class="feed-source-avatar" style="background:#E3F2FD;font-size:10px;display:flex;align-items:center;justify-content:center">🏀</div> NBA沼</div>
+      </div>
+    </div>
+
+    <!-- Card 3: Multi-option Olympics -->
+    <div class="feed-card" onclick="openDetail('olympics')">
+      <div class="feed-card-header">
+        <div class="feed-card-icon">🏅</div>
+        <div class="feed-card-title">最も金メダルを獲得する国は？</div>
+        <div class="feed-card-gauge">
+          <svg class="gauge-circle" width="52" height="52" viewBox="0 0 52 52">
+            <circle class="gauge-bg" cx="26" cy="26" r="22"/>
+            <circle class="gauge-fill" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="27.6" stroke="#34C759"/>
+          </svg>
+          <span class="gauge-text" style="color:#34C759">80%</span><span class="gauge-label">ノルウェー</span>
+        </div>
+      </div>
+      <div class="option-chips">
+        <button class="option-chip blue">ノルウェー</button>
+        <button class="option-chip pink">アメリカ</button>
+        <button class="option-chip orange">ドイツ</button>
+        <button class="option-chip green">イタリア</button>
+      </div>
+      <div class="feed-meta">
+        <span>👥 53</span><span>💬 0</span><span>📅 02/22 (日)</span>
+        <div class="feed-source"><div class="feed-source-avatar"></div> オリンピアン特集</div>
+      </div>
+    </div>
+
+    <!-- Card 4: Soccer binary -->
+    <div class="feed-card" onclick="openDetail('soccer')">
+      <div class="prob-row">
+        <div class="prob-team-icon">⚽</div><div class="prob-team-name">アストン・ヴィラ</div><div class="prob-pct high">64%</div>
+      </div>
+      <div class="prob-row">
+        <div class="prob-team-icon">⚽</div><div class="prob-team-name">ニューカッスル</div><div class="prob-pct low">35%</div>
+      </div>
+      <div class="option-chips">
+        <button class="option-chip green">アストン・ヴィラ</button>
+        <button class="option-chip orange">ニューカッスル</button>
+      </div>
+      <div class="feed-meta">
+        <span>👥 492</span><span>💬 1</span><span>📅 02/15 (日)</span>
+        <div class="feed-source"><div class="feed-source-avatar"></div> EPLタイムズ</div>
+      </div>
+    </div>
+
+    <!-- Card 5: CL -->
+    <div class="feed-card" onclick="openDetail('cl')">
+      <div class="feed-card-header">
+        <div class="feed-card-icon" style="background:#1A237E;color:#FFD54F;font-size:12px">CL</div>
+        <div class="feed-card-title">25/26 CL 優勝クラブは？</div>
+        <div class="feed-card-gauge">
+          <svg class="gauge-circle" width="52" height="52" viewBox="0 0 52 52">
+            <circle class="gauge-bg" cx="26" cy="26" r="22"/>
+            <circle class="gauge-fill" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="98.1"/>
+          </svg>
+          <span class="gauge-text">29%</span><span class="gauge-label">アーセナル</span>
+        </div>
+      </div>
+      <div class="option-chips">
+        <button class="option-chip blue">アーセナル</button>
+        <button class="option-chip pink">バルセロナ</button>
+        <button class="option-chip purple">マンチェスター・C</button>
+      </div>
+      <div class="feed-meta">
+        <span>👥 480</span><span>💬 5</span><span>📅 05/24 (日)</span>
+        <div class="feed-source"><div class="feed-source-avatar"></div> りゅうたろ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar" id="main-tabbar" style="display:none">
+    <button class="tab active" onclick="switchTab('home')"><div class="tab-icon">🏠</div>ホーム</button>
+    <button class="tab" onclick="switchTab('earn')"><div class="tab-icon">🎁</div>ためる</button>
+    <button class="tab" onclick="switchTab('history')"><div class="tab-icon">🕐</div>履歴</button>
+    <button class="tab" onclick="switchTab('mypage')"><div class="tab-icon">👤</div>マイページ</button>
+  </div>
+</div>
+
+<!-- ===== MARKET DETAIL ===== -->
+<div class="screen detail-screen" id="screen-detail">
+  <div class="scope-badge p1">Phase 1</div>
+  <div class="detail-header">
+    <button class="detail-back" onclick="goScreen('screen-home');showTabs()">‹</button>
+    <div class="detail-title-area">
+      <div class="detail-title" id="detail-title">久保建英は3月の日本代表戦に出場できるか？</div>
+      <div class="detail-publisher">スポーツ編集部</div>
+    </div>
+    <button class="detail-share" onclick="showToast('共有機能')">↗</button>
+  </div>
+  <div class="detail-body">
+    <div class="detail-options">
+      <div class="detail-option-row" onclick="selectDetailOption(this,'YES')">
+        <div style="width:8px;height:8px;border-radius:50%;background:#1976D2;margin-right:12px"></div>
+        <div class="detail-option-label">YES</div>
+        <div class="detail-option-pct">48%</div>
+      </div>
+      <div class="detail-option-row" onclick="selectDetailOption(this,'NO')">
+        <div style="width:8px;height:8px;border-radius:50%;background:#E53935;margin-right:12px"></div>
+        <div class="detail-option-label">NO</div>
+        <div class="detail-option-pct" style="color:#E53935">52%</div>
+      </div>
+    </div>
+    <div class="chart-area">
+      <div class="chart-placeholder">
+        <svg width="100%" height="100%" viewBox="0 0 300 160" preserveAspectRatio="none">
+          <defs><linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:rgba(0,122,255,0.15)"/><stop offset="100%" style="stop-color:rgba(0,122,255,0)"/></linearGradient></defs>
+          <path d="M0,120 Q30,110 60,100 T120,80 T180,60 T240,70 T300,50" fill="none" stroke="#007AFF" stroke-width="2.5"/>
+          <path d="M0,120 Q30,110 60,100 T120,80 T180,60 T240,70 T300,50 L300,160 L0,160 Z" fill="url(#chartGrad)"/>
+        </svg>
+      </div>
+      <div class="chart-filters">
+        <button class="chart-filter" onclick="selectChartFilter(this)">all</button>
+        <button class="chart-filter" onclick="selectChartFilter(this)">1M</button>
+        <button class="chart-filter active" onclick="selectChartFilter(this)">1W</button>
+        <button class="chart-filter" onclick="selectChartFilter(this)">1D</button>
+      </div>
+    </div>
+    <div class="detail-rules" onclick="showToast('ルール詳細')">
+      <span>📖 ルール・解決基準</span><span style="color:#ccc">›</span>
+    </div>
+  </div>
+  <div class="predict-sheet open" id="predict-sheet">
+    <div class="predict-sheet-handle"></div>
+    <div class="predict-selected">
+      <div class="predict-selected-dot"></div>
+      <div class="predict-selected-label" id="predict-selected-text">YES を選択中</div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div class="predict-amount-label">コイン数を設定</div>
+      <div class="predict-amount-controls">
+        <button class="predict-minus" onclick="adjustCoins(-10)">−</button>
+        <div class="predict-value" id="predict-coins">50</div>
+        <button class="predict-plus" onclick="adjustCoins(10)">＋</button>
+      </div>
+    </div>
+    <div class="predict-quick-btns">
+      <button class="predict-quick-btn" onclick="adjustCoins(10)">+10</button>
+      <button class="predict-quick-btn" onclick="adjustCoins(100)">+100</button>
+      <button class="predict-quick-btn" onclick="setCoinsMax()">Max</button>
+    </div>
+    <button class="predict-submit" onclick="submitPredict()">予想する</button>
+  </div>
+</div>
+
+<!-- ===== EARN (Phase 1: Missions only) ===== -->
+<div class="screen" id="screen-earn">
+  <div class="scope-badge p1">Phase 1</div>
+  <div class="topbar">
+    <div class="wallet-chips">
+      <div class="p-icon">P</div><span>0</span>
+      <div class="c-icon">C</div><span>500</span>
+    </div>
+    <div class="topbar-icons">
+      <button class="icon-btn">?</button>
+      <button class="icon-btn no-border">🔔</button>
+    </div>
+  </div>
+  <!-- Phase 1: Only Mission tab is functional -->
+  <div style="padding:0 16px;border-bottom:2px solid #eee">
+    <div style="display:inline-block;padding:14px 0;font-size:14px;font-weight:700;color:var(--blue);border-bottom:3px solid var(--blue);position:relative;bottom:-2px">ミッション</div>
+  </div>
+  <div class="earn-content">
+    <div class="mission-section">
+      <div class="mission-section-title">Daily</div>
+      <div class="mission-card">
+        <div class="mission-info">
+          <div class="mission-name">ログインボーナス</div>
+          <div class="mission-desc">DAY1のボーナスをゲット！</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+          <div class="mission-reward"><div class="c-icon-sm">C</div><span class="mission-reward-val">2</span></div>
+          <button class="btn-get" onclick="showToast('ログインボーナスをゲット！ +2コイン')">ゲット</button>
+        </div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-info">
+          <div class="mission-name">初回予想ボーナス</div>
+          <div class="mission-desc">初めてクイズに予想しよう</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+          <div class="mission-reward"><div class="c-icon-sm">C</div><span class="mission-reward-val">10</span></div>
+          <button class="btn-get" style="background:#ccc" disabled>未達成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HISTORY ===== -->
+<div class="screen" id="screen-history" style="background:#F0F4FF">
+  <div class="scope-badge p1">Phase 1</div>
+  <div class="topbar" style="background:#F0F4FF">
+    <div class="wallet-chips">
+      <div class="p-icon">P</div><span>0</span>
+      <div class="c-icon">C</div><span>500</span>
+    </div>
+    <div class="topbar-icons">
+      <button class="icon-btn">?</button>
+      <button class="icon-btn no-border">🔔</button>
+    </div>
+  </div>
+  <div class="history-segments">
+    <button class="history-seg active" onclick="switchHistorySeg(this,'participating')"><span>▶</span> 参加中</button>
+    <button class="history-seg inactive" onclick="switchHistorySeg(this,'results')"><span>✓</span> 結果</button>
+  </div>
+  <div class="history-empty" id="history-participating">
+    <div style="margin-bottom:20px;opacity:0.3">
+      <svg viewBox="0 0 200 200" width="140" height="140">
+        <ellipse cx="100" cy="115" rx="65" ry="58" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+        <polygon points="42,75 33,30 70,60" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+        <polygon points="158,75 167,30 130,60" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+        <circle cx="76" cy="110" r="8" fill="#94A3B8"/><circle cx="124" cy="110" r="8" fill="#94A3B8"/>
+        <path d="M88,132 Q100,138 112,132" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="history-empty-text">現在参加中のクイズはありません。</div>
+    <button class="btn-challenge" onclick="switchTab('home')">未来クイズに挑戦する</button>
+  </div>
+  <div class="history-empty" id="history-results" style="display:none">
+    <div style="margin-bottom:20px;opacity:0.3">
+      <svg viewBox="0 0 200 200" width="140" height="140">
+        <ellipse cx="100" cy="115" rx="65" ry="58" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+        <polygon points="42,75 33,30 70,60" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+        <polygon points="158,75 167,30 130,60" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+        <circle cx="76" cy="110" r="8" fill="#94A3B8"/><circle cx="124" cy="110" r="8" fill="#94A3B8"/>
+        <path d="M88,132 Q100,138 112,132" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="history-empty-text">結果はまだありません。</div>
+    <button class="btn-challenge" onclick="switchTab('home')">未来クイズに挑戦する</button>
+  </div>
+</div>
+
+<!-- ===== MY PAGE (Phase 1 only) ===== -->
+<div class="screen" id="screen-mypage">
+  <div class="scope-badge p1">Phase 1</div>
+  <div class="topbar">
+    <div class="wallet-chips">
+      <div class="p-icon">P</div><span>0</span>
+      <div class="c-icon">C</div><span>500</span>
+    </div>
+    <div class="topbar-title">マイページ</div>
+    <div class="topbar-icons">
+      <button class="icon-btn">?</button>
+      <button class="icon-btn no-border">🔔</button>
+    </div>
+  </div>
+  <div class="mypage-content">
+    <!-- Rank Card (Phase 1: summary card, no full leaderboard) -->
+    <div class="rank-card">
+      <div class="rank-card-header">My Rank</div>
+      <div class="rank-card-sub">※週間の集計</div>
+      <div class="rank-stats">
+        <div class="rank-stat">
+          <div class="rank-stat-label">📊 使用投票チケット</div>
+          <div class="rank-stat-value">6,467<span class="rank-stat-unit">位</span></div>
+          <div class="rank-stat-sub">C 0</div>
+        </div>
+        <div class="rank-avatar">K</div>
+        <div class="rank-stat">
+          <div class="rank-stat-label">🎯 獲得投票チケット</div>
+          <div class="rank-stat-value">3,831<span class="rank-stat-unit">位</span></div>
+          <div class="rank-stat-sub">C 0</div>
+        </div>
+      </div>
+      <div class="rank-name">Kumi ✏️</div>
+    </div>
+
+    <!-- Items (Phase 1: balances only, no exchange) -->
+    <div class="items-section">
+      <div class="items-title">保有アイテム</div>
+      <div class="item-row">
+        <div class="item-icon"><span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#4FC3F7,#0288D1);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700">C</span></div>
+        <div class="item-label">コイン</div>
+        <div class="item-value blue">500</div>
+        <button class="item-action earn" onclick="switchTab('earn')">＋ 獲得する</button>
+      </div>
+      <div class="item-row" style="border-bottom:none">
+        <div class="item-icon"><span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FFD54F,#FF8F00);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700">P</span></div>
+        <div class="item-label">ポイント</div>
+        <div class="item-value orange">0</div>
+      </div>
+    </div>
+
+    <!-- Referral (Phase 1: basic invite code UI) -->
+    <div class="referral-banner" onclick="showToast('招待コード共有')">
+      <div class="referral-title">お互いに特典あり</div>
+      <div class="referral-big">友だち招待で 400pt</div>
+      <div class="referral-sub">友達と一緒に予想しよう！</div>
+      <button class="referral-btn">ここから誘う！</button>
+    </div>
+
+    <!-- Settings (Phase 1 items only) -->
+    <div class="settings-section">
+      <div class="settings-header">設定</div>
+      <div class="settings-item" onclick="showToast('プロフィール編集')"><div class="settings-item-icon">👤</div><div class="settings-item-label">プロフィール編集</div><div class="settings-item-arrow">›</div></div>
+      <div class="settings-item" onclick="showToast('SMS認証画面')"><div class="settings-item-icon">📱</div><div class="settings-item-label">SMS認証</div><div class="settings-item-status red">未認証</div><div class="settings-item-arrow">›</div></div>
+      <div class="settings-item" onclick="showToast('プッシュ通知設定')"><div class="settings-item-icon">🔔</div><div class="settings-item-label">プッシュ通知</div><div class="settings-item-status red">拒否</div><div class="settings-item-arrow">›</div></div>
+      <div class="settings-item" onclick="showToast('友達招待画面')"><div class="settings-item-icon">👥</div><div class="settings-item-label">友達招待</div><div class="settings-item-arrow">›</div></div>
+      <div class="settings-item" onclick="showToast('招待コード入力')"><div class="settings-item-icon">🔗</div><div class="settings-item-label">招待コードの入力</div><div class="settings-item-arrow">›</div></div>
+      <div class="settings-item" onclick="showToast('お問い合わせフォーム')"><div class="settings-item-icon">✉️</div><div class="settings-item-label">お問い合わせ</div><div class="settings-item-arrow">›</div></div>
+      <div class="settings-item" onclick="showToast('プライバシーポリシー')"><div class="settings-item-icon">🔒</div><div class="settings-item-label">プライバシーポリシー</div><div class="settings-item-arrow">›</div></div>
+      <div class="settings-item" onclick="showToast('利用規約')"><div class="settings-item-icon">📄</div><div class="settings-item-label">利用規約</div><div class="settings-item-arrow">›</div></div>
+      <div class="settings-item" onclick="showToast('退会確認ダイアログ')"><div class="settings-item-icon">🚪</div><div class="settings-item-label">退会申請</div><div class="settings-item-arrow">›</div></div>
+    </div>
+
+    <button class="btn-logout" onclick="goScreen('screen-login');hideTabs()">ログアウト</button>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+</div><!-- /phone -->
+
+<script>
+let currentScreen = 'screen-splash';
+let predictCoins = 50;
+
+function goScreen(id) {
+  const old = document.getElementById(currentScreen);
+  const next = document.getElementById(id);
+  if (old) { old.classList.remove('active'); old.classList.add('slide-out'); }
+  setTimeout(() => {
+    if (old) old.classList.remove('slide-out');
+    next.classList.add('active');
+    currentScreen = id;
+    next.scrollTop = 0;
+    const scrollable = next.querySelector('.home-content,.earn-content,.mypage-content,.detail-body,.quiz-create-content');
+    if (scrollable) scrollable.scrollTop = 0;
+  }, 150);
+}
+
+setTimeout(() => goScreen('screen-login'), 2000);
+
+// Tabs
+function showTabs() {
+  document.getElementById('main-tabbar').style.display = 'flex';
+}
+function hideTabs() {
+  document.getElementById('main-tabbar').style.display = 'none';
+}
+
+const tabMap = { home:'screen-home', earn:'screen-earn', history:'screen-history', mypage:'screen-mypage' };
+
+function switchTab(name) {
+  Object.values(tabMap).forEach(id => {
+    document.getElementById(id).classList.remove('active','slide-out');
+  });
+  document.getElementById('screen-detail').classList.remove('active','slide-out');
+  document.getElementById(tabMap[name]).classList.add('active');
+  currentScreen = tabMap[name];
+  // Update all tabbars
+  document.querySelectorAll('.tabbar').forEach(bar => {
+    const tabs = bar.querySelectorAll('.tab');
+    const names = ['home','earn','history','mypage'];
+    tabs.forEach((t,i) => t.classList.toggle('active', names[i]===name));
+  });
+}
+
+function selectCat(el) {
+  el.parentElement.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectGender(el) {
+  el.parentElement.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Market detail
+function openDetail(type) {
+  const titles = {
+    hero:'平野歩夢は金メダルを獲得するか？', binary:'久保建英は3月の日本代表戦に出場できるか？',
+    multi:'レイカーズ vs マーベリックス', olympics:'最も金メダルを獲得する国は？',
+    soccer:'アストン・ヴィラ vs ニューカッスル', cl:'25/26 CL 優勝クラブは？'
+  };
+  document.getElementById('detail-title').textContent = titles[type] || titles.binary;
+  hideTabs();
+  goScreen('screen-detail');
+  predictCoins = 50;
+  document.getElementById('predict-coins').textContent = predictCoins;
+}
+function selectDetailOption(el, label) {
+  document.getElementById('predict-selected-text').textContent = label + ' を選択中';
+}
+function adjustCoins(delta) {
+  predictCoins = Math.max(10, Math.min(1000, predictCoins + delta));
+  document.getElementById('predict-coins').textContent = predictCoins;
+}
+function setCoinsMax() {
+  predictCoins = 500;
+  document.getElementById('predict-coins').textContent = predictCoins;
+}
+function submitPredict() {
+  showToast('予想を確定しました！ ' + predictCoins + 'コイン');
+  setTimeout(() => { goScreen('screen-home'); showTabs(); }, 1200);
+}
+function selectChartFilter(el) {
+  el.parentElement.querySelectorAll('.chart-filter').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// History
+function switchHistorySeg(el, type) {
+  el.parentElement.querySelectorAll('.history-seg').forEach(s => { s.classList.remove('active'); s.classList.add('inactive'); });
+  el.classList.remove('inactive'); el.classList.add('active');
+  document.getElementById('history-participating').style.display = type==='participating' ? 'flex' : 'none';
+  document.getElementById('history-results').style.display = type==='results' ? 'flex' : 'none';
+}
+
+// Loading animation
+function runLoadingAnim() {
+  const pct = document.getElementById('loading-pct');
+  const fill = document.getElementById('loading-fill');
+  if (!pct||!fill) return;
+  let val = 0; fill.style.width = '0%';
+  const interval = setInterval(() => {
+    val += Math.random()*15+5;
+    if (val>=99){val=99;clearInterval(interval)}
+    pct.textContent = Math.floor(val)+'%';
+    fill.style.width = val+'%';
+    if (val>=99) {
+      setTimeout(() => {
+        pct.textContent='100%'; fill.style.width='100%';
+        setTimeout(() => goScreen('screen-onboard-bonus'), 500);
+      }, 800);
+    }
+  }, 200);
+}
+const obs = new MutationObserver(() => {
+  if (document.getElementById('screen-onboard-loading').classList.contains('active')) runLoadingAnim();
+});
+obs.observe(document.getElementById('screen-onboard-loading'), {attributes:true,attributeFilter:['class']});
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Scope toggle
+function toggleScope() {
+  document.body.classList.toggle('show-scope');
+  const btn = document.getElementById('scopeToggle');
+  if (document.body.classList.contains('show-scope')) {
+    btn.textContent = '✓ Hide Scope Notes';
+    btn.classList.add('active');
+  } else {
+    btn.textContent = '📋 Show Scope Notes';
+    btn.classList.remove('active');
+  }
+}
+
+// Clone tabbars
+window.addEventListener('DOMContentLoaded', () => {
+  const mainTb = document.getElementById('main-tabbar');
+  ['screen-earn','screen-history','screen-mypage'].forEach(id => {
+    const screen = document.getElementById(id);
+    const clone = mainTb.cloneNode(true);
+    clone.id = ''; clone.style.display = 'flex';
+    screen.appendChild(clone);
+  });
+});
+</script>
+</body>
+</html>
