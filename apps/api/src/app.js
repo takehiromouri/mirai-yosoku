@@ -405,6 +405,14 @@ export function createApiApp(engine = new Phase1Engine(), options = {}) {
                 forbidden_fields: validation.forbidden_field_hits
             });
         }
+        if (engine.config.analyticsCatalogStrictMode && validation.unknown_event_count > 0) {
+            throw new AppError('VALIDATION_FAILED', 'Unknown analytics event names detected in strict mode.', 400, {
+                unknown_event_names: validation.unknown_event_names
+            });
+        }
+        if (validation.unknown_event_count > 0) {
+            engine.recordMetric('analytics.unknown_event_count', validation.unknown_event_count);
+        }
         options.analyticsSink?.(events, String(response.locals.requestId));
         success(response, String(response.locals.requestId), {
             accepted: events.length,
@@ -604,7 +612,7 @@ export function createApiApp(engine = new Phase1Engine(), options = {}) {
     });
     app.post('/api/admin/candidates/ingest', (request, response) => {
         const adminId = requireAdmin(request, engine);
-        requireIdempotencyKey(request);
+        const idempotencyKey = requireIdempotencyKey(request);
         const body = z
             .object({
             source_id: z.string().min(1),
@@ -612,16 +620,27 @@ export function createApiApp(engine = new Phase1Engine(), options = {}) {
             url: z.string().url(),
             published_at: z.string().datetime(),
             summary: z.string().min(1),
-            category: z.string().min(1)
+            category: z.string().min(1),
+            llm_input_sha256: z.string().optional(),
+            llm_model: z.string().optional(),
+            llm_prompt_hash: z.string().optional(),
+            llm_output_sha256: z.string().optional(),
+            llm_output_json: z.record(z.any()).optional()
         })
             .parse(request.body);
         const candidate = engine.ingestCandidate({
+            idempotencyKey,
             sourceId: body.source_id,
             title: body.title,
             url: body.url,
             publishedAt: body.published_at,
             summary: body.summary,
-            category: body.category
+            category: body.category,
+            llmInputSha256: body.llm_input_sha256,
+            llmModel: body.llm_model,
+            llmPromptHash: body.llm_prompt_hash,
+            llmOutputSha256: body.llm_output_sha256,
+            llmOutputJson: body.llm_output_json
         });
         success(response, String(response.locals.requestId), {
             admin_id: adminId,

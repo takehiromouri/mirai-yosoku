@@ -21,6 +21,19 @@ export function resolveConfig(overrides = {}) {
         allowlistStrictMode: overrides.allowlistStrictMode ?? (process.env.ALLOWLIST_STRICT_MODE ?? 'true') === 'true',
         ingestFailureDisableThreshold: overrides.ingestFailureDisableThreshold ??
             Number(process.env.INGEST_FAILURE_DISABLE_THRESHOLD ?? '20'),
-        ffEnableAdminCorrection: overrides.ffEnableAdminCorrection ?? (process.env.FF_ENABLE_ADMIN_CORRECTION ?? 'true') === 'true'
+        ffEnableAdminCorrection: overrides.ffEnableAdminCorrection ?? (process.env.FF_ENABLE_ADMIN_CORRECTION ?? 'true') === 'true',
+        ffEnableEventIngestion: overrides.ffEnableEventIngestion ?? (process.env.FF_ENABLE_EVENT_INGESTION ?? 'true') === 'true',
+        ffEnablePushNotifications: overrides.ffEnablePushNotifications ?? (process.env.FF_ENABLE_PUSH_NOTIFICATIONS ?? 'true') === 'true',
+        evidenceFetchTimeoutMs: overrides.evidenceFetchTimeoutMs ?? Number(process.env.EVIDENCE_FETCH_TIMEOUT_MS ?? '10000'),
+        evidenceMaxBytes: overrides.evidenceMaxBytes ?? Number(process.env.EVIDENCE_MAX_BYTES ?? '1048576'),
+        pushProvider: overrides.pushProvider ?? process.env.PUSH_PROVIDER ?? 'noop',
+        expoAccessToken: overrides.expoAccessToken ?? process.env.EXPO_ACCESS_TOKEN ?? '',
+        analyticsCatalogStrictMode: overrides.analyticsCatalogStrictMode ?? (process.env.ANALYTICS_CATALOG_STRICT_MODE ?? 'false') === 'true',
+        metricsEnabled: overrides.metricsEnabled ?? (process.env.METRICS_ENABLED ?? 'true') === 'true',
+        openRouterApiKey: overrides.openRouterApiKey ?? process.env.OPENROUTER_API_KEY ?? '',
+        openRouterModel: overrides.openRouterModel ?? process.env.OPENROUTER_MODEL ?? 'openai/gpt-4o-mini',
+        openRouterBaseUrl: overrides.openRouterBaseUrl ?? process.env.OPENROUTER_BASE_URL ?? 'https://openrouter.ai/api/v1',
+        openRouterTimeoutMs: overrides.openRouterTimeoutMs ?? Number(process.env.OPENROUTER_TIMEOUT_MS ?? '15000'),
+        openRouterMaxRetries: overrides.openRouterMaxRetries ?? Number(process.env.OPENROUTER_MAX_RETRIES ?? '3')
     };
 }

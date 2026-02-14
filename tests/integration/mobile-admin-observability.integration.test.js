@@ -10,6 +10,7 @@ import {
   tradeQuote,
   verifyPhone
 } from '../helpers/flows.js';
+import { drainWorkerJobs } from '../helpers/run-worker-jobs.js';
 
 describe('mobile/admin integration and observability', () => {
   let ctx;
@@ -56,8 +57,9 @@ describe('mobile/admin integration and observability', () => {
         winning_option_id: optionId,
         resolution_note: 'history resolve',
         reason: 'resolve for history test',
-        evidence: [{ source_url: 'https://example.com/history', extracted_fact: 'resolved' }]
+        evidence: [{ source_url: 'https://news.web.nhk/articles/history', extracted_fact: 'resolved' }]
       });
+    await drainWorkerJobs(ctx);
 
     const results = await request(ctx.app)
       .get('/api/positions/results')

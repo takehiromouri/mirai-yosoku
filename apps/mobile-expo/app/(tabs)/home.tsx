@@ -21,6 +21,7 @@ import { WalletHeader } from '../../src/components/WalletHeader';
 import { useSession } from '../../src/session';
 import { theme, shadows } from '../../src/theme';
 import type { MarketListItem } from '../../src/types';
+import { AnimatedPressable, FadeInView } from '../../src/animations';
 
 const sortChoices = [
   { value: 'recommended', label: 'おすすめ順' },
@@ -40,15 +41,33 @@ const CHIP_COLORS = [
 ];
 
 const CATEGORY_ICONS: Record<string, { letter: string; bg: string }> = {
-  'サッカー': { letter: 'S', bg: '#4CAF50' },
-  'バスケ': { letter: 'B', bg: '#FF9800' },
-  '野球': { letter: 'Y', bg: '#2196F3' },
-  '政治': { letter: 'P', bg: '#9C27B0' },
-  '経済': { letter: 'E', bg: '#607D8B' }
+  'トップ': { letter: 'ト', bg: '#607D8B' },
+  'スポーツ': { letter: 'ス', bg: '#4CAF50' },
+  '政治': { letter: '政', bg: '#9C27B0' },
+  '経済': { letter: '経', bg: '#2196F3' },
+  '文化': { letter: '文', bg: '#FF9800' },
+  '天気': { letter: '天', bg: '#00ACC1' },
+  '気候': { letter: '気', bg: '#546E7A' }
 };
 
+const CATEGORY_LABELS: Record<string, string> = {
+  all: 'すべて',
+  top: 'トップ',
+  sports: 'スポーツ',
+  politics: '政治',
+  economy: '経済',
+  culture: '文化',
+  weather: '天気',
+  climate: '気候'
+};
+
+function categoryLabel(category: string) {
+  return CATEGORY_LABELS[category] ?? category;
+}
+
 function getCategoryIcon(category: string) {
-  return CATEGORY_ICONS[category] ?? { letter: category.charAt(0), bg: '#78909C' };
+  const normalized = categoryLabel(category);
+  return CATEGORY_ICONS[normalized] ?? { letter: normalized.charAt(0), bg: '#78909C' };
 }
 
 function getChipColor(index: number) {
@@ -70,10 +89,6 @@ export default function HomeScreen() {
     const values = ['all', ...new Set(markets.map((market) => market.category))];
     return values;
   }, [markets]);
-
-  const categoryLabels: Record<string, string> = {
-    all: 'TOP'
-  };
 
   async function loadHome() {
     if (!session) {
@@ -177,7 +192,6 @@ export default function HomeScreen() {
     <AppSurface>
       <WalletHeader
         points={me?.balances.points ?? null}
-        coins={null}
         onRefresh={handleRefresh}
         onNotification={() => {}}
         onSearch={() => {}}
@@ -186,7 +200,7 @@ export default function HomeScreen() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryTabs}>
         {categories.map((item) => (
-          <Pressable
+          <AnimatedPressable
             key={item}
             style={[styles.catTab, category === item ? styles.catTabActive : null]}
             onPress={() => {
@@ -206,10 +220,10 @@ export default function HomeScreen() {
             }}
           >
             <Text style={[styles.catTabText, category === item ? styles.catTabTextActive : null]}>
-              {categoryLabels[item] ?? item}
+              {categoryLabel(item)}
             </Text>
             {category === item ? <View style={styles.catTabIndicator} /> : null}
-          </Pressable>
+          </AnimatedPressable>
         ))}
       </ScrollView>
 
@@ -224,7 +238,7 @@ export default function HomeScreen() {
       {!loading && !error ? (
         <Animated.View style={{ opacity: fade }}>
           {heroMarket ? (
-            <Pressable
+            <AnimatedPressable
               onPress={() => {
                 trackEvent(api, { sessionId, authState: 'authenticated', userId: session.userId }, session.accessToken, 'tap_market_card', 'home', { market_id: heroMarket.id });
                 router.push(`/market/${heroMarket.id}`);
@@ -255,7 +269,7 @@ export default function HomeScreen() {
                   <Text style={styles.heroMetaText}>{formatJst(heroMarket.close_at)}</Text>
                 </View>
                 <LinearGradient
-                  colors={[theme.colors.coinBlue, theme.colors.blue]}
+                  colors={[theme.colors.blue, theme.colors.blueDark]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.heroPredictBtn}
@@ -263,22 +277,23 @@ export default function HomeScreen() {
                   <Text style={styles.heroPredictBtnText}>予想する</Text>
                 </LinearGradient>
               </LinearGradient>
-            </Pressable>
+            </AnimatedPressable>
           ) : null}
 
           <View style={styles.sortRow}>
-            <Pressable style={styles.sortBtn}>
+            <AnimatedPressable style={styles.sortBtn}>
               <Text style={styles.sortBtnText}>
                 {sortChoices.find((c) => c.value === sort)?.label ?? 'おすすめ順'}
               </Text>
               <View style={styles.sortChevron} />
-            </Pressable>
+            </AnimatedPressable>
           </View>
 
           {markets.slice(heroMarket ? 1 : 0).map((market, index) => {
             const catIcon = getCategoryIcon(market.category);
             return (
-              <Pressable
+              <FadeInView key={`fade-${market.id}`} delay={index * 50}>
+              <AnimatedPressable
                 key={market.id}
                 style={styles.feedCard}
                 testID={`home-market-${index}`}
@@ -332,7 +347,8 @@ export default function HomeScreen() {
                     <Text style={styles.feedMetaText}>{market.source_label}</Text>
                   </View>
                 </View>
-              </Pressable>
+              </AnimatedPressable>
+              </FadeInView>
             );
           })}
         </Animated.View>
@@ -411,7 +427,7 @@ const styles = StyleSheet.create({
   },
   heroBarFillInner: {
     height: '100%',
-    backgroundColor: theme.colors.coinBlue,
+    backgroundColor: theme.colors.blue,
     borderRadius: 3
   },
   heroMeta: {

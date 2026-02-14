@@ -12,6 +12,7 @@ import {
   signInUser,
   verifyPhone
 } from '../helpers/harness.js';
+import { drainWorkerJobsForEngine } from '../helpers/run-worker-jobs.js';
 
 const onboardingBody = {
   display_name: 'E2Eユーザー',
@@ -70,9 +71,10 @@ describe('AC-01/03/04/12/13 user critical journey', () => {
         winning_option_id: option,
         resolution_note: 'done',
         reason: 'official',
-        evidence: [{ source_url: 'https://example.com/result', extracted_fact: 'resolved result' }]
+        evidence: [{ source_url: 'https://news.web.nhk/articles/result', extracted_fact: 'resolved result' }]
       });
     expect(resolved.status).toBe(200);
+    await drainWorkerJobsForEngine(engine);
 
     const results = await client.get('/api/positions/results').set('Authorization', authHeader(user.accessToken));
     expect(results.status).toBe(200);
@@ -91,9 +93,9 @@ describe('AC-08/14 admin operations and RBAC', () => {
     const supportAdmin = await loginAdmin(client, 'support@example.com', 'support-pass');
 
     const candidate = engine.ingestCandidate({
-      sourceId: 'source:official',
+      sourceId: 'source:nhk:top',
       title: 'Candidate title',
-      url: 'https://example.com/news/candidate',
+      url: 'https://news.web.nhk/newsweb/na/na-k10015052001000',
       publishedAt: new Date().toISOString(),
       summary: 'Candidate summary',
       category: 'sports'
@@ -187,9 +189,10 @@ describe('AC-09/10 and AC-15 operational readiness checks', () => {
         winning_option_id: optionA,
         resolution_note: 'initial',
         reason: 'initial',
-        evidence: [{ source_url: 'https://example.com/result', extracted_fact: 'initial winner A' }]
+        evidence: [{ source_url: 'https://news.web.nhk/articles/result', extracted_fact: 'initial winner A' }]
       });
     expect(resolved.status).toBe(200);
+    await drainWorkerJobsForEngine(engine);
 
     const corrected = await client
       .post(`/api/admin/markets/${correctionMarket.marketId}/correct`)
@@ -198,9 +201,10 @@ describe('AC-09/10 and AC-15 operational readiness checks', () => {
       .send({
         winning_option_id: optionB,
         reason: 'correction',
-        evidence: [{ source_url: 'https://example.com/correction', extracted_fact: 'winner changed to B' }]
+        evidence: [{ source_url: 'https://news.web.nhk/articles/correction', extracted_fact: 'winner changed to B' }]
       });
     expect(corrected.status).toBe(200);
+    await drainWorkerJobsForEngine(engine);
 
     const analyticsEvent = {
       event_id: 'e2e-analytics-1',

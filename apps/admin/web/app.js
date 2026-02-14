@@ -4,6 +4,22 @@ const state = {
   lastMarketId: null
 };
 
+const statusLabels = {
+  draft: '下書き',
+  open: '公開中',
+  betting_closed: '受付終了',
+  resolved: '確定',
+  voided: '無効',
+  corrected: '訂正済み'
+};
+
+const candidateActionLabels = {
+  'start-review': 'レビュー開始',
+  approve: '承認',
+  reject: '却下',
+  convert: '変換'
+};
+
 function byId(id) {
   const element = document.getElementById(id);
   if (!element) {
@@ -20,6 +36,10 @@ function setStatus(text, isError = false) {
 
 function writeOutput(payload) {
   byId('output').textContent = JSON.stringify(payload, null, 2);
+}
+
+function mapStatusLabel(status) {
+  return statusLabels[status] ?? status;
 }
 
 function authHeaders(withIdempotency = false) {
@@ -61,9 +81,9 @@ async function login() {
   });
   state.accessToken = result.access_token;
   state.refreshToken = result.refresh_token;
-  byId('sessionInfo').textContent = `Signed in: ${email}`;
+  byId('sessionInfo').textContent = `ログイン中: ${email}`;
   writeOutput(result);
-  setStatus('Admin login succeeded');
+  setStatus('管理者ログインに成功しました');
 }
 
 function parsedOptions() {
@@ -92,15 +112,15 @@ async function createMarket(status = 'draft') {
     body: JSON.stringify(payload)
   });
   state.lastMarketId = result.market_id;
-  byId('marketResult').textContent = `Last market: ${result.market_id} (${result.status})`;
+  byId('marketResult').textContent = `最新マーケット: ${result.market_id}（${mapStatusLabel(result.status)}）`;
   byId('actionMarketId').value = result.market_id;
   writeOutput(result);
-  setStatus(`Market created (${result.status})`);
+  setStatus(`マーケットを作成しました（${mapStatusLabel(result.status)}）`);
 }
 
 async function publishLastDraft() {
   if (!state.lastMarketId) {
-    throw new Error('No draft market to publish.');
+    throw new Error('公開できる下書きマーケットがありません。');
   }
   const result = await api(`/api/admin/markets/${state.lastMarketId}`, {
     method: 'PUT',
@@ -111,7 +131,7 @@ async function publishLastDraft() {
     })
   });
   writeOutput(result);
-  setStatus(`Market published: ${result.market_id}`);
+  setStatus(`マーケットを公開しました: ${result.market_id}`);
 }
 
 async function refreshCandidates() {
@@ -121,7 +141,7 @@ async function refreshCandidates() {
   const list = byId('candidateList');
   list.innerHTML = '';
   if (result.items.length === 0) {
-    list.innerHTML = '<li>No candidates</li>';
+    list.innerHTML = '<li>候補はありません</li>';
   } else {
     for (const item of result.items) {
       const li = document.createElement('li');
@@ -133,13 +153,13 @@ async function refreshCandidates() {
     }
   }
   writeOutput(result);
-  setStatus('Candidate queue refreshed');
+  setStatus('候補キューを更新しました');
 }
 
 async function candidateAction(action) {
   const candidateId = byId('candidateIdInput').value.trim();
   if (!candidateId) {
-    throw new Error('Candidate ID is required.');
+    throw new Error('候補IDを入力してください。');
   }
   const payload = action === 'reject'
     ? { reason: byId('candidateReasonInput').value.trim() || 'rejected' }
@@ -152,7 +172,7 @@ async function candidateAction(action) {
     body: JSON.stringify(payload)
   });
   writeOutput(result);
-  setStatus(`Candidate action: ${action}`);
+  setStatus(`候補操作を実行しました: ${candidateActionLabels[action] ?? action}`);
 }
 
 async function resolveMarket() {
@@ -176,7 +196,7 @@ async function resolveMarket() {
     })
   });
   writeOutput(result);
-  setStatus(`Market resolved: ${marketId}`);
+  setStatus(`マーケットを確定しました: ${marketId}`);
 }
 
 async function voidMarket() {
@@ -188,7 +208,7 @@ async function voidMarket() {
     body: JSON.stringify({ reason })
   });
   writeOutput(result);
-  setStatus(`Market voided: ${marketId}`);
+  setStatus(`マーケットを無効化しました: ${marketId}`);
 }
 
 async function correctMarket() {
@@ -211,7 +231,7 @@ async function correctMarket() {
     })
   });
   writeOutput(result);
-  setStatus(`Market corrected: ${marketId}`);
+  setStatus(`マーケットを訂正しました: ${marketId}`);
 }
 
 async function lookupUsers() {
@@ -230,7 +250,7 @@ async function lookupUsers() {
     list.append(li);
   }
   writeOutput(result);
-  setStatus('User lookup completed');
+  setStatus('ユーザー検索が完了しました');
 }
 
 async function adjustBalance() {
@@ -248,7 +268,7 @@ async function adjustBalance() {
     })
   });
   writeOutput(result);
-  setStatus(`Adjusted balance: ${userId}`);
+  setStatus(`残高を調整しました: ${userId}`);
 }
 
 function bind() {
@@ -268,7 +288,7 @@ function bind() {
 }
 
 function onError(error) {
-  setStatus(error.message ?? 'Request failed', true);
+  setStatus(error.message ?? 'リクエストに失敗しました', true);
 }
 
 defaultSchedule();

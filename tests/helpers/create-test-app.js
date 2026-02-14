@@ -9,7 +9,9 @@ export function createTestApp() {
   const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'mirai-yosoku-'));
   const databaseUrl = path.join(tempRoot, 'phase1.sqlite');
   const persistence = createApiPersistence({ databaseUrl });
-  const engine = new Phase1Engine();
+  const engine = new Phase1Engine({
+    ffEnableEventIngestion: false
+  });
 
   const app = createApiApp(engine, {
     beforeEachRequest: ({ engine: activeEngine }) => {

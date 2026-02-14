@@ -12,6 +12,7 @@ import { WalletHeader } from '../../src/components/WalletHeader';
 import { mapErrorMessage } from '../../src/copy';
 import { useSession } from '../../src/session';
 import { theme, shadows } from '../../src/theme';
+import { AnimatedPressable, FadeInView } from '../../src/animations';
 
 type SettingItem = {
   id: string;
@@ -147,7 +148,7 @@ export default function MyPageScreen() {
     }
 
     if (settingId === 'contact') {
-      await Linking.openURL('mailto:support@example.com?subject=MIRAI%20YOSOKU%20Support');
+      await Linking.openURL('mailto:support@example.com?subject=%E3%83%9F%E3%83%A9%E3%82%A4%E4%BA%88%E6%B8%AC%20%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88');
       return;
     }
 
@@ -252,7 +253,7 @@ export default function MyPageScreen() {
     fireEvent('tap_share_my_rank');
     try {
       await Share.share({
-        message: `MIRAIMAでの私のランク: 週間${me?.rank_summary.weekly ?? '-'}位！一緒に予想しよう！`
+        message: `ミライ予測での私のランク: 週間${me?.rank_summary.weekly ?? '-'}位！一緒に予想しよう！`
       });
     } catch {
       // Share cancelled
@@ -272,7 +273,6 @@ export default function MyPageScreen() {
     <AppSurface contentContainerStyle={{ backgroundColor: theme.colors.gray50 }}>
       <WalletHeader
         points={me?.balances.points ?? null}
-        coins={null}
         onRefresh={() => void handleRefresh()}
         onHelp={() => {}}
         onNotification={() => {}}
@@ -287,8 +287,9 @@ export default function MyPageScreen() {
       {!loading && !error && me ? (
         <>
           {/* Rank Card */}
+          <FadeInView delay={0}>
           <LinearGradient
-            colors={[theme.colors.coinBlue, '#0D47A1']}
+            colors={[theme.colors.blue, '#0D47A1']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.rankCard}
@@ -296,7 +297,7 @@ export default function MyPageScreen() {
             <View style={styles.rankCardDecoCircle} />
             <View style={styles.rankCardTopRow}>
               <View>
-                <Text style={styles.rankCardHeader}>My Rank</Text>
+                <Text style={styles.rankCardHeader}>マイランク</Text>
                 <Text style={styles.rankCardSub}>※週間の集計</Text>
               </View>
             </View>
@@ -313,7 +314,7 @@ export default function MyPageScreen() {
                   <Image source={{ uri: me.avatar_url }} style={styles.rankAvatarImage} />
                 ) : (
                   <Text style={styles.rankAvatarText}>
-                    {me.display_name?.charAt(0) ?? 'U'}
+                    {me.display_name?.charAt(0) ?? '未'}
                   </Text>
                 )}
               </View>
@@ -327,21 +328,23 @@ export default function MyPageScreen() {
             </View>
             <View style={styles.rankNameRow}>
               <Text style={styles.rankName}>{me.display_name}</Text>
-              <Pressable onPress={handleEditProfile} hitSlop={8}>
+              <AnimatedPressable onPress={handleEditProfile} hitSlop={8}>
                 <Ionicons name="pencil-outline" size={16} color="rgba(255,255,255,0.8)" />
-              </Pressable>
+              </AnimatedPressable>
             </View>
             <View style={styles.rankCardActions}>
-              <Pressable style={styles.rankCardBtn} onPress={handleViewRanking}>
+              <AnimatedPressable style={styles.rankCardBtn} onPress={handleViewRanking}>
                 <Text style={styles.rankCardBtnText}>全体ランキングを見る</Text>
-              </Pressable>
-              <Pressable style={styles.rankCardBtn} onPress={() => void handleShareRank()}>
+              </AnimatedPressable>
+              <AnimatedPressable style={styles.rankCardBtn} onPress={() => void handleShareRank()}>
                 <Text style={styles.rankCardBtnText}>自分のランクをシェアする</Text>
-              </Pressable>
+              </AnimatedPressable>
             </View>
           </LinearGradient>
+          </FadeInView>
 
           {/* Holdings Section */}
+          <FadeInView delay={80}>
           <View style={styles.itemsSection}>
             <Text style={styles.itemsTitle}>保有アイテム</Text>
             <View style={styles.itemRow}>
@@ -357,12 +360,12 @@ export default function MyPageScreen() {
               <Text style={[styles.itemValue, { color: theme.colors.orange }]}>
                 {me.balances.points}
               </Text>
-              <Pressable
+              <AnimatedPressable
                 style={[styles.itemActionBtn, styles.itemExchangeBtn]}
                 onPress={handleExchangePoints}
               >
                 <Text style={styles.itemExchangeBtnText}>交換する</Text>
-              </Pressable>
+              </AnimatedPressable>
             </View>
             <View style={[styles.itemRow, { borderBottomWidth: 0 }]}>
               <View style={styles.campaignIcon}>
@@ -372,8 +375,10 @@ export default function MyPageScreen() {
               <Text style={[styles.itemValue, { color: theme.colors.muted }]}>0</Text>
             </View>
           </View>
+          </FadeInView>
 
           {/* Referral Banner */}
+          <FadeInView delay={160}>
           <LinearGradient
             colors={['#FF6F00', '#FF9800', '#FFB74D']}
             start={{ x: 0, y: 0 }}
@@ -381,17 +386,19 @@ export default function MyPageScreen() {
             style={styles.referralBanner}
           >
             <Text style={styles.referralTitle}>お互いに特典あり</Text>
-            <Text style={styles.referralBig}>友だち招待で 400pt</Text>
+            <Text style={styles.referralBig}>友だち招待で 400ポイント</Text>
             <Text style={styles.referralSub}>友達と一緒に予想しよう！</Text>
-            <Pressable style={styles.referralBtn}>
+            <AnimatedPressable style={styles.referralBtn}>
               <Text style={styles.referralBtnText}>ここから誘う！</Text>
-            </Pressable>
+            </AnimatedPressable>
           </LinearGradient>
+          </FadeInView>
 
           {/* My Activity Section */}
+          <FadeInView delay={240}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionCardHeader}>マイアクティビティ</Text>
-            <Pressable
+            <AnimatedPressable
               style={styles.sectionCardRow}
               onPress={() => {
                 fireEvent('tap_my_activity_ranking');
@@ -403,19 +410,21 @@ export default function MyPageScreen() {
               </View>
               <Text style={styles.sectionCardLabel}>ランキング</Text>
               <Text style={styles.sectionCardArrow}>›</Text>
-            </Pressable>
+            </AnimatedPressable>
           </View>
+          </FadeInView>
 
           {/* Beginners Section */}
+          <FadeInView delay={320}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionCardHeader}>初めての方へ</Text>
             {([
-              { id: 'about', icon: 'information-circle-outline' as const, label: 'MIRAIMAについて', event: 'tap_beginners_about' },
+              { id: 'about', icon: 'information-circle-outline' as const, label: 'ミライ予測について', event: 'tap_beginners_about' },
               { id: 'how-to-play', icon: 'help-circle-outline' as const, label: '遊び方', event: 'tap_beginners_how_to_play' },
               { id: 'help', icon: 'chatbubble-ellipses-outline' as const, label: 'ヘルプ', event: 'tap_beginners_help' },
               { id: 'safety', icon: 'shield-outline' as const, label: '安心安全の取り組みについて', event: 'tap_beginners_safety' }
             ]).map((item, index, arr) => (
-              <Pressable
+              <AnimatedPressable
                 key={item.id}
                 style={[styles.sectionCardRow, index === arr.length - 1 && { borderBottomWidth: 0 }]}
                 onPress={() => {
@@ -428,15 +437,17 @@ export default function MyPageScreen() {
                 </View>
                 <Text style={styles.sectionCardLabel}>{item.label}</Text>
                 <Text style={styles.sectionCardArrow}>›</Text>
-              </Pressable>
+              </AnimatedPressable>
             ))}
           </View>
+          </FadeInView>
 
           {/* Settings Section */}
+          <FadeInView delay={400}>
           <View style={styles.settingsSection}>
             <Text style={styles.settingsHeader}>設定</Text>
             {settingsItems.map((item) => (
-              <Pressable
+              <AnimatedPressable
                 key={item.id}
                 style={styles.settingsItem}
                 onPress={() => void handleSettingPress(item.id)}
@@ -451,13 +462,16 @@ export default function MyPageScreen() {
                   </Text>
                 ) : null}
                 <Text style={styles.settingsItemArrow}>›</Text>
-              </Pressable>
+              </AnimatedPressable>
             ))}
           </View>
+          </FadeInView>
 
-          <Pressable style={styles.logoutBtn} onPress={() => void handleSignOut()}>
+          <FadeInView delay={480}>
+          <AnimatedPressable style={styles.logoutBtn} onPress={() => void handleSignOut()}>
             <Text style={styles.logoutBtnText}>ログアウト</Text>
-          </Pressable>
+          </AnimatedPressable>
+          </FadeInView>
 
           <View style={{ height: 20 }} />
         </>

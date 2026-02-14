@@ -7,6 +7,7 @@ import { AppSurface } from '../../src/components/AppSurface';
 import { WalletHeader } from '../../src/components/WalletHeader';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
+import { AnimatedPressable, FadeInView } from '../../src/animations';
 
 export default function EarnScreen() {
   const { api, me, session, sessionId } = useSession();
@@ -39,7 +40,6 @@ export default function EarnScreen() {
     <AppSurface>
       <WalletHeader
         points={me?.balances.points ?? null}
-        coins={null}
         onHelp={() => {}}
         onNotification={() => {}}
       />
@@ -51,31 +51,36 @@ export default function EarnScreen() {
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.sectionTitle}>Daily</Text>
+        <FadeInView delay={0}>
+        <Text style={styles.sectionTitle}>デイリー</Text>
+        </FadeInView>
 
+        <FadeInView delay={80}>
         <View style={styles.missionCard}>
           <View style={styles.missionInfo}>
             <Text style={styles.missionName}>ログインボーナス</Text>
-            <Text style={styles.missionDesc}>DAY1のボーナスをゲット！</Text>
+            <Text style={styles.missionDesc}>1日目のボーナスをゲット！</Text>
           </View>
           <View style={styles.missionRight}>
             <View style={styles.missionReward}>
               <LinearGradient
-                colors={[theme.colors.coinBlue, theme.colors.coinBlueDark]}
+                colors={[theme.colors.pointGold, theme.colors.pointGoldDark]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={styles.coinIconSm}
+                style={styles.rewardIcon}
               >
-                <Text style={styles.coinIconSmText}>C</Text>
+                <Text style={styles.rewardIconText}>P</Text>
               </LinearGradient>
               <Text style={styles.rewardVal}>2</Text>
             </View>
-            <Pressable style={styles.btnGet}>
+            <AnimatedPressable style={styles.btnGet}>
               <Text style={styles.btnGetText}>ゲット</Text>
-            </Pressable>
+            </AnimatedPressable>
           </View>
         </View>
+        </FadeInView>
 
+        <FadeInView delay={160}>
         <View style={styles.missionCard}>
           <View style={styles.missionInfo}>
             <Text style={styles.missionName}>初回予想ボーナス</Text>
@@ -84,20 +89,21 @@ export default function EarnScreen() {
           <View style={styles.missionRight}>
             <View style={styles.missionReward}>
               <LinearGradient
-                colors={[theme.colors.coinBlue, theme.colors.coinBlueDark]}
+                colors={[theme.colors.pointGold, theme.colors.pointGoldDark]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={styles.coinIconSm}
+                style={styles.rewardIcon}
               >
-                <Text style={styles.coinIconSmText}>C</Text>
+                <Text style={styles.rewardIconText}>P</Text>
               </LinearGradient>
               <Text style={styles.rewardVal}>10</Text>
             </View>
-            <Pressable style={[styles.btnGet, styles.btnGetDisabled]} disabled>
+            <AnimatedPressable style={[styles.btnGet, styles.btnGetDisabled]} disabled>
               <Text style={[styles.btnGetText, styles.btnGetTextDisabled]}>未達成</Text>
-            </Pressable>
+            </AnimatedPressable>
           </View>
         </View>
+        </FadeInView>
       </View>
     </AppSurface>
   );
@@ -167,14 +173,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4
   },
-  coinIconSm: {
+  rewardIcon: {
     width: 18,
     height: 18,
     borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  coinIconSmText: {
+  rewardIconText: {
     color: '#fff',
     fontSize: 8,
     fontWeight: '700'

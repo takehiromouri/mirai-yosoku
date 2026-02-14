@@ -13,6 +13,7 @@ import { usePolling } from '../../src/hooks/usePolling';
 import { useSession } from '../../src/session';
 import { theme, shadows } from '../../src/theme';
 import type { PositionsResponse } from '../../src/types';
+import { AnimatedPressable, FadeInView, animateLayout } from '../../src/animations';
 
 type Segment = 'participating' | 'results';
 
@@ -125,6 +126,7 @@ export default function HistoryScreen() {
   }, 20000, Boolean(session));
 
   function switchSegment(next: Segment) {
+    animateLayout();
     setSegment(next);
 
     if (!session) {
@@ -215,14 +217,13 @@ export default function HistoryScreen() {
     <AppSurface contentContainerStyle={{ backgroundColor: '#F5F7FA' }}>
       <WalletHeader
         points={me?.balances.points ?? null}
-        coins={null}
         onRefresh={handleRefresh}
         onHelp={() => {}}
         onNotification={() => {}}
       />
 
       <View style={styles.segmentRow}>
-        <Pressable
+        <AnimatedPressable
           style={[styles.segment, segment === 'participating' ? styles.segmentActive : styles.segmentInactive]}
           onPress={() => switchSegment('participating')}
           testID="history-segment-participating"
@@ -231,8 +232,8 @@ export default function HistoryScreen() {
           <Text style={[styles.segmentLabel, segment === 'participating' ? styles.segmentLabelActive : null]}>
             参加中
           </Text>
-        </Pressable>
-        <Pressable
+        </AnimatedPressable>
+        <AnimatedPressable
           style={[styles.segment, segment === 'results' ? styles.segmentActive : styles.segmentInactive]}
           onPress={() => switchSegment('results')}
           testID="history-segment-results"
@@ -241,7 +242,7 @@ export default function HistoryScreen() {
           <Text style={[styles.segmentLabel, segment === 'results' ? styles.segmentLabelActive : null]}>
             結果
           </Text>
-        </Pressable>
+        </AnimatedPressable>
       </View>
 
       {activeState.loading && !activeState.loaded ? <LoadingCards count={2} /> : null}
@@ -258,15 +259,16 @@ export default function HistoryScreen() {
           <Text style={styles.emptyText}>
             {segment === 'participating' ? '現在参加中のクイズはありません。' : '結果はまだありません。'}
           </Text>
-          <Pressable style={styles.btnChallenge} onPress={handleNavigateHome}>
+          <AnimatedPressable style={styles.btnChallenge} onPress={handleNavigateHome}>
             <Text style={styles.btnChallengeText}>未来クイズに挑戦する</Text>
-          </Pressable>
+          </AnimatedPressable>
         </View>
       ) : null}
 
       {!activeState.loading && !activeState.error
-        ? activeState.items.map((item) => (
-            <View key={`${segment}-${item.market_id}-${item.option_label}`} style={styles.card}>
+        ? activeState.items.map((item, index) => (
+            <FadeInView key={`${segment}-${item.market_id}-${item.option_label}`} delay={index * 50}>
+            <View style={styles.card}>
               <Text style={styles.cardTitle}>{item.market_title}</Text>
               <View style={styles.cardDetails}>
                 <View style={styles.detailRow}>
@@ -306,6 +308,7 @@ export default function HistoryScreen() {
                 )}
               </View>
             </View>
+            </FadeInView>
           ))
         : null}
     </AppSurface>

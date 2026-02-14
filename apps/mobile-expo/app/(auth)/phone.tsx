@@ -15,6 +15,7 @@ import { StatePanel } from '../../src/components/StatePanel';
 import { mapErrorMessage } from '../../src/copy';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
+import { AnimatedPressable } from '../../src/animations';
 
 function isJapaneseE164(value: string) {
   return /^\+81\d{9,10}$/.test(value.trim());
@@ -90,7 +91,7 @@ export default function PhoneScreen() {
       );
     } catch (caught) {
       const message =
-        caught instanceof ApiError ? mapErrorMessage(caught.code, caught.message) : 'OTP送信に失敗しました。';
+        caught instanceof ApiError ? mapErrorMessage(caught.code, caught.message) : '認証コード送信に失敗しました。';
       setError(message);
 
       await trackEvent(
@@ -115,12 +116,12 @@ export default function PhoneScreen() {
     }
 
     if (!verificationId.trim()) {
-      setError('verification_id を入力してください。');
+      setError('認証IDを入力してください。');
       return;
     }
 
     if (!/^\d{6}$/.test(otp.trim())) {
-      setError('OTPは6桁で入力してください。');
+      setError('認証コードは6桁で入力してください。');
       return;
     }
 
@@ -212,9 +213,9 @@ export default function PhoneScreen() {
     <AppSurface scrollable={false}>
       <View style={styles.wrap}>
         <View>
-          <Pressable style={styles.back} onPress={() => void handleBack()} testID="phone-back">
+          <AnimatedPressable style={styles.back} onPress={() => void handleBack()} testID="phone-back">
             <Text style={styles.backLabel}>‹ 戻る</Text>
-          </Pressable>
+          </AnimatedPressable>
           <Text style={styles.heading}>電話番号認証</Text>
           <Text style={styles.subheading}>取引実行にはSMS認証が必要です（閲覧のみはスキップ可能）。</Text>
         </View>
@@ -228,16 +229,16 @@ export default function PhoneScreen() {
             autoCapitalize="none"
             testID="phone-number"
           />
-          <Pressable
+          <AnimatedPressable
             style={[styles.action, starting ? styles.actionDisabled : null]}
             onPress={() => void handleStart()}
             disabled={starting}
             testID="phone-start"
           >
-            {starting ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionLabel}>OTPを送信</Text>}
-          </Pressable>
+            {starting ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionLabel}>認証コードを送信</Text>}
+          </AnimatedPressable>
 
-          <Text style={styles.label}>verification_id</Text>
+          <Text style={styles.label}>認証ID</Text>
           <TextInput
             style={styles.input}
             value={verificationId}
@@ -246,21 +247,21 @@ export default function PhoneScreen() {
             testID="phone-verificationId"
           />
 
-          <Text style={styles.label}>OTP（6桁）</Text>
+          <Text style={styles.label}>認証コード（6桁）</Text>
           <TextInput style={styles.input} value={otp} onChangeText={setOtp} keyboardType="number-pad" testID="phone-otp" />
 
-          <Pressable
+          <AnimatedPressable
             style={[styles.actionSecondary, confirming ? styles.actionDisabled : null]}
             onPress={() => void handleConfirm()}
             disabled={confirming}
             testID="phone-confirm"
           >
             {confirming ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionLabel}>認証する</Text>}
-          </Pressable>
+          </AnimatedPressable>
 
-          <Pressable style={styles.skip} onPress={() => void handleSkip()} testID="phone-skip">
+          <AnimatedPressable style={styles.skip} onPress={() => void handleSkip()} testID="phone-skip">
             <Text style={styles.skipLabel}>あとで認証する</Text>
-          </Pressable>
+          </AnimatedPressable>
         </View>
 
         {status ? <StatePanel title="完了" body={status} /> : null}

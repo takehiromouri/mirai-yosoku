@@ -18,6 +18,7 @@ import { grantCopyByCode, mapErrorMessage } from '../../src/copy';
 import { ageFromBirthDate } from '../../src/format';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
+import { AnimatedPressable, animateLayout } from '../../src/animations';
 
 const TOTAL_STEPS = 4;
 
@@ -39,6 +40,18 @@ export default function OnboardingScreen() {
   const [retryableError, setRetryableError] = useState(false);
 
   const localAge = useMemo(() => ageFromBirthDate(birthDate), [birthDate]);
+
+  function handleBirthDateChange(text: string) {
+    const digits = text.replace(/\D/g, '').slice(0, 8);
+    let formatted = digits;
+    if (digits.length > 4) {
+      formatted = digits.slice(0, 4) + '/' + digits.slice(4);
+    }
+    if (digits.length > 6) {
+      formatted = digits.slice(0, 4) + '/' + digits.slice(4, 6) + '/' + digits.slice(6);
+    }
+    setBirthDate(formatted);
+  }
 
   useEffect(() => {
     if (!session) {
@@ -183,6 +196,7 @@ export default function OnboardingScreen() {
     }
     setError(null);
     if (step < TOTAL_STEPS) {
+      animateLayout();
       setStep(step + 1);
     } else {
       void handleSubmit();
@@ -192,6 +206,7 @@ export default function OnboardingScreen() {
   function handleBack() {
     setError(null);
     if (step > 1) {
+      animateLayout();
       setStep(step - 1);
     }
   }
@@ -237,20 +252,20 @@ export default function OnboardingScreen() {
           <Text style={styles.bonusTitle}>登録完了おめでとう！</Text>
           <Text style={styles.bonusSub}>{grantMessage ?? '登録ボーナスをプレゼント！'}</Text>
 
-          <View style={styles.bonusCoinDisplay}>
+          <View style={styles.bonusPointDisplay}>
             <LinearGradient
-              colors={[theme.colors.coinBlue, theme.colors.coinBlueDark]}
+              colors={[theme.colors.pointGold, theme.colors.pointGoldDark]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={styles.bonusCoinIcon}
+              style={styles.bonusPointIcon}
             >
-              <Text style={styles.bonusCoinIconText}>C</Text>
+              <Text style={styles.bonusPointIconText}>P</Text>
             </LinearGradient>
-            <Text style={styles.bonusCoinAmount}>500</Text>
+            <Text style={styles.bonusPointAmount}>500</Text>
           </View>
 
           <View style={styles.bonusActions}>
-            <Pressable
+            <AnimatedPressable
               onPress={() => {
                 void trackEvent(
                   api,
@@ -275,8 +290,8 @@ export default function OnboardingScreen() {
               >
                 <Text style={styles.btnBonusClaimText}>受け取る</Text>
               </LinearGradient>
-            </Pressable>
-            <Pressable
+            </AnimatedPressable>
+            <AnimatedPressable
               style={styles.doneButtonSecondary}
               onPress={() => {
                 void trackEvent(
@@ -295,7 +310,7 @@ export default function OnboardingScreen() {
               testID="onboarding-go-phone"
             >
               <Text style={styles.doneButtonSecondaryLabel}>電話認証へ</Text>
-            </Pressable>
+            </AnimatedPressable>
           </View>
         </View>
       </AppSurface>
@@ -306,9 +321,9 @@ export default function OnboardingScreen() {
     <AppSurface scrollable={false}>
       <View style={styles.wrap}>
         {step > 1 ? (
-          <Pressable style={styles.backBtn} onPress={handleBack}>
+          <AnimatedPressable style={styles.backBtn} onPress={handleBack}>
             <Text style={styles.backBtnText}>‹</Text>
-          </Pressable>
+          </AnimatedPressable>
         ) : (
           <View style={styles.backBtnSpacer} />
         )}
@@ -334,9 +349,9 @@ export default function OnboardingScreen() {
                 <View style={styles.avatarHead} />
                 <View style={styles.avatarBody} />
               </View>
-              <Pressable style={styles.avatarChangeBtn}>
+              <AnimatedPressable style={styles.avatarChangeBtn}>
                 <Text style={styles.avatarChangeBtnText}>写真を登録/変更</Text>
-              </Pressable>
+              </AnimatedPressable>
             </View>
           </View>
         ) : null}
@@ -350,7 +365,7 @@ export default function OnboardingScreen() {
                 { value: 'female' as const, label: '女性' },
                 { value: 'no_answer' as const, label: '無回答' }
               ].map((choice) => (
-                <Pressable
+                <AnimatedPressable
                   key={choice.value}
                   style={[styles.genderBtn, gender === choice.value ? styles.genderBtnSelected : null]}
                   onPress={() => setGender(choice.value)}
@@ -358,7 +373,7 @@ export default function OnboardingScreen() {
                   <Text style={[styles.genderBtnText, gender === choice.value ? styles.genderBtnTextSelected : null]}>
                     {choice.label}
                   </Text>
-                </Pressable>
+                </AnimatedPressable>
               ))}
             </View>
             <Text style={styles.note}>性別は公開されることはありません</Text>
@@ -374,9 +389,11 @@ export default function OnboardingScreen() {
             <TextInput
               style={styles.onboardInput}
               value={birthDate}
-              onChangeText={setBirthDate}
+              onChangeText={handleBirthDateChange}
               placeholder="2001/02/12"
               placeholderTextColor={theme.colors.muted}
+              keyboardType="number-pad"
+              maxLength={10}
               testID="onboarding-birthDate"
             />
             <Text style={styles.note}>生年月日は公開されることはありません</Text>
@@ -410,13 +427,13 @@ export default function OnboardingScreen() {
 
         <View style={styles.spacer} />
 
-        <Pressable
+        <AnimatedPressable
           onPress={handleNext}
           disabled={submitting}
           testID="onboarding-submit"
         >
           <LinearGradient
-            colors={[theme.colors.coinBlue, theme.colors.blue]}
+            colors={[theme.colors.blue, theme.colors.blueDark]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[styles.btnNext, submitting ? styles.btnNextDisabled : null]}
@@ -429,12 +446,12 @@ export default function OnboardingScreen() {
               </Text>
             )}
           </LinearGradient>
-        </Pressable>
+        </AnimatedPressable>
 
         {step > 1 && step < TOTAL_STEPS ? (
-          <Pressable style={styles.btnSkip} onPress={handleNext}>
+          <AnimatedPressable style={styles.btnSkip} onPress={handleNext}>
             <Text style={styles.btnSkipText}>スキップ</Text>
-          </Pressable>
+          </AnimatedPressable>
         ) : null}
       </View>
 
@@ -443,9 +460,9 @@ export default function OnboardingScreen() {
           <View style={styles.blockCard}>
             <Text style={styles.blockTitle}>年齢確認エラー</Text>
             <Text style={styles.blockBody}>18歳未満は利用できません。生年月日を確認してください。</Text>
-            <Pressable style={styles.blockAction} onPress={() => setAgeGateBlocked(false)} testID="onboarding-age-block-close">
+            <AnimatedPressable style={styles.blockAction} onPress={() => setAgeGateBlocked(false)} testID="onboarding-age-block-close">
               <Text style={styles.blockActionLabel}>閉じる</Text>
-            </Pressable>
+            </AnimatedPressable>
           </View>
         </View>
       </Modal>
@@ -666,28 +683,28 @@ const styles = StyleSheet.create({
     color: '#999',
     marginBottom: 32
   },
-  bonusCoinDisplay: {
+  bonusPointDisplay: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginBottom: 32
   },
-  bonusCoinIcon: {
+  bonusPointIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  bonusCoinIconText: {
+  bonusPointIconText: {
     color: '#fff',
     fontSize: 20,
     fontWeight: '700'
   },
-  bonusCoinAmount: {
+  bonusPointAmount: {
     fontSize: 48,
     fontWeight: '700',
-    color: theme.colors.blue
+    color: theme.colors.orange
   },
   bonusActions: {
     width: '100%',

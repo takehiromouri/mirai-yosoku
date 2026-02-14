@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { theme } from '../theme';
+import { AnimatedPressable } from '../animations';
 
 type StatePanelProps = {
   title: string;
@@ -15,9 +16,9 @@ export function StatePanel({ title, body, actionLabel, onAction, tone = 'default
       <Text style={[styles.title, tone === 'error' ? styles.titleError : null]}>{title}</Text>
       <Text style={styles.body}>{body}</Text>
       {actionLabel && onAction ? (
-        <Pressable style={[styles.action, tone === 'error' ? styles.actionError : null]} onPress={onAction}>
+        <AnimatedPressable style={[styles.action, tone === 'error' ? styles.actionError : null]} onPress={onAction}>
           <Text style={[styles.actionLabel, tone === 'error' ? styles.actionLabelError : null]}>{actionLabel}</Text>
-        </Pressable>
+        </AnimatedPressable>
       ) : null}
     </View>
   );

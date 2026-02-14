@@ -1,5 +1,6 @@
 import { DEFAULT_B_POINTS, FORBIDDEN_ANALYTICS_FIELDS, INITIAL_GRANT_POINTS, MAX_B_POINTS, MAX_SHARES_PER_TRADE, MAX_SHARES_PER_USER_PER_MARKET, MIN_B_POINTS, MIN_SHARES_PER_TRADE, PAYOUT_POINTS_PER_SHARE, REQUIRED_ANALYTICS_FIELDS } from './constants.js';
 import { hashRefreshToken, issueTokens } from './auth.js';
+import { isRegisteredAnalyticsEvent } from './analyticsCatalog.js';
 import { resolveConfig } from './config.js';
 import { AppError } from './errors.js';
 import { IdempotencyStore } from './idempotency.js';
@@ -8,6 +9,34 @@ import { FixedWindowRateLimiter, rateLimitRules } from './rateLimit.js';
 import { createInitialState } from './state.js';
 import { addMinutes, calculateAgeInJst, nowUnixSeconds, nowUtcIso, toJstDayStart } from './time.js';
 import { canonicalUrl, createId, maskPhone, parseDomain, sha256 } from './utils.js';
+
+const categoryJaBySlug = {
+    sports: 'スポーツ',
+    sport: 'スポーツ',
+    politics: '政治',
+    political: '政治',
+    culture: '文化',
+    weather: '天気',
+    climate: '気候',
+    economy: '経済',
+    economic: '経済',
+    finance: '経済',
+    entertainment: 'エンタメ',
+    top: 'トップ'
+};
+
+function normalizeCategoryToJapanese(input) {
+    const raw = typeof input === 'string' ? input.trim() : '';
+    if (!raw) {
+        return 'トップ';
+    }
+    const mapped = categoryJaBySlug[raw.toLowerCase()];
+    if (mapped) {
+        return mapped;
+    }
+    return raw;
+}
+
 export class Phase1Engine {
     state;
     config;
@@ -233,6 +262,119 @@ export class Phase1Engine {
         };
         this.state.adminAuditLogs.set(log.id, log);
         return log;
+    }
+    findJobByKey(jobKey) {
+        return [...this.state.jobs.values()].find((job) => job.jobKey === jobKey);
+    }
+    enqueueJob(input) {
+        const existing = this.findJobByKey(input.jobKey);
+        const scheduledAt = input.scheduledAt ?? nowUtcIso(this.now());
+        if (existing) {
+            if (existing.status === 'queued' || existing.status === 'running' || existing.status === 'succeeded') {
+                return existing;
+            }
+            existing.status = 'queued';
+            existing.lastError = null;
+            existing.updatedAt = nowUtcIso(this.now());
+            existing.scheduledAt = scheduledAt;
+            return existing;
+        }
+        const job = {
+            id: createId(),
+            jobKey: input.jobKey,
+            jobType: input.jobType,
+            payload: input.payload,
+            status: 'queued',
+            attempts: 0,
+            maxAttempts: input.maxAttempts ?? 3,
+            scheduledAt,
+            startedAt: null,
+            finishedAt: null,
+            lastError: null,
+            createdAt: nowUtcIso(this.now()),
+            updatedAt: nowUtcIso(this.now())
+        };
+        this.state.jobs.set(job.id, job);
+        return job;
+    }
+    claimDueJobs(limit = 10) {
+        const now = this.now();
+        const dueJobs = [...this.state.jobs.values()]
+            .filter((job) => job.status === 'queued' && new Date(job.scheduledAt) <= now)
+            .sort((left, right) => left.createdAt.localeCompare(right.createdAt))
+            .slice(0, limit);
+        for (const job of dueJobs) {
+            job.status = 'running';
+            job.startedAt = nowUtcIso(now);
+            job.updatedAt = nowUtcIso(now);
+        }
+        return dueJobs;
+    }
+    completeJob(jobId) {
+        const job = this.state.jobs.get(jobId);
+        if (!job) {
+            return;
+        }
+        job.status = 'succeeded';
+        job.finishedAt = nowUtcIso(this.now());
+        job.updatedAt = nowUtcIso(this.now());
+    }
+    failJob(jobId, errorMessage, delayMs = 0) {
+        const job = this.state.jobs.get(jobId);
+        if (!job) {
+            return;
+        }
+        job.attempts += 1;
+        job.lastError = errorMessage;
+        job.updatedAt = nowUtcIso(this.now());
+        if (job.attempts >= job.maxAttempts) {
+            job.status = 'failed';
+            job.finishedAt = nowUtcIso(this.now());
+            return;
+        }
+        job.status = 'queued';
+        job.startedAt = null;
+        job.scheduledAt = nowUtcIso(new Date(this.now().getTime() + delayMs));
+    }
+    jobsByType(jobType, statuses = []) {
+        return [...this.state.jobs.values()].filter((job) => job.jobType === jobType && (statuses.length === 0 || statuses.includes(job.status)));
+    }
+    recordMetric(metricName, value = 1) {
+        const existing = this.state.operationalMetrics.get(metricName);
+        if (existing) {
+            existing.value += value;
+            existing.updatedAt = nowUtcIso(this.now());
+            return existing;
+        }
+        const next = {
+            name: metricName,
+            value,
+            updatedAt: nowUtcIso(this.now())
+        };
+        this.state.operationalMetrics.set(metricName, next);
+        return next;
+    }
+    setMetric(metricName, value) {
+        const next = {
+            name: metricName,
+            value,
+            updatedAt: nowUtcIso(this.now())
+        };
+        this.state.operationalMetrics.set(metricName, next);
+        return next;
+    }
+    createAlert(input) {
+        const alert = {
+            id: createId(),
+            type: input.type,
+            severity: input.severity ?? 'warning',
+            message: input.message,
+            details: input.details ?? {},
+            createdAt: nowUtcIso(this.now()),
+            resolvedAt: null
+        };
+        this.state.operationalAlerts.set(alert.id, alert);
+        return alert;
     }
     parsePagination(cursor, limit = 20) {
         const parsedLimit = Math.min(Math.max(limit, 1), 50);
@@ -981,6 +1123,15 @@ export class Phase1Engine {
                 market_reserve_account_id: reserve.id
             }
         });
+        this.enqueueJob({
+            jobKey: `market.close:${market.id}`,
+            jobType: 'market.close',
+            payload: {
+                market_id: market.id
+            },
+            scheduledAt: market.closeAt,
+            maxAttempts: 5
+        });
     }
     updateMarket(input) {
         const admin = this.requireAdmin(input.adminId, ['super_admin', 'market_admin']);
@@ -1170,6 +1321,7 @@ export class Phase1Engine {
             category: market.category,
             status: market.status,
             close_at: market.closeAt,
+            source_label: market.sourceLabel,
             resolution_date: market.resolutionDate,
             resolution_criteria: market.resolutionCriteria,
             resolution_source: market.resolutionSource,
@@ -1405,15 +1557,24 @@ export class Phase1Engine {
         });
         return idempotent.body;
     }
+    closeMarketById(marketId, force = false) {
+        const market = this.state.markets.get(marketId);
+        if (!market || market.status !== 'open') {
+            return false;
+        }
+        if (!force && this.now() < new Date(market.closeAt)) {
+            return false;
+        }
+        market.status = 'betting_closed';
+        market.updatedAt = nowUtcIso(this.now());
+        this.ensureCloseSnapshot(market);
+        this.captureProbabilitySnapshot(market);
+        return true;
+    }
     closeDueMarkets() {
-        const now = this.now();
         const closed = [];
         for (const market of this.state.markets.values()) {
-            if (market.status === 'open' && now >= new Date(market.closeAt)) {
-                market.status = 'betting_closed';
-                market.updatedAt = nowUtcIso(now);
-                this.ensureCloseSnapshot(market);
-                this.captureProbabilitySnapshot(market);
+            if (this.closeMarketById(market.id)) {
                 closed.push(market.id);
             }
         }
@@ -1424,13 +1585,21 @@ export class Phase1Engine {
     settlementSnapshotByMarket(marketId) {
         return [...this.state.positionSnapshots.values()].filter((snapshot) => snapshot.marketId === marketId);
     }
+    sourceDomainMatches(allowlistedDomain, candidateDomain) {
+        const sourceDomain = allowlistedDomain.trim().toLowerCase();
+        const inspectedDomain = candidateDomain.trim().toLowerCase();
+        if (!sourceDomain || !inspectedDomain) {
+            return false;
+        }
+        return inspectedDomain === sourceDomain || inspectedDomain.endsWith(`.${sourceDomain}`);
+    }
     resolutionAllowedDomain(url) {
         const domain = parseDomain(url);
         if (!domain) {
             return false;
         }
         const sourceDomains = [...this.state.eventSources.values()].map((source) => source.domain.toLowerCase());
-        return sourceDomains.includes(domain);
+        return sourceDomains.some((sourceDomain) => this.sourceDomainMatches(sourceDomain, domain));
     }
     validateEvidence(evidence) {
         if (evidence.length < 1) {
@@ -1443,20 +1612,145 @@ export class Phase1Engine {
         }
     }
     createEvidenceRecords(resolutionId, evidence) {
+        const records = [];
         for (const item of evidence) {
-            const contentSha = sha256(`${item.source_url}\n${item.extracted_fact}`);
-            this.state.resolutionEvidence.set(createId(), {
-                id: createId(),
+            const evidenceId = createId();
+            const next = {
+                id: evidenceId,
                 resolutionId,
                 sourceUrl: item.source_url,
                 sourceDomain: parseDomain(item.source_url),
                 capturedAtUtc: nowUtcIso(this.now()),
-                httpStatus: 200,
-                contentType: 'text/plain',
-                contentSha256: contentSha,
-                extractedFact: item.extracted_fact
+                httpStatus: null,
+                contentType: null,
+                contentSha256: null,
+                extractedFact: item.extracted_fact,
+                captureStatus: 'pending',
+                captureError: null
+            };
+            this.state.resolutionEvidence.set(next.id, next);
+            records.push(next);
+        }
+        return records;
+    }
+    evidenceForResolution(resolutionId) {
+        return [...this.state.resolutionEvidence.values()].filter((evidence) => evidence.resolutionId === resolutionId);
+    }
+    queueEvidenceCaptureJobs(input) {
+        for (const evidence of input.evidenceRows) {
+            this.enqueueJob({
+                jobKey: `evidence.capture:${input.resolutionId}:${evidence.id}`,
+                jobType: 'evidence.capture',
+                payload: {
+                    market_id: input.marketId,
+                    resolution_id: input.resolutionId,
+                    settlement_run_id: input.settlementRunId,
+                    evidence_id: evidence.id
+                },
+                scheduledAt: nowUtcIso(this.now()),
+                maxAttempts: 3
             });
         }
+    }
+    latestResolutionForMarket(marketId) {
+        return [...this.state.resolutions.values()]
+            .filter((resolution) => resolution.marketId === marketId)
+            .sort((left, right) => right.resolvedAt.localeCompare(left.resolvedAt))[0];
+    }
+    activeSettlementRunForMarket(marketId) {
+        return [...this.state.settlementRuns.values()]
+            .filter((run) => run.marketId === marketId && (run.status === 'queued' || run.status === 'running'))
+            .sort((left, right) => String(right.startedAt ?? '').localeCompare(String(left.startedAt ?? '')))[0];
+    }
+    settlementRunResponse(market, run) {
+        return {
+            market_id: market.id,
+            status: market.status,
+            settlement_run_id: run.id,
+            settlement_status: run.status
+        };
+    }
+    ensureNoConflictingActiveSettlementRun(market, trigger, winningOptionId) {
+        const activeRun = this.activeSettlementRunForMarket(market.id);
+        if (!activeRun) {
+            return null;
+        }
+        const activeResolution = activeRun.resolutionId ? this.state.resolutions.get(activeRun.resolutionId) : null;
+        const sameIntent = activeRun.trigger === trigger && activeResolution?.winningOptionId === winningOptionId;
+        if (sameIntent) {
+            return this.settlementRunResponse(market, activeRun);
+        }
+        throw new AppError('INVALID_STATE_TRANSITION', 'Another settlement run is already active for this market.');
+    }
+    markSettlementRunFailed(settlementRunId, errorMessage) {
+        const run = this.state.settlementRuns.get(settlementRunId);
+        if (!run) {
+            return;
+        }
+        run.status = 'failed';
+        run.finishedAt = nowUtcIso(this.now());
+        run.lastError = errorMessage;
+    }
+    executeSettlementRun(settlementRunId) {
+        const run = this.state.settlementRuns.get(settlementRunId);
+        if (!run) {
+            throw new AppError('VALIDATION_FAILED', 'Settlement run not found.');
+        }
+        const market = this.state.markets.get(run.marketId);
+        if (!market) {
+            throw new AppError('MARKET_NOT_FOUND', 'Market not found.', 404);
+        }
+        const resolution = run.resolutionId ? this.state.resolutions.get(run.resolutionId) : this.latestResolutionForMarket(market.id);
+        if (!resolution) {
+            throw new AppError('VALIDATION_FAILED', 'Resolution not found for settlement run.');
+        }
+        run.status = 'running';
+        run.startedAt = nowUtcIso(this.now());
+        if (run.trigger === 'correct') {
+            const previousSummary = this.state.settlementByMarketId.get(market.id);
+            const reserve = this.marketReserveAccount(market.id);
+            if (previousSummary) {
+                for (const [userId, payout] of Object.entries(previousSummary.payoutByUserId)) {
+                    if (payout <= 0) {
+                        continue;
+                    }
+                    this.transferPoints({
+                        fromAccountId: this.userLedgerAccount(userId).id,
+                        toAccountId: reserve.id,
+                        amount: payout,
+                        type: 'settlement_reversal',
+                        referenceType: 'correction_reversal',
+                        referenceId: `${market.id}:${run.id}`,
+                        idempotencyKeyBase: `settlement-run:${run.id}:reversal:${userId}`,
+                        reason: resolution.reason
+                    });
+                }
+            }
+        }
+        const summary = this.runSettlement(market, resolution.winningOptionId, `settlement-run:${run.id}`, run.trigger);
+        market.status = 'resolved';
+        market.updatedAt = nowUtcIso(this.now());
+        run.status = 'succeeded';
+        run.finishedAt = nowUtcIso(this.now());
+        run.lastError = null;
+        this.state.outboxEvents.set(createId(), {
+            id: createId(),
+            status: 'pending',
+            eventType: run.trigger === 'correct' ? 'market_corrected' : 'market_resolved',
+            payload: run.trigger === 'correct'
+                ? {
+                    market_id: market.id,
+                    winner_option_id: resolution.winningOptionId,
+                    affected_users: Object.keys(summary.payoutByUserId)
+                }
+                : {
+                    market_id: market.id,
+                    winner_option_id: resolution.winningOptionId
+                },
+            createdAt: nowUtcIso(this.now()),
+            deliveredAt: null
+        });
+        return summary;
     }
     runSettlement(market, winnerOptionId, idempotencyBase, runTrigger) {
         this.ensureCloseSnapshot(market);
@@ -1518,6 +1812,13 @@ export class Phase1Engine {
             if (!option || option.marketId !== market.id) {
                 throw new AppError('VALIDATION_FAILED', 'Invalid winning_option_id.');
             }
+            const existing = this.ensureNoConflictingActiveSettlementRun(market, 'resolve', option.id);
+            if (existing) {
+                return {
+                    statusCode: 200,
+                    body: existing
+                };
+            }
             this.validateEvidence(input.evidence);
             this.ensureCloseSnapshot(market);
             const resolution = {
@@ -1531,35 +1832,24 @@ export class Phase1Engine {
                 supersedesResolutionId: null
             };
             this.state.resolutions.set(resolution.id, resolution);
-            this.createEvidenceRecords(resolution.id, input.evidence);
+            const evidenceRows = this.createEvidenceRecords(resolution.id, input.evidence);
             const runId = createId();
             this.state.settlementRuns.set(runId, {
                 id: runId,
                 marketId: market.id,
-                status: 'running',
+                status: 'queued',
                 trigger: 'resolve',
                 inputsHash: sha256(JSON.stringify({ marketId: market.id, winnerOptionId: option.id })),
                 startedAt: nowUtcIso(this.now()),
-                finishedAt: null
+                finishedAt: null,
+                resolutionId: resolution.id,
+                lastError: null
             });
-            this.runSettlement(market, option.id, `${input.idempotencyKey}:resolve`, 'resolve');
-            market.status = 'resolved';
-            market.updatedAt = nowUtcIso(this.now());
-            const run = this.state.settlementRuns.get(runId);
-            if (run) {
-                run.status = 'succeeded';
-                run.finishedAt = nowUtcIso(this.now());
-            }
-            this.state.outboxEvents.set(createId(), {
-                id: createId(),
-                status: 'pending',
-                eventType: 'market_resolved',
-                payload: {
-                    market_id: market.id,
-                    winner_option_id: option.id
-                },
-                createdAt: nowUtcIso(this.now()),
-                deliveredAt: null
+            this.queueEvidenceCaptureJobs({
+                marketId: market.id,
+                resolutionId: resolution.id,
+                settlementRunId: runId,
+                evidenceRows
             });
             this.adminAudit({
                 adminId: admin.id,
@@ -1575,11 +1865,7 @@ export class Phase1Engine {
             });
             return {
                 statusCode: 200,
-                body: {
-                    market_id: market.id,
-                    status: market.status,
-                    settlement_run_id: runId
-                }
+                body: this.settlementRunResponse(market, this.state.settlementRuns.get(runId))
             };
         }).body;
     }
@@ -1697,6 +1983,13 @@ export class Phase1Engine {
             if (!option || option.marketId !== market.id) {
                 throw new AppError('VALIDATION_FAILED', 'Invalid winning_option_id.');
             }
+            const existing = this.ensureNoConflictingActiveSettlementRun(market, 'correct', option.id);
+            if (existing) {
+                return {
+                    statusCode: 200,
+                    body: existing
+                };
+            }
             this.validateEvidence(input.evidence);
             this.ensureCloseSnapshot(market);
             const previousResolution = [...this.state.resolutions.values()]
@@ -1713,54 +2006,24 @@ export class Phase1Engine {
                 supersedesResolutionId: previousResolution?.id ?? null
             };
             this.state.resolutions.set(correction.id, correction);
-            this.createEvidenceRecords(correction.id, input.evidence);
+            const evidenceRows = this.createEvidenceRecords(correction.id, input.evidence);
             const runId = createId();
             this.state.settlementRuns.set(runId, {
                 id: runId,
                 marketId: market.id,
-                status: 'running',
+                status: 'queued',
                 trigger: 'correct',
                 inputsHash: sha256(JSON.stringify({ marketId: market.id, winnerOptionId: option.id, correct: true })),
                 startedAt: nowUtcIso(this.now()),
-                finishedAt: null
+                finishedAt: null,
+                resolutionId: correction.id,
+                lastError: null
             });
-            const previousSummary = this.state.settlementByMarketId.get(market.id);
-            const reserve = this.marketReserveAccount(market.id);
-            if (previousSummary) {
-                for (const [userId, payout] of Object.entries(previousSummary.payoutByUserId)) {
-                    if (payout <= 0) {
-                        continue;
-                    }
-                    this.transferPoints({
-                        fromAccountId: this.userLedgerAccount(userId).id,
-                        toAccountId: reserve.id,
-                        amount: payout,
-                        type: 'settlement_reversal',
-                        referenceType: 'correction_reversal',
-                        referenceId: `${market.id}:${runId}`,
-                        idempotencyKeyBase: `${input.idempotencyKey}:reversal:${userId}`,
-                        reason: input.reason
-                    });
-                }
-            }
-            const summary = this.runSettlement(market, option.id, `${input.idempotencyKey}:correct`, 'correct');
-            market.updatedAt = nowUtcIso(this.now());
-            const run = this.state.settlementRuns.get(runId);
-            if (run) {
-                run.status = 'succeeded';
-                run.finishedAt = nowUtcIso(this.now());
-            }
-            this.state.outboxEvents.set(createId(), {
-                id: createId(),
-                status: 'pending',
-                eventType: 'market_corrected',
-                payload: {
-                    market_id: market.id,
-                    winner_option_id: option.id,
-                    affected_users: Object.keys(summary.payoutByUserId)
-                },
-                createdAt: nowUtcIso(this.now()),
-                deliveredAt: null
+            this.queueEvidenceCaptureJobs({
+                marketId: market.id,
+                resolutionId: correction.id,
+                settlementRunId: runId,
+                evidenceRows
             });
             this.adminAudit({
                 adminId: admin.id,
@@ -1777,11 +2040,7 @@ export class Phase1Engine {
             });
             return {
                 statusCode: 200,
-                body: {
-                    market_id: market.id,
-                    status: market.status,
-                    settlement_run_id: runId
-                }
+                body: this.settlementRunResponse(market, this.state.settlementRuns.get(runId))
             };
         }).body;
     }
@@ -1871,6 +2130,7 @@ export class Phase1Engine {
                 source_id: candidate.sourceId,
                 title: candidate.title,
                 url: candidate.url,
+                canonical_url: candidate.canonicalUrl,
                 published_at: candidate.publishedAt,
                 summary: candidate.summary,
                 dedupe_hash: candidate.dedupeHash,
@@ -1971,20 +2231,28 @@ export class Phase1Engine {
             }
             const closeAt = new Date(this.now().getTime() + 24 * 60 * 60_000);
             const resolutionDate = new Date(closeAt.getTime() + 6 * 60 * 60_000);
+            const llmDraft = candidate.llmOutputJson && typeof candidate.llmOutputJson === 'object' ? candidate.llmOutputJson : null;
+            const draftCloseAt = llmDraft?.close_at_suggestion_utc ? new Date(llmDraft.close_at_suggestion_utc) : closeAt;
+            const draftResolutionDate = llmDraft?.resolution_date_suggestion_utc ? new Date(llmDraft.resolution_date_suggestion_utc) : resolutionDate;
+            const resolvedCloseAt = draftCloseAt < draftResolutionDate ? draftCloseAt : closeAt;
+            const resolvedResolutionDate = draftCloseAt < draftResolutionDate ? draftResolutionDate : resolutionDate;
+            const draftOptions = Array.isArray(llmDraft?.options) && llmDraft.options.length >= 2
+                ? llmDraft.options.map((label, index) => ({ label: String(label), display_order: index + 1 }))
+                : [
+                    { label: 'はい', display_order: 1 },
+                    { label: 'いいえ', display_order: 2 }
+                ];
             const marketResponse = this.createMarket({
                 adminId: admin.id,
                 requestId: input.requestId,
                 idempotencyKey: `${input.idempotencyKey}:market_create`,
-                title: candidate.title,
-                description: candidate.summary,
-                category: candidate.category,
-                options: [
-                    { label: 'はい', display_order: 1 },
-                    { label: 'いいえ', display_order: 2 }
-                ],
-                closeAt: closeAt.toISOString(),
-                resolutionDate: resolutionDate.toISOString(),
-                resolutionCriteria: 'Candidate conversion default criteria',
+                title: llmDraft?.market_question ?? candidate.title,
+                description: llmDraft?.market_description ?? candidate.summary,
+                category: normalizeCategoryToJapanese(llmDraft?.category ?? candidate.category),
+                options: draftOptions,
+                closeAt: resolvedCloseAt.toISOString(),
+                resolutionDate: resolvedResolutionDate.toISOString(),
+                resolutionCriteria: llmDraft?.resolution_criteria ?? 'Candidate conversion default criteria',
                 resolutionSourceHint: candidate.url,
                 status: 'draft',
                 reason: 'candidate conversion'
@@ -2059,33 +2327,55 @@ export class Phase1Engine {
         return this.setSourceEnabled(input, true);
     }
     ingestCandidate(input) {
-        const source = this.state.eventSources.get(input.sourceId);
-        if (!source) {
-            throw new AppError('VALIDATION_FAILED', 'Unknown event source.');
-        }
-        if (!source.enabled) {
-            throw new AppError('VALIDATION_FAILED', 'Source disabled.');
-        }
-        const dedupeHash = sha256(`${canonicalUrl(input.url)}:${input.title.trim().replace(/\s+/g, ' ')}:${input.publishedAt.slice(0, 10)}`);
-        const existing = [...this.state.eventCandidates.values()].find((candidate) => candidate.dedupeHash === dedupeHash);
-        if (existing) {
-            return existing;
-        }
-        const candidate = {
-            id: createId(),
-            sourceId: source.id,
-            title: input.title,
-            url: input.url,
-            publishedAt: input.publishedAt,
-            summary: input.summary,
-            dedupeHash,
-            category: input.category,
-            status: 'new',
-            createdAt: nowUtcIso(this.now()),
-            updatedAt: nowUtcIso(this.now())
+        const operation = () => {
+            const source = this.state.eventSources.get(input.sourceId);
+            if (!source) {
+                throw new AppError('VALIDATION_FAILED', 'Unknown event source.');
+            }
+            if (!source.enabled) {
+                throw new AppError('VALIDATION_FAILED', 'Source disabled.');
+            }
+            const canonicalCandidateUrl = canonicalUrl(input.url);
+            const candidateDomain = parseDomain(canonicalCandidateUrl);
+            if (!this.sourceDomainMatches(source.domain, candidateDomain)) {
+                throw new AppError('VALIDATION_FAILED', 'Candidate URL domain does not match source allowlist domain.');
+            }
+            const normalizedTitle = input.title.trim().replace(/\s+/g, ' ');
+            const dedupeHash = sha256(`${canonicalCandidateUrl}:${normalizedTitle}:${input.publishedAt.slice(0, 10)}`);
+            const existing = [...this.state.eventCandidates.values()].find((candidate) => candidate.dedupeHash === dedupeHash);
+            if (existing) {
+                return existing;
+            }
+            const candidate = {
+                id: createId(),
+                sourceId: source.id,
+                title: input.title,
+                url: input.url,
+                canonicalUrl: canonicalCandidateUrl,
+                normalizedTitle,
+                publishedAt: input.publishedAt,
+                summary: input.summary,
+                dedupeHash,
+                category: normalizeCategoryToJapanese(input.category),
+                llmInputSha256: input.llmInputSha256 ?? null,
+                llmModel: input.llmModel ?? null,
+                llmPromptHash: input.llmPromptHash ?? null,
+                llmOutputSha256: input.llmOutputSha256 ?? null,
+                llmOutputJson: input.llmOutputJson ?? null,
+                status: 'new',
+                createdAt: nowUtcIso(this.now()),
+                updatedAt: nowUtcIso(this.now())
+            };
+            this.state.eventCandidates.set(candidate.id, candidate);
+            return candidate;
         };
-        this.state.eventCandidates.set(candidate.id, candidate);
-        return candidate;
+        if (!input.idempotencyKey) {
+            return operation();
+        }
+        return this.withIdempotency('admin.candidates.ingest', input.idempotencyKey, input, () => ({
+            statusCode: 200,
+            body: operation()
+        })).body;
     }
     pointsEarned(userId, timeframe) {
         const now = this.now();
@@ -2130,6 +2420,8 @@ export class Phase1Engine {
     analyticsCatalogValidation(events) {
         let missing = 0;
         const forbiddenHits = [];
+        let unknownEventCount = 0;
+        const unknownEventNames = new Set();
         for (const event of events) {
             for (const requiredField of REQUIRED_ANALYTICS_FIELDS) {
                 if (!(requiredField in event)) {
@@ -2141,10 +2433,20 @@ export class Phase1Engine {
                     forbiddenHits.push(forbiddenField);
                 }
             }
+            const eventName = typeof event.event_name === 'string' ? event.event_name : '';
+            if (!isRegisteredAnalyticsEvent(eventName)) {
+                unknownEventCount += 1;
+                if (eventName) {
+                    unknownEventNames.add(eventName);
+                }
+            }
         }
         return {
             missing_field_rate: events.length === 0 ? 0 : missing / (events.length * REQUIRED_ANALYTICS_FIELDS.length),
-            forbidden_field_hits: [...new Set(forbiddenHits)]
+            forbidden_field_hits: [...new Set(forbiddenHits)],
+            unknown_event_count: unknownEventCount,
+            unknown_event_rate: events.length === 0 ? 0 : unknownEventCount / events.length,
+            unknown_event_names: [...unknownEventNames]
         };
     }
 }

@@ -53,9 +53,9 @@ This document is the canonical configuration contract for local, staging, and pr
 | Variable | Required | Local default | Used by | Notes |
 |---|---|---|---|---|
 | `GRAPHILE_WORKER_CONCURRENCY` | no | `10` | worker | worker parallelism |
-| `INGEST_DEFAULT_INTERVAL_MINUTES` | no | `10` | worker | feed ingestion cadence |
+| `WORKER_POLL_MS` | no | `5000` | worker | in-process worker tick interval |
+| `WORKER_JOB_BATCH_SIZE` | no | `20` | worker | max jobs claimed per tick |
 | `INGEST_FAILURE_DISABLE_THRESHOLD` | no | `20` | worker | auto-disable source threshold |
-| `SETTLEMENT_JOB_TIMEOUT_SECONDS` | no | `300` | worker | settlement SLO support |
 
 ## Evidence capture and external fetch
 
@@ -70,8 +70,17 @@ This document is the canonical configuration contract for local, staging, and pr
 | Variable | Required | Local default | Used by | Notes |
 |---|---|---|---|---|
 | `PUSH_PROVIDER` | yes | `noop` | api, worker | `noop` for local, `expo` for Phase 1 mobile push |
-| `PUSH_PROVIDER_API_KEY` | required when provider != noop | none | worker | provider credentials |
 | `EXPO_ACCESS_TOKEN` | required when provider=expo and secured push is enabled | none | worker | Expo push access token |
+
+## LLM ingestion enrichment (OpenRouter)
+
+| Variable | Required | Local default | Used by | Notes |
+|---|---|---|---|---|
+| `OPENROUTER_API_KEY` | required when `send_to_llm=true` source is enabled | none | worker | auth for OpenRouter calls |
+| `OPENROUTER_MODEL` | no | `openai/gpt-4o-mini` | worker | model id for candidate draft generation |
+| `OPENROUTER_BASE_URL` | no | `https://openrouter.ai/api/v1` | worker | base API URL |
+| `OPENROUTER_TIMEOUT_MS` | no | `15000` | worker | per-call timeout |
+| `OPENROUTER_MAX_RETRIES` | no | `3` | worker | retry budget; candidate dropped after exhaustion |
 
 ## Expo mobile runtime
 
@@ -84,7 +93,6 @@ This document is the canonical configuration contract for local, staging, and pr
 
 | Variable | Required | Local default | Used by | Notes |
 |---|---|---|---|---|
-| `FF_ENABLE_POINTS_EXPIRY` | no | `false` | worker | point lot expiry jobs |
 | `FF_ENABLE_EVENT_INGESTION` | no | `true` | worker | candidate ingestion pipeline |
 | `FF_ENABLE_ADMIN_CORRECTION` | no | `true` | admin/api | correction workflow |
 | `FF_ENABLE_PUSH_NOTIFICATIONS` | no | `true` | worker | notification fanout |
@@ -95,6 +103,7 @@ This document is the canonical configuration contract for local, staging, and pr
 |---|---|---|---|---|
 | `LOG_LEVEL` | no | `info` | all | `debug` in local |
 | `METRICS_ENABLED` | no | `true` | api, worker | emit metrics |
+| `ANALYTICS_CATALOG_STRICT_MODE` | no | `false` | api | reject unknown analytics events in strict mode |
 | `TRACING_ENABLED` | no | `false` | api, worker | distributed tracing |
 
 ## Local setup minimum
@@ -107,6 +116,9 @@ Local development must set at least:
 - `PHONE_HASH_PEPPER`
 - `ADMIN_BOOTSTRAP_SECRET`
 - `SMS_OTP_PROVIDER=fake`
+
+If any source is configured with `send_to_llm=true`, also set:
+- `OPENROUTER_API_KEY`
 
 ## Rotation and ownership
 - Secret rotation owner: platform engineering.

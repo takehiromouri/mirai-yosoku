@@ -3,139 +3,139 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mirai Yosoku Admin</title>
+    <title>ミライ予測 管理画面</title>
     <link rel="stylesheet" href="/admin/styles.css" />
   </head>
   <body>
     <main class="admin-shell">
       <header class="topbar">
-        <h1>Mirai Yosoku Admin</h1>
-        <div id="sessionInfo" class="session">Not signed in</div>
+        <h1>ミライ予測 管理画面</h1>
+        <div id="sessionInfo" class="session">未ログイン</div>
       </header>
 
       <section class="card">
-        <h2>Admin Auth</h2>
+        <h2>管理者ログイン</h2>
         <label>
-          Email
+          メールアドレス
           <input id="adminEmail" value="market@example.com" />
         </label>
         <label>
-          Password
+          パスワード
           <input id="adminPassword" type="password" value="market-pass" />
         </label>
-        <button id="adminLoginButton">Login</button>
+        <button id="adminLoginButton">ログイン</button>
       </section>
 
       <section class="card">
-        <h2>Create / Publish Market</h2>
+        <h2>マーケット作成 / 公開</h2>
         <label>
-          Title
+          タイトル
           <input id="marketTitle" value="WBC決勝で日本は勝つ？" />
         </label>
         <label>
-          Description
+          説明
           <input id="marketDescription" value="決勝戦の勝敗予測" />
         </label>
         <label>
-          Category
-          <input id="marketCategory" value="sports" />
+          カテゴリ
+          <input id="marketCategory" value="スポーツ" />
         </label>
         <label>
-          Options (one label per line)
+          選択肢（1行に1つ）
           <textarea id="marketOptions">はい
 いいえ</textarea>
         </label>
         <label>
-          Close At (UTC ISO)
+          締切日時（UTC ISO）
           <input id="marketCloseAt" />
         </label>
         <label>
-          Resolution Date (UTC ISO)
+          判定日時（UTC ISO）
           <input id="marketResolutionAt" />
         </label>
         <label>
-          Resolution Source
-          <input id="marketSource" value="https://example.com/sports/result" />
+          判定ソース
+          <input id="marketSource" value="https://news.web.nhk/" />
         </label>
-        <button id="createMarketButton">Create Draft</button>
-        <button id="publishMarketButton">Publish Last Draft</button>
-        <div id="marketResult" class="hint">Last market: -</div>
+        <button id="createMarketButton">下書きを作成</button>
+        <button id="publishMarketButton">最新の下書きを公開</button>
+        <div id="marketResult" class="hint">最新マーケット: -</div>
       </section>
 
       <section class="card">
-        <h2>Candidate Queue</h2>
-        <button id="refreshCandidatesButton">Refresh Candidates</button>
+        <h2>候補キュー</h2>
+        <button id="refreshCandidatesButton">候補を更新</button>
         <ul id="candidateList" class="list"></ul>
         <label>
-          Candidate ID
+          候補ID
           <input id="candidateIdInput" />
         </label>
         <label>
-          Reject Reason (optional)
-          <input id="candidateReasonInput" value="not clear" />
+          却下理由（任意）
+          <input id="candidateReasonInput" value="理由不明" />
         </label>
         <div class="row">
-          <button id="candidateStartButton">Start Review</button>
-          <button id="candidateApproveButton">Approve</button>
-          <button id="candidateRejectButton">Reject</button>
-          <button id="candidateConvertButton">Convert</button>
+          <button id="candidateStartButton">レビュー開始</button>
+          <button id="candidateApproveButton">承認</button>
+          <button id="candidateRejectButton">却下</button>
+          <button id="candidateConvertButton">変換</button>
         </div>
       </section>
 
       <section class="card">
-        <h2>Resolve / Void / Correct</h2>
+        <h2>確定 / 無効化 / 訂正</h2>
         <label>
-          Market ID
+          マーケットID
           <input id="actionMarketId" />
         </label>
         <label>
-          Winning Option ID
+          勝者選択肢ID
           <input id="actionWinningOptionId" />
         </label>
         <label>
-          Reason
-          <input id="actionReason" value="verified by official source" />
+          理由
+          <input id="actionReason" value="公式ソースで確認済み" />
         </label>
         <label>
-          Evidence URL
-          <input id="actionEvidenceUrl" value="https://example.com/sports/result" />
+          証拠URL
+          <input id="actionEvidenceUrl" value="https://news.web.nhk/articles/result" />
         </label>
         <label>
-          Evidence Fact
-          <input id="actionEvidenceFact" value="Official final result confirmed." />
+          抽出事実
+          <input id="actionEvidenceFact" value="公式最終結果を確認。" />
         </label>
         <div class="row">
-          <button id="resolveButton">Resolve</button>
-          <button id="voidButton">Void</button>
-          <button id="correctButton">Correct</button>
+          <button id="resolveButton">確定</button>
+          <button id="voidButton">無効化</button>
+          <button id="correctButton">訂正</button>
         </div>
       </section>
 
       <section class="card">
-        <h2>User Lookup / Balance Adjustment</h2>
+        <h2>ユーザー検索 / 残高調整</h2>
         <label>
-          User Search Query
+          ユーザー検索クエリ
           <input id="userQueryInput" />
         </label>
-        <button id="lookupUsersButton">Lookup Users</button>
+        <button id="lookupUsersButton">ユーザー検索</button>
         <ul id="userList" class="list"></ul>
         <label>
-          Target User ID
+          対象ユーザーID
           <input id="targetUserIdInput" />
         </label>
         <label>
-          Amount Points (+/-)
+          調整ポイント（+/-）
           <input id="adjustAmountInput" type="number" value="50" />
         </label>
         <label>
-          Incident Reference
+          インシデント参照
           <input id="incidentRefInput" value="INC-001" />
         </label>
-        <button id="adjustBalanceButton">Adjust Balance (super_admin only)</button>
+        <button id="adjustBalanceButton">残高調整（スーパー管理者のみ）</button>
       </section>
 
       <pre id="output" class="output" aria-live="polite"></pre>
-      <footer id="status" class="status" aria-live="polite">Ready</footer>
+      <footer id="status" class="status" aria-live="polite">準備完了</footer>
     </main>
     <script type="module" src="/admin/app.js"></script>
   </body>

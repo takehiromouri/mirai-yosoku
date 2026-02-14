@@ -5,6 +5,185 @@ function mapFields(state) {
     return Object.entries(state).filter(([, value]) => value instanceof Map).map(([key]) => key);
 }
 
+const requiredMapFields = [
+    'users',
+    'authProviders',
+    'refreshTokens',
+    'adminUsers',
+    'markets',
+    'marketOptions',
+    'trades',
+    'positions',
+    'positionSnapshots',
+    'marketStateSnapshots',
+    'probabilitySnapshots',
+    'ledgerAccounts',
+    'ledgerEntries',
+    'balanceProjections',
+    'resolutions',
+    'resolutionEvidence',
+    'settlementRuns',
+    'settlementByMarketId',
+    'outboxEvents',
+    'eventSources',
+    'eventCandidates',
+    'candidateDecisions',
+    'candidateLinks',
+    'adminAuditLogs',
+    'notifications',
+    'pushTokens',
+    'phoneVerifications',
+    'devices',
+    'idempotencyRecords',
+    'rateLimitCounters',
+    'referralByCode',
+    'analyticsEvents',
+    'jobs',
+    'operationalMetrics',
+    'operationalAlerts'
+];
+
+function defaultEventSources() {
+    return [
+        {
+            id: 'source:nhk:top',
+            name: 'NHK 主要ニュース',
+            domain: 'news.web.nhk',
+            type: 'rss',
+            feedUrl: 'https://news.web.nhk/n-data/conf/na/rss/cat0.xml',
+            fetchArticle: true,
+            sendToLlm: true,
+            useForSettlement: true,
+            enabled: true,
+            categoryTags: ['トップ'],
+            fetchIntervalMinutes: 10,
+            failureStreak: 0,
+            lastFetchedAt: null
+        },
+        {
+            id: 'source:nhk:politics',
+            name: 'NHK 政治',
+            domain: 'news.web.nhk',
+            type: 'rss',
+            feedUrl: 'https://news.web.nhk/n-data/conf/na/rss/cat4.xml',
+            fetchArticle: true,
+            sendToLlm: true,
+            useForSettlement: true,
+            enabled: true,
+            categoryTags: ['政治'],
+            fetchIntervalMinutes: 10,
+            failureStreak: 0,
+            lastFetchedAt: null
+        },
+        {
+            id: 'source:nhk:economy',
+            name: 'NHK 経済',
+            domain: 'news.web.nhk',
+            type: 'rss',
+            feedUrl: 'https://news.web.nhk/n-data/conf/na/rss/cat5.xml',
+            fetchArticle: true,
+            sendToLlm: true,
+            useForSettlement: true,
+            enabled: true,
+            categoryTags: ['経済'],
+            fetchIntervalMinutes: 10,
+            failureStreak: 0,
+            lastFetchedAt: null
+        },
+        {
+            id: 'source:nhk:culture',
+            name: 'NHK 文化・エンタメ',
+            domain: 'news.web.nhk',
+            type: 'rss',
+            feedUrl: 'https://news.web.nhk/n-data/conf/na/rss/cat2.xml',
+            fetchArticle: true,
+            sendToLlm: true,
+            useForSettlement: true,
+            enabled: true,
+            categoryTags: ['文化'],
+            fetchIntervalMinutes: 10,
+            failureStreak: 0,
+            lastFetchedAt: null
+        },
+        {
+            id: 'source:nhk:sports',
+            name: 'NHK スポーツ',
+            domain: 'news.web.nhk',
+            type: 'rss',
+            feedUrl: 'https://news.web.nhk/n-data/conf/na/rss/cat7.xml',
+            fetchArticle: true,
+            sendToLlm: true,
+            useForSettlement: true,
+            enabled: true,
+            categoryTags: ['スポーツ'],
+            fetchIntervalMinutes: 10,
+            failureStreak: 0,
+            lastFetchedAt: null
+        },
+        {
+            id: 'source:jma:regular',
+            name: '気象庁 高頻度（定時）',
+            domain: 'www.data.jma.go.jp',
+            type: 'atom',
+            feedUrl: 'https://www.data.jma.go.jp/developer/xml/feed/regular.xml',
+            fetchArticle: false,
+            sendToLlm: true,
+            useForSettlement: true,
+            enabled: true,
+            categoryTags: ['天気'],
+            fetchIntervalMinutes: 10,
+            failureStreak: 0,
+            lastFetchedAt: null
+        },
+        {
+            id: 'source:jma:extra',
+            name: '気象庁 高頻度（随時）',
+            domain: 'www.data.jma.go.jp',
+            type: 'atom',
+            feedUrl: 'https://www.data.jma.go.jp/developer/xml/feed/extra.xml',
+            fetchArticle: false,
+            sendToLlm: true,
+            useForSettlement: true,
+            enabled: true,
+            categoryTags: ['気候'],
+            fetchIntervalMinutes: 10,
+            failureStreak: 0,
+            lastFetchedAt: null
+        }
+    ];
+}
+
+function isLegacyPlaceholderSource(sourceId, source) {
+    const domain = String(source?.domain ?? '').toLowerCase();
+    const feedUrl = String(source?.feedUrl ?? '').toLowerCase();
+    return sourceId === 'source:official' || domain.includes('example.com') || feedUrl.includes('example.com');
+}
+
+export function reconcileEventSources(state) {
+    if (!state.eventSources || !(state.eventSources instanceof Map)) {
+        state.eventSources = new Map();
+    }
+    for (const [sourceId, source] of state.eventSources.entries()) {
+        if (isLegacyPlaceholderSource(sourceId, source)) {
+            state.eventSources.delete(sourceId);
+        }
+    }
+    for (const source of defaultEventSources()) {
+        if (!state.eventSources.has(source.id)) {
+            state.eventSources.set(source.id, source);
+        }
+    }
+}
+
+export function reconcileStateSchema(state) {
+    for (const field of requiredMapFields) {
+        if (!(state[field] instanceof Map)) {
+            state[field] = new Map();
+        }
+    }
+    reconcileEventSources(state);
+}
+
 export function createInitialState(input = {}) {
     const state = {
         users: new Map(),
@@ -38,7 +217,10 @@ export function createInitialState(input = {}) {
         idempotencyRecords: new Map(),
         rateLimitCounters: new Map(),
         referralByCode: new Map(),
-        analyticsEvents: new Map()
+        analyticsEvents: new Map(),
+        jobs: new Map(),
+        operationalMetrics: new Map(),
+        operationalAlerts: new Map()
     };
     const platformAccountId = 'ledger:platform';
     const platformAccount = {
@@ -114,18 +296,7 @@ export function createInitialState(input = {}) {
         };
         state.adminUsers.set(admin.id, admin);
     }
-    const sourceId = 'source:official';
-    state.eventSources.set(sourceId, {
-        id: sourceId,
-        name: 'Official feed',
-        domain: 'example.com',
-        type: 'json',
-        enabled: true,
-        categoryTags: ['top'],
-        fetchIntervalMinutes: 10,
-        failureStreak: 0,
-        lastFetchedAt: null
-    });
+    reconcileEventSources(state);
     const welcomeNotification = {
         id: createId(),
         userId: '__system__',
@@ -164,6 +335,6 @@ export function deserializeState(serializedState) {
         }
         state[key] = value;
     }
+    reconcileStateSchema(state);
     return state;
 }
-

@@ -17,6 +17,7 @@ import { WalletHeader } from '../../src/components/WalletHeader';
 import { mapErrorMessage } from '../../src/copy';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
+import { AnimatedPressable } from '../../src/animations';
 
 type SettingTopic =
   | 'profile'
@@ -44,7 +45,7 @@ type TopicConfig = {
 const topicConfig: Record<SettingTopic, TopicConfig> = {
   profile: {
     title: 'プロフィール編集',
-    body: '表示名と性別を更新できます。生年月日はPhase 1では変更できません。',
+    body: '表示名と性別を更新できます。生年月日はフェーズ1では変更できません。',
     mode: 'profile'
   },
   notification: {
@@ -93,8 +94,8 @@ const topicConfig: Record<SettingTopic, TopicConfig> = {
     ctaUrl: 'mailto:support@example.com?subject=%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E5%89%8A%E9%99%A4%E7%94%B3%E8%AB%8B'
   },
   about: {
-    title: 'MIRAIMAについて',
-    body: 'MIRAIMAは、未来の出来事を予測して楽しむソーシャル予測プラットフォームです。ニュースや社会のトレンドに対して自分の考えを投票し、結果を競い合うことができます。',
+    title: 'ミライ予測について',
+    body: 'ミライ予測は、未来の出来事を予測して楽しむソーシャル予測プラットフォームです。ニュースや社会のトレンドに対して自分の考えを投票し、結果を競い合うことができます。',
     mode: 'info',
     ctaLabel: '公式サイトを開く',
     ctaUrl: 'https://example.com/mirai-yosoku/about'
@@ -111,7 +112,7 @@ const topicConfig: Record<SettingTopic, TopicConfig> = {
     body: 'ご不明な点やお困りのことがありましたら、サポートチームまでお気軽にお問い合わせください。通常1〜2営業日以内にご返信いたします。',
     mode: 'info',
     ctaLabel: 'サポートに連絡する',
-    ctaUrl: 'mailto:support@example.com?subject=MIRAIMA%20%E3%83%98%E3%83%AB%E3%83%97'
+    ctaUrl: 'mailto:support@example.com?subject=%E3%83%9F%E3%83%A9%E3%82%A4%E4%BA%88%E6%B8%AC%20%E3%83%98%E3%83%AB%E3%83%97'
   },
   safety: {
     title: '安心安全の取り組みについて',
@@ -392,11 +393,11 @@ export default function SettingTopicScreen() {
   if (!config || !topic) {
     return (
       <AppSurface>
-        <WalletHeader title="Setting" points={me?.balances.points ?? null} />
+        <WalletHeader points={me?.balances.points ?? null} />
         <StatePanel
           title="設定ページが見つかりません"
           body="設定一覧に戻って選択し直してください。"
-          actionLabel="Accountへ"
+          actionLabel="マイページへ"
           onAction={() => router.replace('/(tabs)/my-page')}
           tone="error"
         />
@@ -406,11 +407,11 @@ export default function SettingTopicScreen() {
 
   return (
     <AppSurface>
-      <WalletHeader title="Setting" points={me?.balances.points ?? null} />
+      <WalletHeader points={me?.balances.points ?? null} />
 
-      <Pressable style={styles.back} onPress={() => router.back()}>
-        <Text style={styles.backLabel}>← Account</Text>
-      </Pressable>
+      <AnimatedPressable style={styles.back} onPress={() => router.back()}>
+        <Text style={styles.backLabel}>← マイページ</Text>
+      </AnimatedPressable>
 
       <View style={styles.card}>
         <Text style={styles.title}>{config.title}</Text>
@@ -435,7 +436,7 @@ export default function SettingTopicScreen() {
                 { value: 'female' as const, label: '女性' },
                 { value: 'no_answer' as const, label: '回答しない' }
               ].map((choice) => (
-                <Pressable
+                <AnimatedPressable
                   key={choice.value}
                   style={[styles.genderButton, gender === choice.value ? styles.genderButtonActive : null]}
                   onPress={() => setGender(choice.value)}
@@ -443,18 +444,18 @@ export default function SettingTopicScreen() {
                   <Text style={[styles.genderLabel, gender === choice.value ? styles.genderLabelActive : null]}>
                     {choice.label}
                   </Text>
-                </Pressable>
+                </AnimatedPressable>
               ))}
             </View>
 
-            <Pressable
+            <AnimatedPressable
               style={[styles.primaryAction, (!canSubmitProfile || submitting) ? styles.primaryDisabled : null]}
               onPress={() => void handleProfileSave()}
               disabled={!canSubmitProfile || submitting}
               testID="settings-profile-submit"
             >
               {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryLabel}>保存する</Text>}
-            </Pressable>
+            </AnimatedPressable>
           </View>
         ) : null}
 
@@ -469,14 +470,14 @@ export default function SettingTopicScreen() {
               placeholderTextColor={theme.colors.muted}
               testID="settings-invite-code-input"
             />
-            <Pressable
+            <AnimatedPressable
               style={[styles.primaryAction, submitting ? styles.primaryDisabled : null]}
               onPress={() => void handleInviteCodeApply()}
               disabled={submitting}
               testID="settings-invite-code-submit"
             >
               {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryLabel}>適用する</Text>}
-            </Pressable>
+            </AnimatedPressable>
           </View>
         ) : null}
 
@@ -488,9 +489,9 @@ export default function SettingTopicScreen() {
         ) : null}
 
         {config.mode === 'info' && config.ctaLabel && (config.ctaUrl || config.ctaRoute) ? (
-          <Pressable style={styles.primaryAction} onPress={() => void handleInfoAction()} testID="settings-info-action">
+          <AnimatedPressable style={styles.primaryAction} onPress={() => void handleInfoAction()} testID="settings-info-action">
             <Text style={styles.primaryLabel}>{config.ctaLabel}</Text>
-          </Pressable>
+          </AnimatedPressable>
         ) : null}
       </View>
 

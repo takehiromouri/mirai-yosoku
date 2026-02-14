@@ -8,6 +8,7 @@ import { AppSurface } from '../src/components/AppSurface';
 import { WalletHeader } from '../src/components/WalletHeader';
 import { useSession } from '../src/session';
 import { theme, shadows } from '../src/theme';
+import { AnimatedPressable, FadeInView } from '../src/animations';
 
 type Timeframe = 'daily' | 'weekly' | 'monthly';
 
@@ -61,16 +62,16 @@ export default function RankingScreen() {
       <WalletHeader points={me?.balances.points ?? null} />
 
       <View style={styles.topBar}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
+        <AnimatedPressable onPress={() => router.back()} hitSlop={8}>
           <Ionicons name="arrow-back" size={24} color={theme.colors.ink} />
-        </Pressable>
+        </AnimatedPressable>
         <Text style={styles.topBarTitle}>全体ランキング</Text>
         <View style={{ width: 24 }} />
       </View>
 
       <View style={styles.tabRow}>
         {timeframeTabs.map((tab) => (
-          <Pressable
+          <AnimatedPressable
             key={tab.key}
             style={[styles.tab, timeframe === tab.key && styles.tabActive]}
             onPress={() => handleTimeframeChange(tab.key)}
@@ -78,13 +79,14 @@ export default function RankingScreen() {
             <Text style={[styles.tabText, timeframe === tab.key && styles.tabTextActive]}>
               {tab.label}
             </Text>
-          </Pressable>
+          </AnimatedPressable>
         ))}
       </View>
 
       {me ? (
+        <FadeInView delay={0}>
         <LinearGradient
-          colors={[theme.colors.coinBlue, '#0D47A1']}
+          colors={[theme.colors.blue, '#0D47A1']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.myRankCard}
@@ -104,12 +106,15 @@ export default function RankingScreen() {
             </View>
           </View>
         </LinearGradient>
+        </FadeInView>
       ) : null}
 
+      <FadeInView delay={100}>
       <View style={styles.placeholderCard}>
         <Ionicons name="trophy-outline" size={40} color={theme.colors.muted} style={{ marginBottom: 12 }} />
         <Text style={styles.placeholderText}>ランキング一覧は準備中です。</Text>
       </View>
+      </FadeInView>
     </AppSurface>
   );
 }

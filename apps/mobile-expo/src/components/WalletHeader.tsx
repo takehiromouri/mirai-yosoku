@@ -1,21 +1,24 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../theme';
+import { AnimatedPressable } from '../animations';
 
 type WalletHeaderProps = {
-  title?: string;
   points: number | null;
-  coins?: number | null;
   onRefresh?: () => void;
   onNotification?: () => void;
   onSearch?: () => void;
   onHelp?: () => void;
+  notificationCount?: number;
 };
+
+const IC = '#4B5563';
 
 function BellIcon() {
   return (
     <View style={iconStyles.bellWrap}>
-      <View style={iconStyles.bellBody} />
+      <View style={iconStyles.bellHandle} />
+      <View style={iconStyles.bellDome} />
       <View style={iconStyles.bellClapper} />
     </View>
   );
@@ -24,7 +27,7 @@ function BellIcon() {
 function SearchIcon() {
   return (
     <View style={iconStyles.searchWrap}>
-      <View style={iconStyles.searchCircle} />
+      <View style={iconStyles.searchLens} />
       <View style={iconStyles.searchHandle} />
     </View>
   );
@@ -41,54 +44,76 @@ function RefreshIcon() {
 
 export function WalletHeader({
   points,
-  coins,
   onRefresh,
   onNotification,
   onSearch,
-  onHelp
+  onHelp,
+  notificationCount = 0
 }: WalletHeaderProps) {
+  const display = (points ?? 0).toLocaleString();
+
   return (
-    <View style={styles.wrap}>
-      <View style={styles.walletChips}>
+    <View style={styles.container}>
+      <View style={styles.balancePill}>
         <LinearGradient
-          colors={[theme.colors.pointGold, theme.colors.pointGoldDark]}
+          colors={['#FFCA28', '#F59E0B']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.currencyIcon}
+          style={styles.pointsBadge}
         >
-          <Text style={styles.currencyIconText}>P</Text>
+          <Text style={styles.pointsBadgeLetter}>P</Text>
         </LinearGradient>
-        <Text style={styles.walletValue}>{points ?? 0}</Text>
-        <LinearGradient
-          colors={[theme.colors.coinBlue, theme.colors.coinBlueDark]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.currencyIcon, { marginLeft: 8 }]}
-        >
-          <Text style={styles.currencyIconText}>C</Text>
-        </LinearGradient>
-        <Text style={styles.walletValue}>{coins ?? 0}</Text>
+        <Text style={styles.balanceValue}>{display}</Text>
+        <Text style={styles.balanceUnit}>pt</Text>
       </View>
-      <View style={styles.icons}>
+
+      <View style={styles.actions}>
         {onHelp ? (
-          <Pressable style={styles.iconBtn} onPress={onHelp}>
-            <Text style={styles.iconBtnText}>?</Text>
-          </Pressable>
+          <AnimatedPressable
+            style={[styles.actionBtn, styles.actionBtnOutline]}
+            onPress={onHelp}
+            hitSlop={6}
+            scaleValue={0.88}
+          >
+            <Text style={styles.helpLabel}>?</Text>
+          </AnimatedPressable>
         ) : null}
         {onNotification ? (
-          <Pressable style={styles.iconBtnCircle} onPress={onNotification}>
+          <AnimatedPressable
+            style={[styles.actionBtn, styles.actionBtnFilled]}
+            onPress={onNotification}
+            hitSlop={6}
+            scaleValue={0.88}
+          >
             <BellIcon />
-          </Pressable>
+            {notificationCount > 0 ? (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {notificationCount > 9 ? '9+' : String(notificationCount)}
+                </Text>
+              </View>
+            ) : null}
+          </AnimatedPressable>
         ) : null}
         {onSearch ? (
-          <Pressable style={styles.iconBtnCircle} onPress={onSearch}>
+          <AnimatedPressable
+            style={[styles.actionBtn, styles.actionBtnFilled]}
+            onPress={onSearch}
+            hitSlop={6}
+            scaleValue={0.88}
+          >
             <SearchIcon />
-          </Pressable>
+          </AnimatedPressable>
         ) : null}
         {onRefresh ? (
-          <Pressable style={styles.iconBtnCircle} onPress={onRefresh}>
+          <AnimatedPressable
+            style={[styles.actionBtn, styles.actionBtnFilled]}
+            onPress={onRefresh}
+            hitSlop={6}
+            scaleValue={0.88}
+          >
             <RefreshIcon />
-          </Pressable>
+          </AnimatedPressable>
         ) : null}
       </View>
     </View>
@@ -102,43 +127,52 @@ const iconStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end'
   },
-  bellBody: {
-    width: 12,
+  bellHandle: {
+    position: 'absolute',
+    top: 0,
+    width: 6,
+    height: 4,
+    borderTopLeftRadius: 3,
+    borderTopRightRadius: 3,
+    borderWidth: 1.5,
+    borderBottomWidth: 0,
+    borderColor: IC
+  },
+  bellDome: {
+    width: 13,
     height: 10,
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
+    borderTopLeftRadius: 6.5,
+    borderTopRightRadius: 6.5,
     borderBottomLeftRadius: 2,
     borderBottomRightRadius: 2,
-    backgroundColor: '#757575'
+    backgroundColor: IC
   },
   bellClapper: {
     width: 4,
-    height: 3,
+    height: 2.5,
     borderRadius: 2,
-    backgroundColor: '#757575',
+    backgroundColor: IC,
     marginTop: 1
   },
   searchWrap: {
     width: 18,
-    height: 18,
-    alignItems: 'flex-start',
-    justifyContent: 'flex-start'
+    height: 18
   },
-  searchCircle: {
-    width: 11,
-    height: 11,
+  searchLens: {
+    width: 12,
+    height: 12,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#757575'
+    borderColor: IC
   },
   searchHandle: {
-    width: 6,
-    height: 2,
-    backgroundColor: '#757575',
-    borderRadius: 1,
     position: 'absolute',
-    bottom: 2,
-    right: 2,
+    bottom: 1.5,
+    right: 1,
+    width: 6.5,
+    height: 2.5,
+    backgroundColor: IC,
+    borderRadius: 1.25,
     transform: [{ rotate: '45deg' }]
   },
   refreshWrap: {
@@ -152,7 +186,7 @@ const iconStyles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: '#757575',
+    borderColor: IC,
     borderRightColor: 'transparent'
   },
   refreshArrow: {
@@ -166,70 +200,101 @@ const iconStyles = StyleSheet.create({
     borderBottomWidth: 5,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: '#757575'
+    borderBottomColor: IC
   }
 });
 
 const styles = StyleSheet.create({
-  wrap: {
+  container: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 0,
-    minHeight: 52
+    paddingVertical: 10,
+    minHeight: 54
   },
-  walletChips: {
+  balancePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: theme.colors.gray100,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 6
+    backgroundColor: '#FFFCF5',
+    borderRadius: 24,
+    paddingLeft: 5,
+    paddingRight: 14,
+    paddingVertical: 5,
+    borderWidth: 1,
+    borderColor: 'rgba(217, 176, 96, 0.25)',
+    gap: 5,
+    shadowColor: '#B8860B',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1
   },
-  currencyIcon: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+  pointsBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  currencyIconText: {
+  pointsBadgeLetter: {
     color: '#fff',
-    fontSize: 10,
-    fontWeight: '700'
+    fontSize: 12,
+    fontWeight: '800'
   },
-  walletValue: {
-    fontSize: 13,
+  balanceValue: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1F2937',
+    letterSpacing: 0.2
+  },
+  balanceUnit: {
+    fontSize: 11,
     fontWeight: '600',
-    color: theme.colors.ink
+    color: '#9CA3AF',
+    marginLeft: -1
   },
-  icons: {
+  actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6
+    gap: 8
   },
-  iconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+  actionBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  actionBtnFilled: {
+    backgroundColor: '#F3F4F6'
+  },
+  actionBtnOutline: {
     borderWidth: 1.5,
-    borderColor: '#E0E0E0',
-    alignItems: 'center',
-    justifyContent: 'center'
+    borderColor: '#D1D5DB'
   },
-  iconBtnText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#757575'
+  actionBtnPressed: {},
+  helpLabel: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#6B7280'
   },
-  iconBtnCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: theme.colors.gray100,
+  badge: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#EF4444',
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 2,
+    borderColor: '#fff'
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 9,
+    fontWeight: '800'
   }
 });

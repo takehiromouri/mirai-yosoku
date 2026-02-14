@@ -38,10 +38,6 @@ export const theme = {
     orange: '#FF9500',
     orangeLight: '#FFF3E0',
 
-    // Coin
-    coinBlue: '#4FC3F7',
-    coinBlueDark: '#0288D1',
-
     // Point gold
     pointGold: '#FFD54F',
     pointGoldDark: '#FF8F00',

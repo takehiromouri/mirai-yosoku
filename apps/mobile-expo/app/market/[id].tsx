@@ -19,6 +19,7 @@ import { formatJst } from '../../src/format';
 import { useSession } from '../../src/session';
 import { theme, shadows } from '../../src/theme';
 import type { MarketDetailResponse, MarketHistoryResponse, TradeQuoteResponse } from '../../src/types';
+import { AnimatedPressable } from '../../src/animations';
 
 const ranges = ['1D', '1W', '1M', 'all'] as const;
 
@@ -450,16 +451,16 @@ export default function MarketDetailScreen() {
   return (
     <AppSurface>
       <View style={styles.detailHeader}>
-        <Pressable style={styles.backBtn} onPress={() => void handleBack()} testID="market-back-home">
+        <AnimatedPressable style={styles.backBtn} onPress={() => void handleBack()} testID="market-back-home">
           <Text style={styles.backBtnText}>‹</Text>
-        </Pressable>
+        </AnimatedPressable>
         <View style={styles.detailTitleArea}>
           <Text style={styles.detailTitle} numberOfLines={1}>{market?.title ?? ''}</Text>
           <Text style={styles.detailPublisher}>{market?.source_label ?? ''}</Text>
         </View>
-        <Pressable style={styles.refreshBtn} onPress={() => void handleRefresh()}>
+        <AnimatedPressable style={styles.refreshBtn} onPress={() => void handleRefresh()}>
           <RefreshIconSmall />
-        </Pressable>
+        </AnimatedPressable>
       </View>
 
       {loading ? <LoadingCards count={2} /> : null}
@@ -467,8 +468,8 @@ export default function MarketDetailScreen() {
       {!loading && !error && notFound ? (
         <StatePanel
           title="マーケットが見つかりません"
-          body="公開が終了したか、URLが無効です。Marketsから別のマーケットを選んでください。"
-          actionLabel="Marketsへ"
+          body="公開が終了したか、URLが無効です。ホームから別のマーケットを選んでください。"
+          actionLabel="ホームへ"
           onAction={() => void navigateHome('not_found')}
           tone="error"
         />
@@ -483,9 +484,9 @@ export default function MarketDetailScreen() {
             actionLabel="再試行"
             onAction={() => void handleRetryDetail()}
           />
-          <Pressable style={styles.errorHomeAction} onPress={() => void navigateHome('error')}>
-            <Text style={styles.errorHomeActionLabel}>Marketsへ戻る</Text>
-          </Pressable>
+          <AnimatedPressable style={styles.errorHomeAction} onPress={() => void navigateHome('error')}>
+            <Text style={styles.errorHomeActionLabel}>ホームへ戻る</Text>
+          </AnimatedPressable>
         </>
       ) : null}
 
@@ -493,7 +494,7 @@ export default function MarketDetailScreen() {
         <>
           <View style={styles.optionsSection}>
             {market.options.map((option) => (
-              <Pressable
+              <AnimatedPressable
                 key={option.option_id}
                 style={styles.optionRow}
                 testID={`market-option-${option.option_id}`}
@@ -504,7 +505,7 @@ export default function MarketDetailScreen() {
                 <Text style={[styles.optionPct, selectedOptionId === option.option_id ? styles.optionPctActive : null]}>
                   {option.price_points_per_share}%
                 </Text>
-              </Pressable>
+              </AnimatedPressable>
             ))}
           </View>
 
@@ -524,7 +525,7 @@ export default function MarketDetailScreen() {
             </View>
             <View style={styles.chartFilters}>
               {ranges.map((key) => (
-                <Pressable
+                <AnimatedPressable
                   key={key}
                   style={[styles.chartFilter, range === key ? styles.chartFilterActive : null]}
                   onPress={() => void loadHistory(key)}
@@ -532,15 +533,15 @@ export default function MarketDetailScreen() {
                   <Text style={[styles.chartFilterText, range === key ? styles.chartFilterTextActive : null]}>
                     {key}
                   </Text>
-                </Pressable>
+                </AnimatedPressable>
               ))}
             </View>
           </View>
 
-          <Pressable style={styles.rulesRow}>
+          <AnimatedPressable style={styles.rulesRow}>
             <Text style={styles.rulesText}>ルール・解決基準</Text>
             <Text style={styles.rulesArrow}>›</Text>
-          </Pressable>
+          </AnimatedPressable>
 
           <View style={styles.metaGrid}>
             <View style={styles.metaItem}>
@@ -575,6 +576,7 @@ export default function MarketDetailScreen() {
               setSheetOpen(false);
             }}
           />
+
           <View style={styles.sheet}>
             <View style={styles.sheetHandle} />
 
@@ -587,50 +589,50 @@ export default function MarketDetailScreen() {
 
             <Text style={styles.amountLabel}>コイン数を設定</Text>
             <View style={styles.amountControls}>
-              <Pressable
+              <AnimatedPressable
                 style={[styles.amountBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => setShares((v) => Math.max(1, v - 1))}
                 disabled={tradeControlsDisabled}
                 testID="trade-share-minus"
               >
                 <Text style={styles.amountBtnText}>-</Text>
-              </Pressable>
+              </AnimatedPressable>
               <Text style={styles.amountValue}>{shares}</Text>
-              <Pressable
+              <AnimatedPressable
                 style={[styles.amountBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => setShares((v) => Math.min(maxSharesPerTrade, v + 1))}
                 disabled={tradeControlsDisabled}
                 testID="trade-share-plus"
               >
                 <Text style={styles.amountBtnText}>+</Text>
-              </Pressable>
+              </AnimatedPressable>
             </View>
 
             <View style={styles.quickBtns}>
-              <Pressable
+              <AnimatedPressable
                 style={[styles.quickBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => setShares((v) => Math.min(maxSharesPerTrade, v + 1))}
                 disabled={tradeControlsDisabled}
                 testID="trade-share-quick-1"
               >
                 <Text style={styles.quickBtnText}>+1</Text>
-              </Pressable>
-              <Pressable
+              </AnimatedPressable>
+              <AnimatedPressable
                 style={[styles.quickBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => setShares((v) => Math.min(maxSharesPerTrade, v + 5))}
                 disabled={tradeControlsDisabled}
                 testID="trade-share-quick-5"
               >
                 <Text style={styles.quickBtnText}>+5</Text>
-              </Pressable>
-              <Pressable
+              </AnimatedPressable>
+              <AnimatedPressable
                 style={[styles.quickBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => void handleMaxBuyShares()}
                 disabled={tradeControlsDisabled}
                 testID="trade-share-max"
               >
-                <Text style={styles.quickBtnText}>Max</Text>
-              </Pressable>
+                <Text style={styles.quickBtnText}>最大</Text>
+              </AnimatedPressable>
             </View>
 
             <View style={styles.quoteBox}>
@@ -639,17 +641,17 @@ export default function MarketDetailScreen() {
                 <>
                   <View style={styles.quoteRow}>
                     <Text style={styles.quoteLabel}>見積り単価</Text>
-                    <Text style={styles.quoteValue}>{quote.price_points_per_share} pt/share</Text>
+                    <Text style={styles.quoteValue}>{quote.price_points_per_share} ポイント/口</Text>
                   </View>
                   {side === 'buy' ? (
                     <View style={styles.quoteRow}>
                       <Text style={styles.quoteLabel}>概算コスト</Text>
-                      <Text style={styles.quoteValue}>{quote.cost_points ?? 0} pt</Text>
+                      <Text style={styles.quoteValue}>{quote.cost_points ?? 0} ポイント</Text>
                     </View>
                   ) : (
                     <View style={styles.quoteRow}>
                       <Text style={styles.quoteLabel}>概算受取</Text>
-                      <Text style={styles.quoteValue}>{quote.proceeds_points ?? 0} pt</Text>
+                      <Text style={styles.quoteValue}>{quote.proceeds_points ?? 0} ポイント</Text>
                     </View>
                   )}
                 </>
@@ -661,13 +663,13 @@ export default function MarketDetailScreen() {
             {submitBlockedReason ? <Text style={styles.reasonText}>{submitBlockedReason}</Text> : null}
             {tradeError ? <Text style={styles.errorText}>{tradeError}</Text> : null}
 
-            <Pressable
+            <AnimatedPressable
               onPress={() => void submitTrade()}
               disabled={Boolean(submitBlockedReason) || tradeSubmitting}
               testID="trade-submit"
             >
               <LinearGradient
-                colors={submitBlockedReason ? ['#ccc', '#bbb'] : [theme.colors.coinBlue, theme.colors.blue]}
+                colors={submitBlockedReason ? ['#ccc', '#bbb'] : [theme.colors.blue, theme.colors.blueDark]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.submitBtn}
@@ -678,7 +680,7 @@ export default function MarketDetailScreen() {
                   <Text style={styles.submitBtnText}>予想する</Text>
                 )}
               </LinearGradient>
-            </Pressable>
+            </AnimatedPressable>
           </View>
         </View>
       </Modal>

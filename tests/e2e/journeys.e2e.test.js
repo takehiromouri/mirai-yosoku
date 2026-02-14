@@ -10,6 +10,7 @@ import {
   tradeQuote,
   verifyPhone
 } from '../helpers/flows.js';
+import { drainWorkerJobs } from '../helpers/run-worker-jobs.js';
 
 describe('end-to-end journeys', () => {
   let ctx;
@@ -70,10 +71,11 @@ describe('end-to-end journeys', () => {
         winning_option_id: optionA,
         resolution_note: 'resolved',
         reason: 'e2e resolve',
-        evidence: [{ source_url: 'https://example.com/result', extracted_fact: 'A wins' }]
+        evidence: [{ source_url: 'https://news.web.nhk/articles/result', extracted_fact: 'A wins' }]
       });
 
     expect(resolve.status).toBe(200);
+    await drainWorkerJobs(ctx);
 
     await request(ctx.app)
       .post(`/api/admin/users/${user.user.id}/adjust-balance`)
@@ -92,10 +94,11 @@ describe('end-to-end journeys', () => {
       .send({
         winning_option_id: optionB,
         reason: 'e2e correct',
-        evidence: [{ source_url: 'https://example.com/correct', extracted_fact: 'B wins' }]
+        evidence: [{ source_url: 'https://news.web.nhk/articles/correct', extracted_fact: 'B wins' }]
       });
 
     expect(correct.status).toBe(200);
+    await drainWorkerJobs(ctx);
 
     const me = await request(ctx.app)
       .get('/api/users/me')
@@ -119,9 +122,9 @@ describe('end-to-end journeys', () => {
       .set('Authorization', `Bearer ${superAdmin.access_token}`)
       .set('Idempotency-Key', idempotencyKey())
       .send({
-        source_id: 'source:official',
+        source_id: 'source:nhk:top',
         title: '候補イベント',
-        url: 'https://example.com/candidate',
+        url: 'https://news.web.nhk/newsweb/na/na-k10015052001000',
         published_at: new Date().toISOString(),
         summary: 'candidate summary',
         category: 'top'

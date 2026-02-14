@@ -10,6 +10,7 @@ import {
   tradeQuote,
   verifyPhone
 } from '../helpers/flows.js';
+import { drainWorkerJobs } from '../helpers/run-worker-jobs.js';
 
 describe('critical transactions (T1-T7)', () => {
   let ctx;
@@ -188,7 +189,7 @@ describe('critical transactions (T1-T7)', () => {
         reason: 'resolve for test',
         evidence: [
           {
-            source_url: 'https://example.com/result',
+            source_url: 'https://news.web.nhk/articles/result',
             extracted_fact: 'winner confirmed'
           }
         ]
@@ -204,7 +205,7 @@ describe('critical transactions (T1-T7)', () => {
         reason: 'resolve for test',
         evidence: [
           {
-            source_url: 'https://example.com/result',
+            source_url: 'https://news.web.nhk/articles/result',
             extracted_fact: 'winner confirmed'
           }
         ]
@@ -213,6 +214,7 @@ describe('critical transactions (T1-T7)', () => {
     expect(resolve.status).toBe(200);
     expect(resolveReplay.status).toBe(200);
     expect(resolveReplay.body.settlement_run_id).toBe(resolve.body.settlement_run_id);
+    await drainWorkerJobs(ctx);
 
     const results = await request(ctx.app)
       .get('/api/positions/results')
@@ -286,11 +288,12 @@ describe('critical transactions (T1-T7)', () => {
         reason: 'resolve before correction',
         evidence: [
           {
-            source_url: 'https://example.com/resolve',
+            source_url: 'https://news.web.nhk/articles/resolve',
             extracted_fact: 'first winner'
           }
         ]
       });
+    await drainWorkerJobs(ctx);
 
     await request(ctx.app)
       .post(`/api/admin/users/${user.user.id}/adjust-balance`)
@@ -311,13 +314,14 @@ describe('critical transactions (T1-T7)', () => {
         reason: 'correction test',
         evidence: [
           {
-            source_url: 'https://example.com/corrected',
+            source_url: 'https://news.web.nhk/articles/corrected',
             extracted_fact: 'winner changed'
           }
         ]
       });
 
     expect(corrected.status).toBe(200);
+    await drainWorkerJobs(ctx);
 
     const me = await request(ctx.app)
       .get('/api/users/me')

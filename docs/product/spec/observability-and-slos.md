@@ -21,6 +21,10 @@ Phase 1 requires “high reliability” despite no real-money transactions. This
 - age of oldest job by job type
 - retries count and failure rate
 - settlement run status counts (queued/running/succeeded/failed)
+- implemented runtime keys:
+  - `jobs.queue_depth.<job_type>`
+  - `jobs.oldest_age_seconds`
+  - `settlement_runs.status.queued|running|succeeded|failed`
 
 ### Integrity
 - negative balance invariant violations (must be zero; page immediately if non-zero)
@@ -41,6 +45,9 @@ Phase 1 requires “high reliability” despite no real-money transactions. This
 - resolve/void/correct action counts
 - correction rate spike alert
 - evidence capture failures (fetch/hash failures)
+- ingestion counters:
+  - `ingest.candidate_created_count`
+  - `ingest.llm_drop_count`
 
 ### Product analytics quality
 - event volume by `event_name`, `screen_id`, and platform (`ios`/`android`)
@@ -48,11 +55,16 @@ Phase 1 requires “high reliability” despite no real-money transactions. This
 - unknown/unregistered event name rate
 - client enqueue -> server ingest success rate and latency
 - duplicate event rate by `event_id`
+- implemented runtime key:
+  - `analytics.unknown_event_count`
 
 ## Product analytics contract (Phase 1)
 - Coverage requirement: all user-visible behavior on Phase 1 mobile surfaces must be tracked.
   - Required minimum types: `screen_view`, `tap`, `submit`, `api_result`, `navigation`, `push_open`.
 - Event naming must be stable, snake_case, and versioned via an event catalog.
+- runtime behavior:
+  - production default accepts unknown `event_name` and reports unknown-rate
+  - strict mode (`ANALYTICS_CATALOG_STRICT_MODE=true`) rejects unknown `event_name`
 - Required event context fields:
   - `event_id` (UUID)
   - `session_id`
@@ -80,6 +92,10 @@ Phase 1 requires “high reliability” despite no real-money transactions. This
 - ingestion source failure streak > threshold
 - analytics ingest success rate below threshold
 - missing required analytics field rate above threshold
+- implemented alert event types:
+  - `ingestion_source_auto_disabled`
+  - `evidence_capture_failed`
+  - `settlement_job_failed`
 
 ## Required runbooks (must exist by Phase 1 launch)
 - `docs/operations/runbook-settlement-incident.md`

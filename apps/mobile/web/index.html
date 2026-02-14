@@ -3,45 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mirai Yosoku Mobile</title>
+    <title>ミライ予測 モバイル</title>
     <link rel="stylesheet" href="/mobile/styles.css" />
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
-        <h1>Mirai Yosoku</h1>
+        <h1>ミライ予測</h1>
         <div id="walletChip" class="wallet">P: -</div>
       </header>
 
-      <nav class="tabs" aria-label="Primary tabs">
-        <button data-panel="auth" class="tab is-active">Auth</button>
-        <button data-panel="home" class="tab">Home</button>
-        <button data-panel="history" class="tab">History</button>
-        <button data-panel="my" class="tab">My Page</button>
+      <nav class="tabs" aria-label="主要タブ">
+        <button data-panel="auth" class="tab is-active">認証</button>
+        <button data-panel="home" class="tab">ホーム</button>
+        <button data-panel="history" class="tab">履歴</button>
+        <button data-panel="my" class="tab">マイページ</button>
       </nav>
 
       <section id="auth" class="panel is-active" aria-live="polite">
-        <h2>Sign In</h2>
+        <h2>ログイン</h2>
         <label>
-          Provider
+          プロバイダー
           <select id="provider">
             <option value="google">Google</option>
             <option value="apple">Apple</option>
           </select>
         </label>
         <label>
-          Provider User ID
+          プロバイダーID
           <input id="providerUserId" value="mobile-user-001" />
         </label>
         <label>
-          Invite Code (optional)
+          招待コード（任意）
           <input id="inviteCode" />
         </label>
-        <button id="signInButton">Sign In</button>
+        <button id="signInButton">ログイン</button>
 
-        <h2>Onboarding</h2>
+        <h2>オンボーディング</h2>
         <label>
-          Display Name
+          表示名
           <input id="displayName" value="テストユーザー" />
         </label>
         <label>
@@ -53,81 +53,81 @@
           </select>
         </label>
         <label>
-          Birth Date
+          生年月日
           <input id="birthDate" type="date" value="1995-01-01" />
         </label>
         <label>
-          Device ID
+          端末ID
           <input id="deviceId" value="mobile-device-a" />
         </label>
-        <button id="onboardingButton">Complete Onboarding</button>
+        <button id="onboardingButton">オンボーディング完了</button>
 
-        <h2>Phone Verification</h2>
+        <h2>電話番号認証</h2>
         <label>
-          Phone E164 (+81)
+          電話番号 E164 (+81)
           <input id="phoneNumber" value="+819012341234" />
         </label>
-        <button id="phoneStartButton">Start OTP</button>
+        <button id="phoneStartButton">認証コード送信</button>
         <label>
-          Verification ID
+          認証ID
           <input id="verificationId" />
         </label>
         <label>
-          OTP
+          認証コード
           <input id="otp" value="123456" />
         </label>
-        <button id="phoneConfirmButton">Confirm OTP</button>
+        <button id="phoneConfirmButton">認証コード確認</button>
       </section>
 
       <section id="home" class="panel" aria-live="polite">
-        <h2>Home</h2>
+        <h2>ホーム</h2>
         <div id="homeMessage" class="hint"></div>
-        <button id="refreshHomeButton">Refresh Feed</button>
+        <button id="refreshHomeButton">フィード更新</button>
         <ul id="marketList" class="list"></ul>
 
-        <h3>Trade</h3>
+        <h3>取引</h3>
         <label>
-          Market ID
+          マーケットID
           <input id="marketIdInput" />
         </label>
         <label>
-          Option ID
+          選択肢ID
           <input id="optionIdInput" />
         </label>
         <label>
-          Side
+          売買
           <select id="tradeSide">
-            <option value="buy">buy</option>
-            <option value="sell">sell</option>
+            <option value="buy">買い</option>
+            <option value="sell">売り</option>
           </select>
         </label>
         <label>
-          Shares
+          口数
           <input id="tradeShares" type="number" min="1" max="20" value="5" />
         </label>
-        <div id="quoteView" class="hint">Quote: -</div>
-        <button id="quoteButton">Quote</button>
-        <button id="tradeButton">Execute Trade</button>
+        <div id="quoteView" class="hint">見積り: -</div>
+        <button id="quoteButton">見積り取得</button>
+        <button id="tradeButton">注文実行</button>
       </section>
 
       <section id="history" class="panel" aria-live="polite">
-        <h2>History</h2>
+        <h2>履歴</h2>
         <div class="segmented">
-          <button data-segment="participating" class="segment is-active">Participating</button>
-          <button data-segment="results" class="segment">Results</button>
+          <button data-segment="participating" class="segment is-active">参加中</button>
+          <button data-segment="results" class="segment">結果</button>
         </div>
         <ul id="historyList" class="list"></ul>
       </section>
 
       <section id="my" class="panel" aria-live="polite">
-        <h2>My Page</h2>
-        <button id="refreshMyButton">Refresh Profile</button>
+        <h2>マイページ</h2>
+        <button id="refreshMyButton">プロフィール更新</button>
         <pre id="profileView" class="code"></pre>
-        <button id="referralButton">Load Referral Code</button>
+        <button id="referralButton">紹介コード取得</button>
         <div id="referralView" class="hint"></div>
       </section>
 
-      <footer id="status" class="status" aria-live="polite">Ready</footer>
+      <footer id="status" class="status" aria-live="polite">準備完了</footer>
     </main>
     <script type="module" src="/mobile/app.js"></script>
   </body>

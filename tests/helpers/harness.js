@@ -14,6 +14,7 @@ export function authHeader(token) {
 export function createHarness(configOverrides = {}) {
   const engine = new Phase1Engine({
     allowlistStrictMode: false,
+    ffEnableEventIngestion: false,
     ...configOverrides
   });
   const app = createApiApp(engine);

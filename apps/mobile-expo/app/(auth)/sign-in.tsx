@@ -16,6 +16,7 @@ import { mapErrorMessage } from '../../src/copy';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
 import type { Provider } from '../../src/types';
+import { AnimatedPressable, FadeInView } from '../../src/animations';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -119,9 +120,9 @@ export default function SignInScreen() {
   return (
     <AppSurface scrollable={false}>
       <View style={styles.wrap}>
-        <View style={styles.logoArea}>
+        <FadeInView delay={0} duration={600} translateY={20} style={styles.logoArea}>
           <LinearGradient
-            colors={[theme.colors.coinBlue, theme.colors.blue]}
+            colors={[theme.colors.blue, theme.colors.blueDark]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.logoMark}
@@ -132,12 +133,12 @@ export default function SignInScreen() {
               <View style={styles.logoDot} />
             </View>
           </LinearGradient>
-          <Text style={styles.logoText}>MIRAIMA</Text>
+          <Text style={styles.logoText}>ミライ予測</Text>
           <Text style={styles.logoSub}>未来を予想しよう</Text>
-        </View>
+        </FadeInView>
 
-        <View style={styles.buttonsArea}>
-          <Pressable
+        <FadeInView delay={300} duration={500} translateY={16} style={styles.buttonsArea}>
+          <AnimatedPressable
             style={styles.btnGoogle}
             onPress={() => void handleSignIn('google')}
             disabled={submitting}
@@ -151,9 +152,9 @@ export default function SignInScreen() {
                 <Text style={styles.btnGoogleText}>Googleでログイン</Text>
               </>
             )}
-          </Pressable>
+          </AnimatedPressable>
 
-          <Pressable
+          <AnimatedPressable
             style={styles.btnApple}
             onPress={() => void handleSignIn('apple')}
             disabled={submitting}
@@ -166,17 +167,17 @@ export default function SignInScreen() {
                 <Text style={styles.btnAppleText}>Appleでログイン</Text>
               </>
             )}
-          </Pressable>
+          </AnimatedPressable>
 
-          <Pressable style={styles.registerLink} onPress={() => void handleSignIn('google')}>
+          <AnimatedPressable style={styles.registerLink} onPress={() => void handleSignIn('google')}>
             <Text style={styles.registerLinkText}>新規登録はこちら</Text>
-          </Pressable>
+          </AnimatedPressable>
 
           <Text style={styles.terms}>
             ログインすることで、利用規約とプライバシーポリシーに{'\n'}同意したものとみなされます。
           </Text>
 
-          <Text style={styles.company}>MASENT!C</Text>
+          <Text style={styles.company}>マセンティック</Text>
 
           {error ? (
             <StatePanel
@@ -187,7 +188,7 @@ export default function SignInScreen() {
               tone="error"
             />
           ) : null}
-        </View>
+        </FadeInView>
       </View>
     </AppSurface>
   );

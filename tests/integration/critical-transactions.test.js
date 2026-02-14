@@ -11,6 +11,7 @@ import {
   signInUser,
   verifyPhone
 } from '../helpers/harness.js';
+import { drainWorkerJobsForEngine } from '../helpers/run-worker-jobs.js';
 
 const onboardingBody = {
   display_name: 'テストユーザー',
@@ -285,7 +286,7 @@ describe('T3/T4/T5 lifecycle settlement/void', () => {
       winning_option_id: winnerOption,
       resolution_note: 'official result',
       reason: 'official confirmation',
-      evidence: [{ source_url: 'https://example.com/result', extracted_fact: 'winner fixed' }]
+      evidence: [{ source_url: 'https://news.web.nhk/articles/result', extracted_fact: 'winner fixed' }]
     };
     const firstResolve = await client
       .post(`/api/admin/markets/${market.marketId}/resolve`)
@@ -300,6 +301,7 @@ describe('T3/T4/T5 lifecycle settlement/void', () => {
 
     expect(firstResolve.status).toBe(200);
     expect(secondResolve.body.settlement_run_id).toBe(firstResolve.body.settlement_run_id);
+    await drainWorkerJobsForEngine(engine);
 
     const results = await client
       .get('/api/positions/results')
@@ -371,8 +373,9 @@ describe('T6 correction and points_debt guard', () => {
         winning_option_id: optionA,
         resolution_note: 'initial resolve',
         reason: 'initial resolve',
-        evidence: [{ source_url: 'https://example.com/result', extracted_fact: 'A won first' }]
+        evidence: [{ source_url: 'https://news.web.nhk/articles/result', extracted_fact: 'A won first' }]
       });
+    await drainWorkerJobsForEngine(engine);
 
     const market2 = await createMarket(client, admin.accessToken);
     const market2Option = market2.options[0].option_id;
@@ -400,9 +403,10 @@ describe('T6 correction and points_debt guard', () => {
       .send({
         winning_option_id: optionB,
         reason: 'official correction',
-        evidence: [{ source_url: 'https://example.com/correction', extracted_fact: 'B is the winner' }]
+        evidence: [{ source_url: 'https://news.web.nhk/articles/correction', extracted_fact: 'B is the winner' }]
       });
     expect(correction.status).toBe(200);
+    await drainWorkerJobsForEngine(engine);
 
     const meAfter = await client.get('/api/users/me').set('Authorization', authHeader(userA.accessToken));
     expect(meAfter.body.balances.points).toBe(0);

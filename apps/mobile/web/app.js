@@ -20,6 +20,13 @@ const copyByCode = {
   INITIAL_GRANT_DEVICE_ID_REQUIRED: '初回付与には端末IDが必要です。'
 };
 
+const grantReasonLabels = {
+  APPLIED: '初回付与を適用しました',
+  INITIAL_GRANT_NOT_ELIGIBLE_DEVICE: '端末条件により初回付与の対象外です',
+  INITIAL_GRANT_DEVICE_ID_REQUIRED: '端末IDが未設定のため初回付与は保留です',
+  INITIAL_GRANT_ALREADY_APPLIED_USER: 'このアカウントは初回付与済みです'
+};
+
 function setStatus(text, isError = false) {
   const el = document.querySelector('#status');
   el.textContent = text;
@@ -124,7 +131,7 @@ async function signIn() {
 
   await emitAnalytics('submit_auth_social', 'auth');
   await refreshMe();
-  setStatus('Sign in succeeded');
+  setStatus('ログインに成功しました');
 }
 
 async function completeOnboarding() {
@@ -148,7 +155,7 @@ async function completeOnboarding() {
   });
 
   await refreshMe();
-  setStatus(`Onboarding complete (${result.initial_grant.reason_code})`);
+  setStatus(`オンボーディング完了（${grantReasonLabels[result.initial_grant.reason_code] ?? '初回付与を処理しました'}）`);
 }
 
 async function phoneStart() {
@@ -160,7 +167,7 @@ async function phoneStart() {
   });
   document.querySelector('#verificationId').value = result.verification_id;
   await emitAnalytics('tap_phone_start', 'auth');
-  setStatus('OTP sent');
+  setStatus('認証コードを送信しました');
 }
 
 async function phoneConfirm() {
@@ -173,7 +180,7 @@ async function phoneConfirm() {
   });
   await emitAnalytics('submit_phone_confirm', 'auth');
   await refreshMe();
-  setStatus('Phone verified');
+  setStatus('電話番号認証が完了しました');
 }
 
 function renderMarkets(items) {
@@ -219,13 +226,13 @@ async function requestQuote() {
   });
 
   state.latestQuote = result.quote;
-  document.querySelector('#quoteView').textContent = `Quote: ${JSON.stringify(result.quote)}`;
+  document.querySelector('#quoteView').textContent = `見積り: ${JSON.stringify(result.quote)}`;
   await emitAnalytics('tap_predict_open', 'home', { side, shares });
 }
 
 async function executeTrade() {
   if (!state.latestQuote) {
-    throw new Error('先にQuoteを取得してください。');
+    throw new Error('先に見積りを取得してください。');
   }
 
   const optionId = document.querySelector('#optionIdInput').value.trim();
@@ -259,7 +266,7 @@ async function executeTrade() {
 
   await refreshMe();
   await refreshHome();
-  setStatus(`Trade executed: ${result.trade.id}`);
+  setStatus(`注文を実行しました: ${result.trade.id}`);
 }
 
 async function loadHistory(segment) {
@@ -289,7 +296,7 @@ async function loadHistory(segment) {
 
 async function loadReferralCode() {
   const result = await api('/api/referral/code', { headers: authHeaders(false) });
-  document.querySelector('#referralView').textContent = `Referral code: ${result.code}`;
+  document.querySelector('#referralView').textContent = `紹介コード: ${result.code}`;
   await emitAnalytics('tap_referral_code', 'my');
 }
 

@@ -15,12 +15,12 @@ This document defines allowed state transitions and the safety guards required t
 ### Allowed transitions
 - `draft -> open` (admin publish)
 - `open -> betting_closed` (system job at/after `close_at`)
-- `betting_closed -> resolved` (admin resolve; settlement job completes)
+- `betting_closed -> resolved` (admin resolve request queues settlement; market flips to `resolved` only when settlement job succeeds)
 - `open -> resolved` is disallowed in Phase 1
 - `open -> suspended` (admin)
 - `suspended -> open` (admin; only if `now < close_at`)
 - `open|betting_closed|suspended -> voided` (admin; triggers neutral void payouts)
-- `resolved -> resolved` (admin correction flow; implemented as correction run + state remains `resolved`; Phase 1 has no time limit)
+- `resolved -> resolved` (admin correction flow; queues correction settlement run and keeps state `resolved`)
 
 ### Guards (must be enforced server-side)
 - Trade execution allowed only if:
@@ -85,8 +85,21 @@ Phase 1 uses AMM trades and positions (not single “prediction rows”).
 ### Invariants
 - Exactly one active (`queued|running`) settlement run per market at a time (enforced via DB uniqueness).
 - Settlement handlers must be idempotent: rerun should no-op or reconcile to the same final state.
+- Resolve/correct settlement job is gated by evidence capture completion; no settlement transition is allowed while evidence rows remain `pending`/`failed`.
 
-## 5) Outbox event state machine
+## 5) Evidence capture state machine
+
+### States
+- `pending`
+- `succeeded`
+- `failed`
+
+### Invariants
+- Evidence rows are created at resolve/correct request time.
+- `succeeded` requires fetched metadata + `content_sha256`.
+- On terminal failure, settlement run is marked `failed` and alerting is emitted.
+
+## 6) Outbox event state machine
 
 ### States
 - `pending`
@@ -96,3 +109,4 @@ Phase 1 uses AMM trades and positions (not single “prediction rows”).
 ### Invariants
 - Outbox write occurs in the same transaction as the state change.
 - Delivery is at-least-once; consumers must tolerate duplicates.
+- Delivery failures transition row to `failed` and preserve `last_error` for retries/runbook use.

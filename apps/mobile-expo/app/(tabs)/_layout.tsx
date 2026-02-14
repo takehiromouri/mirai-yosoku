@@ -4,44 +4,48 @@ import { trackEvent } from '../../src/analytics';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
 
+const ACTIVE = theme.colors.blue;
+const INACTIVE = '#94A3B8';
+
 function IconHome({ focused }: { focused: boolean }) {
-  const color = focused ? theme.colors.blue : '#BDBDBD';
+  const c = focused ? ACTIVE : INACTIVE;
   return (
     <View style={iconStyles.homeGrid}>
-      <View style={[iconStyles.homeDot, { backgroundColor: color }]} />
-      <View style={[iconStyles.homeDot, { backgroundColor: color }]} />
-      <View style={[iconStyles.homeDot, { backgroundColor: color }]} />
-      <View style={[iconStyles.homeDot, { backgroundColor: color }]} />
+      <View style={[iconStyles.homeSquare, { backgroundColor: c }]} />
+      <View style={[iconStyles.homeSquare, { backgroundColor: c }]} />
+      <View style={[iconStyles.homeSquare, { backgroundColor: c }]} />
+      <View style={[iconStyles.homeSquare, { backgroundColor: c }]} />
     </View>
   );
 }
 
 function IconEarn({ focused }: { focused: boolean }) {
-  const color = focused ? theme.colors.blue : '#BDBDBD';
+  const c = focused ? ACTIVE : INACTIVE;
   return (
-    <View style={[iconStyles.earnCircle, { borderColor: color }]}>
-      <View style={[iconStyles.earnCross, { backgroundColor: color }]} />
-      <View style={[iconStyles.earnCrossV, { backgroundColor: color }]} />
+    <View style={[iconStyles.earnRing, { borderColor: c }]}>
+      <View style={[iconStyles.earnBarH, { backgroundColor: c }]} />
+      <View style={[iconStyles.earnBarV, { backgroundColor: c }]} />
     </View>
   );
 }
 
 function IconHistory({ focused }: { focused: boolean }) {
-  const color = focused ? theme.colors.blue : '#BDBDBD';
+  const c = focused ? ACTIVE : INACTIVE;
   return (
-    <View style={[iconStyles.clockCircle, { borderColor: color }]}>
-      <View style={[iconStyles.clockHand, { backgroundColor: color }]} />
-      <View style={[iconStyles.clockHandM, { backgroundColor: color }]} />
+    <View style={[iconStyles.clockRing, { borderColor: c }]}>
+      <View style={[iconStyles.clockCenter, { backgroundColor: c }]} />
+      <View style={[iconStyles.clockHourHand, { backgroundColor: c }]} />
+      <View style={[iconStyles.clockMinuteHand, { backgroundColor: c }]} />
     </View>
   );
 }
 
 function IconProfile({ focused }: { focused: boolean }) {
-  const color = focused ? theme.colors.blue : '#BDBDBD';
+  const c = focused ? ACTIVE : INACTIVE;
   return (
     <View style={iconStyles.profileWrap}>
-      <View style={[iconStyles.profileHead, { backgroundColor: color }]} />
-      <View style={[iconStyles.profileBody, { backgroundColor: color }]} />
+      <View style={[iconStyles.profileHead, { backgroundColor: c }]} />
+      <View style={[iconStyles.profileShoulders, { backgroundColor: c }]} />
     </View>
   );
 }
@@ -49,10 +53,12 @@ function IconProfile({ focused }: { focused: boolean }) {
 function TabIcon({ focused, icon, label }: { focused: boolean; icon: React.ReactNode; label: string }) {
   return (
     <View style={styles.tabItem}>
-      <View style={[styles.tabIconWrap, focused ? styles.tabIconWrapActive : null]}>
+      <View style={[styles.tabIconPill, focused && styles.tabIconPillActive]}>
         {icon}
       </View>
-      <Text style={[styles.tabLabel, focused ? styles.tabLabelActive : null]}>{label}</Text>
+      <Text style={[styles.tabLabel, focused && styles.tabLabelActive]} numberOfLines={1}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -84,15 +90,19 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.blue,
-        tabBarInactiveTintColor: '#999',
+        tabBarActiveTintColor: ACTIVE,
+        tabBarInactiveTintColor: INACTIVE,
         tabBarStyle: {
           backgroundColor: '#fff',
-          borderTopColor: '#F0F0F0',
-          borderTopWidth: 1,
-          height: 76,
-          paddingTop: 8,
-          paddingBottom: 22
+          borderTopWidth: 0,
+          height: 88,
+          paddingTop: 14,
+          paddingBottom: 24,
+          shadowColor: '#1a1a2e',
+          shadowOpacity: 0.08,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: -4 },
+          elevation: 12
         },
         tabBarShowLabel: false
       }}
@@ -133,9 +143,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="my-page"
         options={{
-          title: 'マイページ',
+          title: 'マイ',
           tabBarButtonTestID: 'tab-my-page',
-          tabBarIcon: ({ focused }) => <TabIcon focused={focused} icon={<IconProfile focused={focused} />} label="マイページ" />
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} icon={<IconProfile focused={focused} />} label="マイ" />
         }}
         listeners={{
           tabPress: () => trackTabChange('my-page')
@@ -145,108 +155,126 @@ export default function TabsLayout() {
   );
 }
 
+/* ─── Icon styles (22x22 viewport) ─── */
 const iconStyles = StyleSheet.create({
+  /* Home: refined 2x2 grid */
   homeGrid: {
-    width: 20,
-    height: 20,
+    width: 22,
+    height: 22,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 3,
     justifyContent: 'center',
     alignItems: 'center'
   },
-  homeDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 2
+  homeSquare: {
+    width: 8.5,
+    height: 8.5,
+    borderRadius: 2.5
   },
-  earnCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center'
+
+  /* Earn: circle with plus */
+  earnRing: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2
   },
-  earnCross: {
+  earnBarH: {
     position: 'absolute',
-    width: 8,
+    width: 10,
     height: 2,
-    borderRadius: 1
+    borderRadius: 1,
+    top: 8,
+    left: 4
   },
-  earnCrossV: {
+  earnBarV: {
     position: 'absolute',
     width: 2,
-    height: 8,
-    borderRadius: 1
+    height: 10,
+    borderRadius: 1,
+    top: 4,
+    left: 8
   },
-  clockCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'flex-start'
+
+  /* History: refined clock */
+  clockRing: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2
   },
-  clockHand: {
+  clockCenter: {
+    position: 'absolute',
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+    top: 7.5,
+    left: 7.5
+  },
+  clockHourHand: {
     position: 'absolute',
     width: 2,
     height: 6,
+    borderRadius: 1,
     top: 3,
-    left: 7,
-    borderRadius: 1
+    left: 8
   },
-  clockHandM: {
+  clockMinuteHand: {
     position: 'absolute',
-    width: 5,
+    width: 6,
     height: 2,
-    top: 7,
-    left: 7,
-    borderRadius: 1
+    borderRadius: 1,
+    top: 8,
+    left: 8
   },
+
+  /* Profile: refined person */
   profileWrap: {
-    width: 20,
-    height: 20,
+    width: 22,
+    height: 22,
     alignItems: 'center',
     justifyContent: 'flex-end'
   },
   profileHead: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginBottom: 1
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
+    marginBottom: 1.5
   },
-  profileBody: {
-    width: 14,
-    height: 6,
-    borderTopLeftRadius: 7,
-    borderTopRightRadius: 7
+  profileShoulders: {
+    width: 16,
+    height: 7,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8
   }
 });
 
+/* ─── Layout styles ─── */
 const styles = StyleSheet.create({
   tabItem: {
     alignItems: 'center',
-    gap: 3
+    justifyContent: 'center',
+    gap: 4
   },
-  tabIconWrap: {
-    width: 40,
-    height: 32,
-    borderRadius: 16,
+  tabIconPill: {
+    width: 52,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  tabIconWrapActive: {
-    backgroundColor: theme.colors.blueLight
+  tabIconPillActive: {
+    backgroundColor: '#EBF3FF'
   },
   tabLabel: {
     fontSize: 10,
     fontWeight: '500',
-    color: '#BDBDBD',
-    letterSpacing: 0.2
+    color: INACTIVE,
+    letterSpacing: 0.15
   },
   tabLabelActive: {
-    color: theme.colors.blue,
-    fontWeight: '600'
+    color: ACTIVE,
+    fontWeight: '700'
   }
 });

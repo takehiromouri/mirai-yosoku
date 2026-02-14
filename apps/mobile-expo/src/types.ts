@@ -59,6 +59,7 @@ export interface MarketDetailResponse {
   category: string;
   status: string;
   close_at: string;
+  source_label: string;
   resolution_date: string;
   resolution_criteria: string;
   resolution_source: string;

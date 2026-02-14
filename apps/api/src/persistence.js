@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { serialize, deserialize } from 'node:v8';
 import { DatabaseSync } from 'node:sqlite';
 import { runMigrations } from '../../../scripts/db-migrate.js';
+import { reconcileStateSchema } from '../../../packages/core/src/state.js';
 
 function resolveDatabasePath(databaseUrlInput = process.env.DATABASE_URL ?? './data/phase1.sqlite') {
   if (!databaseUrlInput) {
@@ -80,6 +81,7 @@ export function createApiPersistence(options = {}) {
     const rawBlob = row.state_blob;
     const blob = rawBlob instanceof Uint8Array ? rawBlob : Buffer.from(String(rawBlob));
     engine.state = deserialize(blob);
+    reconcileStateSchema(engine.state);
   }
 
   function persistEngine(engine) {

@@ -15,7 +15,13 @@ export function AppSurface({
     <View style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top']}>
         {scrollable ? (
-          <ScrollView contentContainerStyle={[styles.scroll, contentContainerStyle]}>{children}</ScrollView>
+          <ScrollView
+            contentContainerStyle={[styles.scroll, contentContainerStyle]}
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
+          >
+            {children}
+          </ScrollView>
         ) : (
           <View style={[styles.fill, contentContainerStyle]}>{children}</View>
         )}
