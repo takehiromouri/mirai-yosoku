@@ -1,0 +1,33 @@
+{
+  "name": "mirai-yosoku-phase1",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "pnpm exec tsx scripts/lint.ts",
+    "typecheck": "pnpm exec tsc --noEmit",
+    "test:unit": "pnpm exec vitest run tests/unit",
+    "test:integration": "pnpm exec vitest run tests/integration",
+    "test:contract": "pnpm exec vitest run tests/contract",
+    "test:e2e": "pnpm exec vitest run tests/e2e",
+    "db:migrate:check": "pnpm exec tsx scripts/db-migrate-check.ts",
+    "build": "pnpm exec tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.3.0",
+    "@types/supertest": "^6.0.3",
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "packageManager": "pnpm@10.29.3+sha512.498e1fb4cca5aa06c1dcf2611e6fafc50972ffe7189998c409e90de74566444298ffe43e6cd2acdc775ba1aa7cc5e092a8b7054c811ba8c5770f84693d33d2dc"
+}

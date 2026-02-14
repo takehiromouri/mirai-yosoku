@@ -1,0 +1,5 @@
+
+> mirai-yosoku-phase1@0.1.0 db:migrate:check /Users/tank/Code/mirai-yosoku
+> pnpm exec tsx scripts/db-migrate-check.ts
+
+db:migrate:check ok (1 files)

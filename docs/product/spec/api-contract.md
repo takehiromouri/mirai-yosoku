@@ -89,6 +89,8 @@ This document defines the stable HTTP contract for all Phase 1 endpoints listed 
 | `POST /api/admin/candidates/:id/convert` | admin | required | no | create market draft from candidate |
 | `POST /api/admin/event-sources/:id/disable` | admin | required | no | stop ingestion for source |
 | `POST /api/admin/event-sources/:id/enable` | admin | required | no | resume ingestion for source |
+| `GET /api/admin/users` | admin | no | no | user lookup for support/super-admin workflows |
+| `POST /api/admin/users/:id/adjust-balance` | admin | required | no | break-glass balance adjustment (super-admin only) |
 
 ## Pagination contract
 - Query params: `cursor` (opaque string), `limit` (default `20`, max `50`).
@@ -643,6 +645,34 @@ Behavior:
 - Re-enables source for scheduled ingestion.
 - Requires audit row with actor, reason, and request id.
 
+### `GET /api/admin/users`
+Query:
+- `q` optional string; matches user id or display name.
+
+Response items include:
+- `id`, `display_name`, `phone_verified`, `onboarding_completed`, `banned`
+- profile and referral fields needed for support/admin review.
+
+RBAC:
+- allowed roles: `super_admin`, `support`
+
+### `POST /api/admin/users/:id/adjust-balance`
+Body:
+```json
+{
+  "amount_points": 100,
+  "reason": "incident remediation reason",
+  "incident_reference_id": "INC-1234"
+}
+```
+Behavior:
+- `amount_points` must be a non-zero integer.
+- positive values credit user wallet; negative values debit user wallet.
+- requires audit row with actor, reason, incident reference id, and request id.
+
+RBAC:
+- allowed role: `super_admin` only
+
 ## Idempotency rules by endpoint
 - Required:
   - `POST /api/auth/social`
@@ -669,5 +699,6 @@ Behavior:
   - `POST /api/admin/candidates/:id/convert`
   - `POST /api/admin/event-sources/:id/disable`
   - `POST /api/admin/event-sources/:id/enable`
+  - `POST /api/admin/users/:id/adjust-balance`
 - Exempt read-only endpoints (`GET ...`).
 - Reused key with a different request body must return `IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_BODY`.

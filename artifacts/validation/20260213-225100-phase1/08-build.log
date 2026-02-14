@@ -1,0 +1,4 @@
+
+> mirai-yosoku-phase1@0.1.0 build /Users/tank/Code/mirai-yosoku
+> pnpm exec tsc -p tsconfig.build.json
+

@@ -1,0 +1,7 @@
+
+> mirai-yosoku-phase1@0.1.0 lint /Users/tank/Code/mirai-yosoku
+> pnpm exec tsx scripts/lint.ts
+
+lint ok (36 files checked)
+(node:36017) ExperimentalWarning: globSync is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

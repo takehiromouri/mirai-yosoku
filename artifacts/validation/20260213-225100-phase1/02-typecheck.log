@@ -1,0 +1,4 @@
+
+> mirai-yosoku-phase1@0.1.0 typecheck /Users/tank/Code/mirai-yosoku
+> pnpm exec tsc --noEmit
+

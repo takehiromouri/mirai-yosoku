@@ -1,0 +1,15 @@
+
+> mirai-yosoku-phase1@0.1.0 test:integration /Users/tank/Code/mirai-yosoku
+> pnpm exec vitest run tests/integration
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+ ✓ tests/integration/acceptance-cases.test.ts (6 tests) 73ms
+ ✓ tests/integration/critical-transactions.test.ts (8 tests) 142ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  22:53:14
+   Duration  738ms (transform 108ms, setup 0ms, collect 516ms, tests 215ms, environment 0ms, prepare 98ms)
+
