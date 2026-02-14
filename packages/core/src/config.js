@@ -30,10 +30,22 @@ export function resolveConfig(overrides = {}) {
         expoAccessToken: overrides.expoAccessToken ?? process.env.EXPO_ACCESS_TOKEN ?? '',
         analyticsCatalogStrictMode: overrides.analyticsCatalogStrictMode ?? (process.env.ANALYTICS_CATALOG_STRICT_MODE ?? 'false') === 'true',
         metricsEnabled: overrides.metricsEnabled ?? (process.env.METRICS_ENABLED ?? 'true') === 'true',
+        requestTraceEnabled: overrides.requestTraceEnabled ??
+            (process.env.REQUEST_TRACE_ENABLED ?? ((process.env.APP_ENV ?? 'local') === 'local' ? 'true' : 'false')) === 'true',
         openRouterApiKey: overrides.openRouterApiKey ?? process.env.OPENROUTER_API_KEY ?? '',
         openRouterModel: overrides.openRouterModel ?? process.env.OPENROUTER_MODEL ?? 'openai/gpt-4o-mini',
         openRouterBaseUrl: overrides.openRouterBaseUrl ?? process.env.OPENROUTER_BASE_URL ?? 'https://openrouter.ai/api/v1',
         openRouterTimeoutMs: overrides.openRouterTimeoutMs ?? Number(process.env.OPENROUTER_TIMEOUT_MS ?? '15000'),
-        openRouterMaxRetries: overrides.openRouterMaxRetries ?? Number(process.env.OPENROUTER_MAX_RETRIES ?? '3')
+        openRouterMaxRetries: overrides.openRouterMaxRetries ?? Number(process.env.OPENROUTER_MAX_RETRIES ?? '3'),
+        housekeepingIntervalSeconds: overrides.housekeepingIntervalSeconds ??
+            Number(process.env.HOUSEKEEPING_INTERVAL_SECONDS ?? '60'),
+        idempotencyRetentionSeconds: overrides.idempotencyRetentionSeconds ??
+            Number(process.env.IDEMPOTENCY_RETENTION_SECONDS ?? '86400'),
+        rateLimitRetentionSeconds: overrides.rateLimitRetentionSeconds ??
+            Number(process.env.RATE_LIMIT_RETENTION_SECONDS ?? '86400'),
+        outboxMaxAttempts: overrides.outboxMaxAttempts ?? Number(process.env.OUTBOX_MAX_ATTEMPTS ?? '5'),
+        outboxBaseBackoffMs: overrides.outboxBaseBackoffMs ?? Number(process.env.OUTBOX_BASE_BACKOFF_MS ?? '1000'),
+        outboxDeliveryBatchSize: overrides.outboxDeliveryBatchSize ?? Number(process.env.OUTBOX_DELIVERY_BATCH_SIZE ?? '200'),
+        outboxRetentionSeconds: overrides.outboxRetentionSeconds ?? Number(process.env.OUTBOX_RETENTION_SECONDS ?? '604800')
     };
 }

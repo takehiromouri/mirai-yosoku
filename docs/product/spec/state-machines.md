@@ -109,4 +109,5 @@ Phase 1 uses AMM trades and positions (not single “prediction rows”).
 ### Invariants
 - Outbox write occurs in the same transaction as the state change.
 - Delivery is at-least-once; consumers must tolerate duplicates.
-- Delivery failures transition row to `failed` and preserve `last_error` for retries/runbook use.
+- Delivery failures increment `attempts` and schedule `next_attempt_at` with exponential backoff.
+- Rows transition to terminal `failed` only after `OUTBOX_MAX_ATTEMPTS` is exhausted; `last_error` is preserved for runbook use.

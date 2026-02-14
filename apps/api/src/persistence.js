@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { serialize, deserialize } from 'node:v8';
 import { DatabaseSync } from 'node:sqlite';
 import { runMigrations } from '../../../scripts/db-migrate.js';
@@ -40,8 +41,10 @@ export function createApiPersistence(options = {}) {
   const db = new DatabaseSync(databasePath);
   db.exec('PRAGMA journal_mode=WAL;');
   db.exec('PRAGMA foreign_keys=ON;');
+  db.exec('PRAGMA busy_timeout=5000;');
 
   const loadStateStatement = db.prepare('SELECT state_blob FROM engine_state_snapshots WHERE id = 1');
+  const loadStateMetaStatement = db.prepare('SELECT updated_at FROM engine_state_snapshots WHERE id = 1');
   const upsertStateStatement = db.prepare(`
     INSERT INTO engine_state_snapshots(id, state_blob, updated_at)
     VALUES(1, ?, ?)
@@ -71,22 +74,37 @@ export function createApiPersistence(options = {}) {
       payload_json=excluded.payload_json,
       created_at=excluded.created_at
   `);
+  let snapshotToken = null;
 
-  function hydrateEngine(engine) {
+  function hydrateEngine(engine, options = {}) {
+    const force = options.force === true;
+    const meta = loadStateMetaStatement.get();
+    if (!meta) {
+      persistEngine(engine);
+      return true;
+    }
+    const nextToken = String(meta.updated_at ?? '');
+    if (!force && snapshotToken && nextToken === snapshotToken) {
+      return false;
+    }
     const row = loadStateStatement.get();
     if (!row) {
       persistEngine(engine);
-      return;
+      return true;
     }
     const rawBlob = row.state_blob;
     const blob = rawBlob instanceof Uint8Array ? rawBlob : Buffer.from(String(rawBlob));
     engine.state = deserialize(blob);
     reconcileStateSchema(engine.state);
+    snapshotToken = nextToken;
+    return true;
   }
 
   function persistEngine(engine) {
     const blob = serialize(engine.state);
-    upsertStateStatement.run(blob, new Date().toISOString());
+    const nextToken = `${new Date().toISOString()}#${randomUUID()}`;
+    upsertStateStatement.run(blob, nextToken);
+    snapshotToken = nextToken;
   }
 
   function appendRequestTrace(request, response) {
@@ -133,8 +151,28 @@ export function createApiPersistence(options = {}) {
     db.close();
   }
 
+  function beginWriteTransaction() {
+    db.exec('BEGIN IMMEDIATE;');
+  }
+
+  function commitWriteTransaction() {
+    db.exec('COMMIT;');
+  }
+
+  function rollbackWriteTransaction() {
+    // SQLite throws when rollback is attempted without an active transaction.
+    try {
+      db.exec('ROLLBACK;');
+    } catch {
+      // no-op
+    }
+  }
+
   return {
     db,
+    beginWriteTransaction,
+    commitWriteTransaction,
+    rollbackWriteTransaction,
     hydrateEngine,
     persistEngine,
     appendRequestTrace,

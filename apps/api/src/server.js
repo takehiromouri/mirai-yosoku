@@ -8,14 +8,41 @@ const persistence = createApiPersistence();
 const engine = new Phase1Engine();
 
 const app = createApiApp(engine, {
-  beforeEachRequest: ({ engine: activeEngine }) => {
-    persistence.hydrateEngine(activeEngine);
+  beforeEachRequest: ({ request, engine: activeEngine }) => {
+    const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
+    if (isWrite) {
+      // Serialize non-read requests across processes to prevent snapshot write races.
+      persistence.beginWriteTransaction();
+    }
+    try {
+      persistence.hydrateEngine(activeEngine, { force: isWrite });
+    } catch (error) {
+      persistence.rollbackWriteTransaction();
+      throw error;
+    }
   },
   afterEachRequest: ({ request, response, engine: activeEngine }) => {
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
-      persistence.persistEngine(activeEngine);
+    const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
+    try {
+      if (isWrite) {
+        const canCommit = response.writableEnded && response.statusCode < 500;
+        if (!canCommit) {
+          // Do not persist possibly partial in-memory mutations on server errors.
+          persistence.rollbackWriteTransaction();
+        } else {
+          persistence.persistEngine(activeEngine);
+          persistence.commitWriteTransaction();
+        }
+      }
+    } catch (error) {
+      persistence.rollbackWriteTransaction();
+      // eslint-disable-next-line no-console
+      console.error('failed to persist request state', error);
+    } finally {
+      if (activeEngine.config.requestTraceEnabled) {
+        persistence.appendRequestTrace(request, response);
+      }
     }
-    persistence.appendRequestTrace(request, response);
   },
   analyticsSink: (events) => {
     persistence.appendAnalyticsEvents(events);

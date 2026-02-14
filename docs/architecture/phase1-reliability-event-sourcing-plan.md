@@ -51,6 +51,9 @@ Out of scope: real-money, redemption, ad-watch callbacks, offerwalls, SSE/WebSoc
 - **DB constraints for invariants:** “balance never negative”, “single-sided position per user per market”, “close_at < resolution_date”, “cannot trade if not open”, etc.
 - **Explicit state machines:** markets/trades/positions have strict allowed transitions and rejection of invalid transitions.
 - **Correction safety:** correction must not create negative balances; if reversal would overdraw, record `points_debt` and block trading until repaid.
+- **Snapshot writer serialization (local SQLite harness):** state snapshot hydrate/persist path is wrapped in write transactions (`BEGIN IMMEDIATE`) across API and worker so concurrent writers do not silently overwrite each other.
+- **Hot-path index policy:** request-time critical paths must avoid whole-state scans (trade/ledger/job key lookups use maintained indexes and O(1) map access patterns).
+- **Outbox bounded work + retention:** outbox delivery is attempted in bounded batches per worker tick, and terminal outbox events are pruned by housekeeping retention to prevent unbounded scan growth.
 
 ---
 

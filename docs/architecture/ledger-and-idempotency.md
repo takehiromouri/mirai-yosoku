@@ -29,6 +29,9 @@ Canonical implementation contract for critical transaction correctness across on
 - All state-changing endpoints requiring `Idempotency-Key` must persist request hash.
 - If same key + same normalized body: return original result.
 - If same key + different normalized body: return `IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_BODY`.
+- Runtime retention:
+  - idempotency records are pruned by TTL (`IDEMPOTENCY_RETENTION_SECONDS`, default `86400`).
+  - pruning runs in housekeeping cadence (`HOUSEKEEPING_INTERVAL_SECONDS`, default `60`).
 
 ### Worker jobs
 - Use deterministic job keys (`market.settle:{market_id}:{settlement_run_id}` style).
@@ -49,6 +52,10 @@ Canonical implementation contract for critical transaction correctness across on
 ## Reconciliation
 - Scheduled reconciliation compares ledger-derived totals against projections.
 - Any non-zero drift is an incident and must follow `docs/operations/runbook-balance-drift.md`.
+
+## Runtime housekeeping
+- `rateLimitCounters` are pruned after window expiry + retention (`RATE_LIMIT_RETENTION_SECONDS`, default `86400`).
+- Housekeeping runs in API/worker loops with cadence guard to keep overhead bounded under high request volume.
 
 ## Required invariants
 - No negative projected user balance.

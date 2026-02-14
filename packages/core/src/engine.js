@@ -43,12 +43,14 @@ export class Phase1Engine {
     idempotency;
     rateLimiter;
     nowProvider;
+    lastHousekeepingAtUnixSeconds;
     constructor(configOverrides = {}) {
         this.config = resolveConfig(configOverrides);
         this.state = createInitialState();
         this.idempotency = new IdempotencyStore(this.state);
         this.rateLimiter = new FixedWindowRateLimiter(this.state);
         this.nowProvider = () => new Date();
+        this.lastHousekeepingAtUnixSeconds = 0;
     }
     setNowProvider(nowProvider) {
         this.nowProvider = nowProvider;
@@ -122,13 +124,13 @@ export class Phase1Engine {
         }
     }
     userLedgerAccount(userId) {
-        for (const account of this.state.ledgerAccounts.values()) {
-            if (account.type === 'user' && account.userId === userId) {
-                return account;
-            }
+        const accountId = `ledger:user:${userId}`;
+        const existing = this.state.ledgerAccounts.get(accountId);
+        if (existing) {
+            return existing;
         }
         const account = {
-            id: `ledger:user:${userId}`,
+            id: accountId,
             type: 'user',
             userId,
             marketId: null
@@ -144,13 +146,13 @@ export class Phase1Engine {
         return account;
     }
     marketReserveAccount(marketId) {
-        for (const account of this.state.ledgerAccounts.values()) {
-            if (account.type === 'market_reserve' && account.marketId === marketId) {
-                return account;
-            }
+        const accountId = `ledger:market:${marketId}`;
+        const existing = this.state.ledgerAccounts.get(accountId);
+        if (existing) {
+            return existing;
         }
         const account = {
-            id: `ledger:market:${marketId}`,
+            id: accountId,
             type: 'market_reserve',
             userId: null,
             marketId
@@ -159,22 +161,25 @@ export class Phase1Engine {
         return account;
     }
     ledgerBalance(accountId) {
-        let total = 0;
-        for (const entry of this.state.ledgerEntries.values()) {
-            if (entry.accountId === accountId) {
-                total += entry.amount;
-            }
-        }
-        return total;
+        return this.state.ledgerBalanceByAccountId.get(accountId) ?? 0;
     }
     appendLedgerEntry(input) {
         if (input.amount === 0) {
             throw new Error('ledger amount cannot be zero');
         }
         if (input.idempotencyKey) {
-            const existing = [...this.state.ledgerEntries.values()].find((entry) => entry.idempotencyKey === input.idempotencyKey);
+            const existingId = this.state.ledgerEntryIdByIdempotencyKey.get(input.idempotencyKey);
+            const existing = existingId ? this.state.ledgerEntries.get(existingId) : null;
             if (existing) {
                 return existing;
+            }
+            const discovered = [...this.state.ledgerEntries.values()].find((entry) => entry.idempotencyKey === input.idempotencyKey);
+            if (discovered) {
+                this.state.ledgerEntryIdByIdempotencyKey.set(input.idempotencyKey, discovered.id);
+                return discovered;
+            }
+            if (existingId) {
+                this.state.ledgerEntryIdByIdempotencyKey.delete(input.idempotencyKey);
             }
         }
         const entry = {
@@ -189,6 +194,11 @@ export class Phase1Engine {
             createdAt: nowUtcIso(this.now())
         };
         this.state.ledgerEntries.set(entry.id, entry);
+        if (entry.idempotencyKey) {
+            this.state.ledgerEntryIdByIdempotencyKey.set(entry.idempotencyKey, entry.id);
+        }
+        const current = this.state.ledgerBalanceByAccountId.get(entry.accountId) ?? 0;
+        this.state.ledgerBalanceByAccountId.set(entry.accountId, current + entry.amount);
         return entry;
     }
     transferPoints(input) {
@@ -241,6 +251,13 @@ export class Phase1Engine {
             this.refreshProjectionForUser(user.id);
         }
     }
+    refreshProjectionsForUsers(userIds) {
+        for (const userId of new Set(userIds)) {
+            if (this.state.users.has(userId)) {
+                this.refreshProjectionForUser(userId);
+            }
+        }
+    }
     userProjection(userId) {
         const projection = this.state.balanceProjections.get(userId);
         if (projection) {
@@ -264,7 +281,19 @@ export class Phase1Engine {
         return log;
     }
     findJobByKey(jobKey) {
-        return [...this.state.jobs.values()].find((job) => job.jobKey === jobKey);
+        const jobId = this.state.jobIdByJobKey.get(jobKey);
+        if (jobId) {
+            const job = this.state.jobs.get(jobId);
+            if (job) {
+                return job;
+            }
+            this.state.jobIdByJobKey.delete(jobKey);
+        }
+        const discovered = [...this.state.jobs.values()].find((job) => job.jobKey === jobKey);
+        if (discovered) {
+            this.state.jobIdByJobKey.set(jobKey, discovered.id);
+        }
+        return discovered;
     }
     enqueueJob(input) {
         const existing = this.findJobByKey(input.jobKey);
@@ -295,6 +324,7 @@ export class Phase1Engine {
             updatedAt: nowUtcIso(this.now())
         };
         this.state.jobs.set(job.id, job);
+        this.state.jobIdByJobKey.set(job.jobKey, job.id);
         return job;
     }
     claimDueJobs(limit = 10) {
@@ -363,6 +393,75 @@ export class Phase1Engine {
         this.state.operationalMetrics.set(metricName, next);
         return next;
     }
+    pruneIdempotencyRecords(nowUnix = nowUnixSeconds(this.now())) {
+        let removed = 0;
+        const cutoff = nowUnix - this.config.idempotencyRetentionSeconds;
+        for (const [key, record] of this.state.idempotencyRecords.entries()) {
+            const createdAt = Number.isFinite(Date.parse(record.createdAt)) ? Math.floor(Date.parse(record.createdAt) / 1000) : 0;
+            if (createdAt === 0 || createdAt < cutoff) {
+                this.state.idempotencyRecords.delete(key);
+                removed += 1;
+            }
+        }
+        if (removed > 0) {
+            this.recordMetric('housekeeping.idempotency_pruned_count', removed);
+        }
+        return removed;
+    }
+    pruneRateLimitCounters(nowUnix = nowUnixSeconds(this.now())) {
+        let removed = 0;
+        const retentionSeconds = this.config.rateLimitRetentionSeconds;
+        for (const [key, counter] of this.state.rateLimitCounters.entries()) {
+            const expiresAt = counter.windowStartEpochSeconds + counter.windowSeconds + retentionSeconds;
+            if (expiresAt < nowUnix) {
+                this.state.rateLimitCounters.delete(key);
+                removed += 1;
+            }
+        }
+        if (removed > 0) {
+            this.recordMetric('housekeeping.rate_limit_pruned_count', removed);
+        }
+        return removed;
+    }
+    pruneOutboxEvents(nowUnix = nowUnixSeconds(this.now())) {
+        let removed = 0;
+        const cutoff = nowUnix - this.config.outboxRetentionSeconds;
+        for (const [eventId, event] of this.state.outboxEvents.entries()) {
+            if (event.status !== 'delivered' && event.status !== 'failed') {
+                continue;
+            }
+            const terminalAt = event.deliveredAt ?? event.createdAt;
+            const terminalUnix = Number.isFinite(Date.parse(terminalAt ?? ''))
+                ? Math.floor(Date.parse(String(terminalAt)) / 1000)
+                : 0;
+            if (terminalUnix !== 0 && terminalUnix >= cutoff) {
+                continue;
+            }
+            this.state.outboxEvents.delete(eventId);
+            removed += 1;
+        }
+        if (removed > 0) {
+            this.recordMetric('housekeeping.outbox_pruned_count', removed);
+        }
+        return removed;
+    }
+    runHousekeeping() {
+        const nowUnix = nowUnixSeconds(this.now());
+        // Keep pruning cost bounded under high request volume.
+        if (nowUnix - this.lastHousekeepingAtUnixSeconds < this.config.housekeepingIntervalSeconds) {
+            return {
+                idempotency_pruned: 0,
+                rate_limits_pruned: 0,
+                outbox_pruned: 0
+            };
+        }
+        this.lastHousekeepingAtUnixSeconds = nowUnix;
+        return {
+            idempotency_pruned: this.pruneIdempotencyRecords(nowUnix),
+            rate_limits_pruned: this.pruneRateLimitCounters(nowUnix),
+            outbox_pruned: this.pruneOutboxEvents(nowUnix)
+        };
+    }
     createAlert(input) {
         const alert = {
             id: createId(),
@@ -391,16 +490,68 @@ export class Phase1Engine {
         }
         return Buffer.from(String(nextOffset), 'utf8').toString('base64url');
     }
+    indexTradeForUser(trade) {
+        const tradeIds = this.state.tradeIdsByUserId.get(trade.userId) ?? [];
+        tradeIds.push(trade.id);
+        this.state.tradeIdsByUserId.set(trade.userId, tradeIds);
+    }
+    indexSettlementForUsers(summary) {
+        const affectedUsers = new Set([
+            ...Object.keys(summary.payoutByUserId ?? {}),
+            ...Object.keys(summary.voidPayoutByUserId ?? {})
+        ]);
+        for (const userId of affectedUsers) {
+            const marketIds = this.state.settlementMarketIdsByUserId.get(userId) ?? [];
+            if (!marketIds.includes(summary.marketId)) {
+                marketIds.push(summary.marketId);
+            }
+            this.state.settlementMarketIdsByUserId.set(userId, marketIds);
+        }
+    }
+    sortOptionIdsForMarket(marketId, optionIds) {
+        optionIds.sort((leftId, rightId) => {
+            const left = this.state.marketOptions.get(leftId);
+            const right = this.state.marketOptions.get(rightId);
+            if (!left || !right) {
+                return String(leftId).localeCompare(String(rightId));
+            }
+            if (left.displayOrder !== right.displayOrder) {
+                return left.displayOrder - right.displayOrder;
+            }
+            return left.id.localeCompare(right.id);
+        });
+        this.state.marketOptionIdsByMarketId.set(marketId, optionIds);
+    }
+    upsertMarketOption(option) {
+        this.state.marketOptions.set(option.id, option);
+        const optionIds = this.state.marketOptionIdsByMarketId.get(option.marketId) ?? [];
+        if (!optionIds.includes(option.id)) {
+            optionIds.push(option.id);
+        }
+        this.sortOptionIdsForMarket(option.marketId, optionIds);
+    }
+    deleteMarketOption(optionId) {
+        const option = this.state.marketOptions.get(optionId);
+        if (!option) {
+            return;
+        }
+        this.state.marketOptions.delete(optionId);
+        const optionIds = this.state.marketOptionIdsByMarketId.get(option.marketId) ?? [];
+        const remaining = optionIds.filter((id) => id !== optionId);
+        if (remaining.length === 0) {
+            this.state.marketOptionIdsByMarketId.delete(option.marketId);
+            return;
+        }
+        this.sortOptionIdsForMarket(option.marketId, remaining);
+    }
     tradePositionKey(userId, marketId) {
         return `${userId}:${marketId}`;
     }
     captureProbabilitySnapshot(market) {
         const now = this.now();
         const options = this.marketOptionsForMarket(market.id);
-        const latest = [...this.state.probabilitySnapshots.values()]
-            .filter((snapshot) => snapshot.marketId === market.id)
-            .sort((left, right) => left.snapshotAt.localeCompare(right.snapshotAt))
-            .at(-1);
+        const latestSnapshotId = this.state.latestProbabilitySnapshotIdByMarketId.get(market.id);
+        const latest = latestSnapshotId ? this.state.probabilitySnapshots.get(latestSnapshotId) : null;
         if (latest) {
             const deltaMs = now.getTime() - new Date(latest.snapshotAt).getTime();
             if (deltaMs < 5 * 60_000) {
@@ -422,16 +573,29 @@ export class Phase1Engine {
             }))
         };
         this.state.probabilitySnapshots.set(snapshot.id, snapshot);
+        this.state.latestProbabilitySnapshotIdByMarketId.set(market.id, snapshot.id);
     }
     marketOptionsForMarket(marketId) {
-        return [...this.state.marketOptions.values()]
-            .filter((option) => option.marketId === marketId)
-            .sort((left, right) => {
-            if (left.displayOrder !== right.displayOrder) {
-                return left.displayOrder - right.displayOrder;
+        let optionIds = this.state.marketOptionIdsByMarketId.get(marketId) ?? [];
+        if (optionIds.length === 0) {
+            optionIds = [...this.state.marketOptions.values()]
+                .filter((option) => option.marketId === marketId)
+                .map((option) => option.id);
+            if (optionIds.length > 0) {
+                this.sortOptionIdsForMarket(marketId, optionIds);
             }
-            return left.id.localeCompare(right.id);
-        });
+        }
+        const options = [];
+        for (const optionId of optionIds) {
+            const option = this.state.marketOptions.get(optionId);
+            if (option) {
+                options.push(option);
+            }
+        }
+        if (options.length !== optionIds.length) {
+            this.sortOptionIdsForMarket(marketId, options.map((option) => option.id));
+        }
+        return options;
     }
     ensureCloseSnapshot(market) {
         if (market.snapshotCaptured) {
@@ -452,8 +616,9 @@ export class Phase1Engine {
             this.state.positionSnapshots.set(snapshot.id, snapshot);
         }
         const hash = sha256(JSON.stringify({ qSnapshot, positions }));
-        this.state.marketStateSnapshots.set(createId(), {
-            id: createId(),
+        const snapshotId = createId();
+        this.state.marketStateSnapshots.set(snapshotId, {
+            id: snapshotId,
             marketId: market.id,
             snapshotType: 'close',
             capturedAt: nowUtcIso(this.now()),
@@ -975,8 +1140,9 @@ export class Phase1Engine {
                 existing.platform = input.platform;
             }
             else {
-                this.state.pushTokens.set(createId(), {
-                    id: createId(),
+                const tokenId = createId();
+                this.state.pushTokens.set(tokenId, {
+                    id: tokenId,
                     userId: user.id,
                     token: input.token,
                     platform: input.platform,
@@ -1064,7 +1230,7 @@ export class Phase1Engine {
                     qPoints: 0,
                     isWinner: null
                 };
-                this.state.marketOptions.set(row.id, row);
+                this.upsertMarketOption(row);
             }
             if (market.status === 'open') {
                 this.publishMarketInternal(market, input.idempotencyKey, reason, admin.id, input.requestId);
@@ -1177,11 +1343,12 @@ export class Phase1Engine {
                 if (input.patch.options) {
                     const existing = this.marketOptionsForMarket(market.id);
                     for (const option of existing) {
-                        this.state.marketOptions.delete(option.id);
+                        this.deleteMarketOption(option.id);
                     }
                     for (const option of input.patch.options) {
-                        this.state.marketOptions.set(createId(), {
-                            id: createId(),
+                        const optionId = createId();
+                        this.upsertMarketOption({
+                            id: optionId,
                             marketId: market.id,
                             label: option.label,
                             displayOrder: option.display_order,
@@ -1252,6 +1419,14 @@ export class Phase1Engine {
     }
     listMarkets(input) {
         const all = [...this.state.markets.values()].filter((market) => market.status !== 'draft');
+        const participantCountByMarketId = new Map();
+        for (const position of this.state.positions.values()) {
+            if (position.shares <= 0) {
+                continue;
+            }
+            const current = participantCountByMarketId.get(position.marketId) ?? 0;
+            participantCountByMarketId.set(position.marketId, current + 1);
+        }
         let filtered = all;
         if (input.category) {
             filtered = filtered.filter((market) => market.category === input.category);
@@ -1260,9 +1435,7 @@ export class Phase1Engine {
             const options = this.marketOptionsForMarket(market.id);
             const qPoints = options.map((option) => option.qPoints);
             const prices = normalizePricePoints(qPoints, market.bPoints);
-            const participants = new Set([...this.state.positions.values()]
-                .filter((position) => position.marketId === market.id && position.shares > 0)
-                .map((position) => position.userId)).size;
+            const participants = participantCountByMarketId.get(market.id) ?? 0;
             return {
                 id: market.id,
                 title: market.title,
@@ -1312,7 +1485,7 @@ export class Phase1Engine {
         const options = this.marketOptionsForMarket(market.id);
         const prices = normalizePricePoints(options.map((option) => option.qPoints), market.bPoints);
         const userPosition = input.userId
-            ? [...this.state.positions.values()].find((position) => position.userId === input.userId && position.marketId === market.id && position.shares > 0)
+            ? this.state.positions.get(this.tradePositionKey(input.userId, market.id))
             : null;
         return {
             id: market.id,
@@ -1332,7 +1505,7 @@ export class Phase1Engine {
                 probability: prices[index] / 100,
                 price_points_per_share: prices[index]
             })),
-            user_position: userPosition
+            user_position: userPosition && userPosition.shares > 0
                 ? {
                     option_id: userPosition.optionId,
                     shares: userPosition.shares
@@ -1524,6 +1697,7 @@ export class Phase1Engine {
                 idempotencyKey: input.idempotencyKey
             };
             this.state.trades.set(trade.id, trade);
+            this.indexTradeForUser(trade);
             const refreshed = this.refreshProjectionForUser(user.id);
             this.captureProbabilitySnapshot(market);
             return {
@@ -1706,10 +1880,12 @@ export class Phase1Engine {
         }
         run.status = 'running';
         run.startedAt = nowUtcIso(this.now());
+        const correctionAffectedUserIds = [];
         if (run.trigger === 'correct') {
             const previousSummary = this.state.settlementByMarketId.get(market.id);
             const reserve = this.marketReserveAccount(market.id);
             if (previousSummary) {
+                correctionAffectedUserIds.push(...Object.keys(previousSummary.payoutByUserId));
                 for (const [userId, payout] of Object.entries(previousSummary.payoutByUserId)) {
                     if (payout <= 0) {
                         continue;
@@ -1727,32 +1903,30 @@ export class Phase1Engine {
                 }
             }
         }
-        const summary = this.runSettlement(market, resolution.winningOptionId, `settlement-run:${run.id}`, run.trigger);
+        const summary = this.runSettlement(market, resolution.winningOptionId, `settlement-run:${run.id}`, run.trigger, correctionAffectedUserIds);
         market.status = 'resolved';
         market.updatedAt = nowUtcIso(this.now());
         run.status = 'succeeded';
         run.finishedAt = nowUtcIso(this.now());
         run.lastError = null;
-        this.state.outboxEvents.set(createId(), {
-            id: createId(),
+        const outboxEventId = createId();
+        this.state.outboxEvents.set(outboxEventId, {
+            id: outboxEventId,
             status: 'pending',
             eventType: run.trigger === 'correct' ? 'market_corrected' : 'market_resolved',
-            payload: run.trigger === 'correct'
-                ? {
-                    market_id: market.id,
-                    winner_option_id: resolution.winningOptionId,
-                    affected_users: Object.keys(summary.payoutByUserId)
-                }
-                : {
-                    market_id: market.id,
-                    winner_option_id: resolution.winningOptionId
-                },
+            payload: {
+                market_id: market.id,
+                winner_option_id: resolution.winningOptionId
+            },
             createdAt: nowUtcIso(this.now()),
-            deliveredAt: null
+            deliveredAt: null,
+            attempts: 0,
+            nextAttemptAt: null,
+            lastError: null
         });
         return summary;
     }
-    runSettlement(market, winnerOptionId, idempotencyBase, runTrigger) {
+    runSettlement(market, winnerOptionId, idempotencyBase, runTrigger, additionalAffectedUserIds = []) {
         this.ensureCloseSnapshot(market);
         const snapshots = this.settlementSnapshotByMarket(market.id);
         const reserve = this.marketReserveAccount(market.id);
@@ -1782,7 +1956,7 @@ export class Phase1Engine {
             option.isWinner = option.id === winnerOptionId;
         }
         market.latestWinnerOptionId = winnerOptionId;
-        this.refreshAllProjections();
+        this.refreshProjectionsForUsers([...Object.keys(payoutsByUser), ...additionalAffectedUserIds]);
         const summary = {
             marketId: market.id,
             resultType: runTrigger === 'resolve' ? 'resolved' : 'corrected',
@@ -1792,6 +1966,7 @@ export class Phase1Engine {
             voidPayoutByUserId: {}
         };
         this.state.settlementByMarketId.set(market.id, summary);
+        this.indexSettlementForUsers(summary);
         return summary;
     }
     adminResolveMarket(input) {
@@ -1911,7 +2086,6 @@ export class Phase1Engine {
             }
             market.status = 'voided';
             market.updatedAt = nowUtcIso(this.now());
-            this.refreshAllProjections();
             const runId = createId();
             this.state.settlementRuns.set(runId, {
                 id: runId,
@@ -1934,15 +2108,21 @@ export class Phase1Engine {
                 ]))
             };
             this.state.settlementByMarketId.set(market.id, summary);
-            this.state.outboxEvents.set(createId(), {
-                id: createId(),
+            this.indexSettlementForUsers(summary);
+            this.refreshProjectionsForUsers(Object.keys(summary.voidPayoutByUserId));
+            const outboxEventId = createId();
+            this.state.outboxEvents.set(outboxEventId, {
+                id: outboxEventId,
                 status: 'pending',
                 eventType: 'market_voided',
                 payload: {
                     market_id: market.id
                 },
                 createdAt: nowUtcIso(this.now()),
-                deliveredAt: null
+                deliveredAt: null,
+                attempts: 0,
+                nextAttemptAt: null,
+                lastError: null
             });
             this.adminAudit({
                 adminId: admin.id,
@@ -2392,8 +2572,10 @@ export class Phase1Engine {
             windowStart = new Date(Date.UTC(year, month, 1, 0, 0, 0));
         }
         const byMarket = new Map();
-        for (const trade of this.state.trades.values()) {
-            if (trade.userId !== userId) {
+        const tradeIds = this.state.tradeIdsByUserId.get(userId) ?? [];
+        for (const tradeId of tradeIds) {
+            const trade = this.state.trades.get(tradeId);
+            if (!trade) {
                 continue;
             }
             const createdAt = new Date(trade.createdAt);
@@ -2403,7 +2585,12 @@ export class Phase1Engine {
             const current = byMarket.get(trade.marketId) ?? 0;
             byMarket.set(trade.marketId, current + (trade.proceedsPoints ?? 0) - (trade.costPoints ?? 0));
         }
-        for (const summary of this.state.settlementByMarketId.values()) {
+        const settlementMarketIds = this.state.settlementMarketIdsByUserId.get(userId) ?? [];
+        for (const marketId of settlementMarketIds) {
+            const summary = this.state.settlementByMarketId.get(marketId);
+            if (!summary) {
+                continue;
+            }
             const settledAt = new Date(summary.settledAt);
             if (settledAt < windowStart) {
                 continue;

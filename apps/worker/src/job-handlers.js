@@ -1,7 +1,7 @@
 import { nowUtcIso } from '../../../packages/core/src/time.js';
 import { createOpenRouterClient } from '../../../packages/core/src/openrouter.js';
 import { fetchArticleText, fetchFeedEntries, ingestWindowKey } from './ingestion.js';
-import { deliverPushNotification } from './push.js';
+import { deliverPushNotification, isPermanentTokenError } from './push.js';
 
 function jobBackoffMs(job) {
   return Math.min(60_000, 2 ** Math.max(job.attempts, 0) * 1_000);
@@ -181,11 +181,18 @@ async function handleEvidenceCaptureJob(engine, job, services) {
 
 function participantIdsForEvent(engine, event) {
   if (Array.isArray(event.payload?.affected_users) && event.payload.affected_users.length > 0) {
-    return event.payload.affected_users;
+    return [...new Set(event.payload.affected_users)];
   }
   const marketId = String(event.payload?.market_id ?? '');
   if (!marketId) {
     return [];
+  }
+  const settlement = engine.state.settlementByMarketId.get(marketId);
+  if (settlement) {
+    return [...new Set([
+      ...Object.keys(settlement.payoutByUserId ?? {}),
+      ...Object.keys(settlement.voidPayoutByUserId ?? {})
+    ])];
   }
   return participantUserIds(engine, marketId);
 }
@@ -193,27 +200,39 @@ function participantIdsForEvent(engine, event) {
 export async function deliverOutboxEvents(engine, services) {
   let delivered = 0;
   let failed = 0;
+  const now = engine.now();
+  const batchLimit = Math.max(1, Number(engine.config.outboxDeliveryBatchSize ?? 200));
+  let attempted = 0;
   for (const event of engine.state.outboxEvents.values()) {
-    if (event.status !== 'pending') {
+    if (event.status === 'delivered' || event.status === 'failed') {
       continue;
     }
+    if (attempted >= batchLimit) {
+      break;
+    }
+    // Backoff gate for retry attempts.
+    if (event.nextAttemptAt && new Date(event.nextAttemptAt) > now) {
+      continue;
+    }
+    attempted += 1;
     try {
       const recipients = participantIdsForEvent(engine, event);
       // Phase 1 delivery scope is intentionally narrow: participants/affected users only.
       for (const userId of recipients) {
-        engine.state.notifications.set(engine.createRequestId(), {
-          id: engine.createRequestId(),
+        const notificationId = engine.createRequestId();
+        engine.state.notifications.set(notificationId, {
+          id: notificationId,
           userId,
           type: event.eventType,
           title: 'マーケット結果が更新されました',
           body: `market_id=${String(event.payload.market_id ?? '')}`,
-          createdAt: nowUtcIso(),
+          createdAt: nowUtcIso(engine.now()),
           readAt: null
         });
         if (!engine.config.ffEnablePushNotifications) {
           continue;
         }
-        const userTokens = [...engine.state.pushTokens.values()].filter((row) => row.userId === userId);
+        const userTokens = [...engine.state.pushTokens.values()].filter((row) => row.userId === userId && !row.disabledAt);
         for (const token of userTokens) {
           try {
             await deliverPushNotification({
@@ -226,20 +245,32 @@ export async function deliverOutboxEvents(engine, services) {
               fetchImpl: services.fetchImpl
             });
           } catch (error) {
-            if (engine.config.pushProvider !== 'noop') {
+            if (engine.config.pushProvider !== 'noop' && isPermanentTokenError(error)) {
               token.disabledAt = nowUtcIso(engine.now());
-              throw error;
+              continue;
             }
+            throw error;
           }
         }
       }
       event.status = 'delivered';
       event.deliveredAt = nowUtcIso();
+      event.nextAttemptAt = null;
+      event.lastError = null;
       delivered += 1;
     } catch (error) {
-      event.status = 'failed';
-      event.deliveredAt = nowUtcIso();
+      const attempts = (event.attempts ?? 0) + 1;
+      event.attempts = attempts;
       event.lastError = error instanceof Error ? error.message : 'unknown error';
+      if (attempts >= engine.config.outboxMaxAttempts) {
+        event.status = 'failed';
+        event.deliveredAt = nowUtcIso();
+        event.nextAttemptAt = null;
+      } else {
+        const delayMs = Math.min(60_000, engine.config.outboxBaseBackoffMs * (2 ** (attempts - 1)));
+        event.status = 'pending';
+        event.nextAttemptAt = nowUtcIso(new Date(engine.now().getTime() + delayMs));
+      }
       failed += 1;
     }
   }

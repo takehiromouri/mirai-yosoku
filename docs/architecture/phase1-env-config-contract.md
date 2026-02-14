@@ -56,6 +56,7 @@ This document is the canonical configuration contract for local, staging, and pr
 | `WORKER_POLL_MS` | no | `5000` | worker | in-process worker tick interval |
 | `WORKER_JOB_BATCH_SIZE` | no | `20` | worker | max jobs claimed per tick |
 | `INGEST_FAILURE_DISABLE_THRESHOLD` | no | `20` | worker | auto-disable source threshold |
+| `HOUSEKEEPING_INTERVAL_SECONDS` | no | `60` | api, worker | cadence for idempotency/rate-limit/outbox terminal-event pruning |
 
 ## Evidence capture and external fetch
 
@@ -71,6 +72,10 @@ This document is the canonical configuration contract for local, staging, and pr
 |---|---|---|---|---|
 | `PUSH_PROVIDER` | yes | `noop` | api, worker | `noop` for local, `expo` for Phase 1 mobile push |
 | `EXPO_ACCESS_TOKEN` | required when provider=expo and secured push is enabled | none | worker | Expo push access token |
+| `OUTBOX_MAX_ATTEMPTS` | no | `5` | worker | terminal failure threshold for outbox delivery |
+| `OUTBOX_BASE_BACKOFF_MS` | no | `1000` | worker | base delay for exponential outbox retry backoff |
+| `OUTBOX_DELIVERY_BATCH_SIZE` | no | `200` | worker | max due outbox events attempted per worker tick |
+| `OUTBOX_RETENTION_SECONDS` | no | `604800` | api, worker | retention window for terminal (`delivered`/`failed`) outbox rows before housekeeping pruning |
 
 ## LLM ingestion enrichment (OpenRouter)
 
@@ -105,6 +110,9 @@ This document is the canonical configuration contract for local, staging, and pr
 | `METRICS_ENABLED` | no | `true` | api, worker | emit metrics |
 | `ANALYTICS_CATALOG_STRICT_MODE` | no | `false` | api | reject unknown analytics events in strict mode |
 | `TRACING_ENABLED` | no | `false` | api, worker | distributed tracing |
+| `REQUEST_TRACE_ENABLED` | no | `true` in `local`, else `false` | api | persist request traces; disable outside local unless actively debugging |
+| `IDEMPOTENCY_RETENTION_SECONDS` | no | `86400` | api, worker | idempotency replay-record retention |
+| `RATE_LIMIT_RETENTION_SECONDS` | no | `86400` | api, worker | fixed-window counter retention |
 
 ## Local setup minimum
 Local development must set at least:

@@ -106,13 +106,21 @@ export function createApiApp(engine = new Phase1Engine(), options = {}) {
                 response,
                 engine
             });
-            response.on('finish', () => {
+            engine.runHousekeeping();
+            let finalized = false;
+            const finalize = () => {
+                if (finalized) {
+                    return;
+                }
+                finalized = true;
                 options.afterEachRequest?.({
                     request,
                     response,
                     engine
                 });
-            });
+            };
+            response.on('finish', finalize);
+            response.on('close', finalize);
             next();
         }
         catch (error) {

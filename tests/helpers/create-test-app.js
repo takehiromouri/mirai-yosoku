@@ -14,14 +14,36 @@ export function createTestApp() {
   });
 
   const app = createApiApp(engine, {
-    beforeEachRequest: ({ engine: activeEngine }) => {
-      persistence.hydrateEngine(activeEngine);
+    beforeEachRequest: ({ request, engine: activeEngine }) => {
+      const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
+      if (isWrite) {
+        persistence.beginWriteTransaction();
+      }
+      try {
+        persistence.hydrateEngine(activeEngine, { force: isWrite });
+      } catch (error) {
+        persistence.rollbackWriteTransaction();
+        throw error;
+      }
     },
     afterEachRequest: ({ request, response, engine: activeEngine }) => {
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
-        persistence.persistEngine(activeEngine);
+      const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
+      try {
+        if (isWrite) {
+          const canCommit = response.writableEnded && response.statusCode < 500;
+          if (!canCommit) {
+            persistence.rollbackWriteTransaction();
+          } else {
+            persistence.persistEngine(activeEngine);
+            persistence.commitWriteTransaction();
+          }
+        }
+      } catch {
+        persistence.rollbackWriteTransaction();
       }
-      persistence.appendRequestTrace(request, response);
+      if (activeEngine.config.requestTraceEnabled) {
+        persistence.appendRequestTrace(request, response);
+      }
     },
     analyticsSink: (events) => {
       persistence.appendAnalyticsEvents(events);

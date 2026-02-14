@@ -15,14 +15,36 @@ function createPersistentHarness(databasePath) {
   const persistence = createApiPersistence();
   const engine = new Phase1Engine({ allowlistStrictMode: false });
   const app = createApiApp(engine, {
-    beforeEachRequest: ({ engine: activeEngine }) => {
-      persistence.hydrateEngine(activeEngine);
+    beforeEachRequest: ({ request: req, engine: activeEngine }) => {
+      const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+      if (isWrite) {
+        persistence.beginWriteTransaction();
+      }
+      try {
+        persistence.hydrateEngine(activeEngine, { force: isWrite });
+      } catch (error) {
+        persistence.rollbackWriteTransaction();
+        throw error;
+      }
     },
     afterEachRequest: ({ request: req, response: res, engine: activeEngine }) => {
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
-        persistence.persistEngine(activeEngine);
+      const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+      try {
+        if (isWrite) {
+          const canCommit = res.writableEnded && res.statusCode < 500;
+          if (!canCommit) {
+            persistence.rollbackWriteTransaction();
+          } else {
+            persistence.persistEngine(activeEngine);
+            persistence.commitWriteTransaction();
+          }
+        }
+      } catch {
+        persistence.rollbackWriteTransaction();
       }
-      persistence.appendRequestTrace(req, res);
+      if (activeEngine.config.requestTraceEnabled) {
+        persistence.appendRequestTrace(req, res);
+      }
     },
     analyticsSink: (events) => {
       persistence.appendAnalyticsEvents(events);
@@ -115,5 +137,49 @@ describe('DB-backed runtime persistence', () => {
       .get().count;
     expect(Number(analyticsCount)).toBeGreaterThan(0);
     second.persistence.close();
+  });
+
+  it('serializes concurrent writers across app instances and preserves both writes', async () => {
+    const tempDir = mkdtempSync(path.join(tmpdir(), 'mirai-persist-'));
+    teardownPaths.push(tempDir);
+    const dbPath = path.join(tempDir, 'phase1.sqlite');
+
+    const left = createPersistentHarness(dbPath);
+    const right = createPersistentHarness(dbPath);
+
+    const [leftSignIn, rightSignIn] = await Promise.all([
+      left.client
+        .post('/api/auth/social')
+        .set('Idempotency-Key', idempotencyKey())
+        .send({
+          provider: 'google',
+          provider_token: JSON.stringify({
+            provider_user_id: 'concurrent-user-a',
+            email: 'concurrent-user-a@example.com'
+          })
+        }),
+      right.client
+        .post('/api/auth/social')
+        .set('Idempotency-Key', idempotencyKey())
+        .send({
+          provider: 'google',
+          provider_token: JSON.stringify({
+            provider_user_id: 'concurrent-user-b',
+            email: 'concurrent-user-b@example.com'
+          })
+        })
+    ]);
+
+    expect(leftSignIn.status).toBe(200);
+    expect(rightSignIn.status).toBe(200);
+    left.persistence.close();
+    right.persistence.close();
+
+    const verify = createPersistentHarness(dbPath);
+    verify.persistence.hydrateEngine(verify.engine);
+    const providerIds = [...verify.engine.state.authProviders.values()].map((row) => row.providerUserId);
+    expect(providerIds).toContain('concurrent-user-a');
+    expect(providerIds).toContain('concurrent-user-b');
+    verify.persistence.close();
   });
 });

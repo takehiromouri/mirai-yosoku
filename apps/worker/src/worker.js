@@ -66,29 +66,42 @@ async function runJobs() {
 
 async function tick() {
   if (persistence) {
-    persistence.hydrateEngine(engine);
+    // Share the same write-serialization model as the API process.
+    persistence.beginWriteTransaction();
   }
-  scheduleRecurringJobs(engine);
-  const processedJobs = await runJobs();
-  const outbox = await deliverOutboxEvents(engine, services);
-  updateOperationalMetrics();
-  if (persistence) {
-    persistence.persistEngine(engine);
+  try {
+    if (persistence) {
+      persistence.hydrateEngine(engine, { force: true });
+    }
+    engine.runHousekeeping();
+    scheduleRecurringJobs(engine);
+    const processedJobs = await runJobs();
+    const outbox = await deliverOutboxEvents(engine, services);
+    updateOperationalMetrics();
+    if (persistence) {
+      persistence.persistEngine(engine);
+      persistence.commitWriteTransaction();
+    }
+    // eslint-disable-next-line no-console
+    console.log(
+      JSON.stringify({
+        at: nowUtcIso(),
+        mode: isPostgresMode ? 'postgres' : 'sqlite',
+        processed_jobs: processedJobs,
+        outbox_delivered: outbox.delivered,
+        outbox_failed: outbox.failed,
+        queued_jobs: engine.jobsByType('ingest.feed', ['queued']).length
+          + engine.jobsByType('market.close', ['queued']).length
+          + engine.jobsByType('evidence.capture', ['queued']).length
+          + engine.jobsByType('market.settle', ['queued']).length
+      })
+    );
+  } catch (error) {
+    if (persistence) {
+      persistence.rollbackWriteTransaction();
+    }
+    throw error;
   }
-  // eslint-disable-next-line no-console
-  console.log(
-    JSON.stringify({
-      at: nowUtcIso(),
-      mode: isPostgresMode ? 'postgres' : 'sqlite',
-      processed_jobs: processedJobs,
-      outbox_delivered: outbox.delivered,
-      outbox_failed: outbox.failed,
-      queued_jobs: engine.jobsByType('ingest.feed', ['queued']).length
-        + engine.jobsByType('market.close', ['queued']).length
-        + engine.jobsByType('evidence.capture', ['queued']).length
-        + engine.jobsByType('market.settle', ['queued']).length
-    })
-  );
 }
 
 let timer = null;
