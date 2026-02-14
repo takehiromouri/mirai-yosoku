@@ -26,6 +26,7 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen name="settings/[topic]" />
+          <Stack.Screen name="ranking" />
         </Stack>
       </SafeAreaProvider>
     </SessionProvider>

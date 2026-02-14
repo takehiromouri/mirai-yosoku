@@ -1,7 +1,8 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { ApiError } from '../../src/api';
 import { trackEvent } from '../../src/analytics';
 import { AppSurface } from '../../src/components/AppSurface';
@@ -14,7 +15,7 @@ import { theme, shadows } from '../../src/theme';
 
 type SettingItem = {
   id: string;
-  letter: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
   color: string;
   label: string;
   status?: string;
@@ -22,15 +23,17 @@ type SettingItem = {
 };
 
 const settingsItems: SettingItem[] = [
-  { id: 'profile', letter: 'P', color: '#2196F3', label: 'プロフィール編集' },
-  { id: 'phone', letter: 'S', color: '#4CAF50', label: 'SMS認証', status: '未認証', statusRed: true },
-  { id: 'notification', letter: 'N', color: '#FF9800', label: 'プッシュ通知', status: '拒否', statusRed: true },
-  { id: 'referral', letter: 'R', color: '#9C27B0', label: '友達招待' },
-  { id: 'invite-code', letter: 'I', color: '#00BCD4', label: '招待コードの入力' },
-  { id: 'contact', letter: 'C', color: '#607D8B', label: 'お問い合わせ' },
-  { id: 'privacy', letter: 'L', color: '#795548', label: 'プライバシーポリシー' },
-  { id: 'terms', letter: 'T', color: '#455A64', label: '利用規約' },
-  { id: 'account-delete', letter: 'D', color: '#E53935', label: '退会申請' }
+  { id: 'profile', icon: 'person-outline', color: '#2196F3', label: 'プロフィール編集' },
+  { id: 'phone', icon: 'call-outline', color: '#4CAF50', label: 'SMS認証', status: '未認証', statusRed: true },
+  { id: 'notification', icon: 'notifications-outline', color: '#FF9800', label: 'プッシュ通知', status: '拒否', statusRed: true },
+  { id: 'referral', icon: 'people-outline', color: '#9C27B0', label: '友達招待で400ポイントゲット' },
+  { id: 'coupon', icon: 'ticket-outline', color: '#FF5722', label: 'クーポンコードの入力' },
+  { id: 'invite-code', icon: 'code-slash-outline', color: '#00BCD4', label: '招待コードの入力' },
+  { id: 'app-rating', icon: 'star-outline', color: '#FFC107', label: 'アプリを評価する' },
+  { id: 'contact', icon: 'mail-outline', color: '#607D8B', label: 'お問い合わせ' },
+  { id: 'privacy', icon: 'shield-checkmark-outline', color: '#795548', label: 'プライバシーポリシー' },
+  { id: 'terms', icon: 'document-text-outline', color: '#455A64', label: '利用規約' },
+  { id: 'account-delete', icon: 'person-remove-outline', color: '#E53935', label: '退会申請' }
 ];
 
 export default function MyPageScreen() {
@@ -106,6 +109,20 @@ export default function MyPageScreen() {
     void loadMyPage(true);
   }, [session]);
 
+  function fireEvent(eventName: string, extra?: Record<string, unknown>) {
+    if (!session) {
+      return;
+    }
+    void trackEvent(
+      api,
+      { sessionId, authState: 'authenticated', userId: session.userId },
+      session.accessToken,
+      eventName,
+      'my_page',
+      extra
+    );
+  }
+
   async function handleSettingPress(settingId: string) {
     if (!session) {
       return;
@@ -132,6 +149,31 @@ export default function MyPageScreen() {
     if (settingId === 'contact') {
       await Linking.openURL('mailto:support@example.com?subject=MIRAI%20YOSOKU%20Support');
       return;
+    }
+
+    if (settingId === 'app-rating') {
+      fireEvent('tap_setting_app_rating');
+      // Phase 1: open store URL directly. Native StoreReview dialog will be
+      // enabled once the app is published (via expo-store-review).
+      const storeUrl = Platform.select({
+        ios: 'https://apps.apple.com/app/id0000000000',
+        android: 'https://play.google.com/store/apps/details?id=com.miraima.app',
+        default: undefined
+      });
+      if (storeUrl) {
+        try {
+          await Linking.openURL(storeUrl);
+        } catch {
+          Alert.alert('評価', 'ストアページを開けませんでした。');
+        }
+      } else {
+        Alert.alert('評価', 'アプリストアから評価をお願いします。');
+      }
+      return;
+    }
+
+    if (settingId === 'coupon') {
+      fireEvent('tap_setting_coupon');
     }
 
     router.push(`/settings/${settingId}`);
@@ -196,6 +238,32 @@ export default function MyPageScreen() {
     router.replace('/(auth)/sign-in');
   }
 
+  function handleEditProfile() {
+    fireEvent('tap_edit_profile_from_rank_card');
+    router.push('/settings/profile');
+  }
+
+  function handleViewRanking() {
+    fireEvent('tap_view_global_ranking');
+    router.push('/ranking');
+  }
+
+  async function handleShareRank() {
+    fireEvent('tap_share_my_rank');
+    try {
+      await Share.share({
+        message: `MIRAIMAでの私のランク: 週間${me?.rank_summary.weekly ?? '-'}位！一緒に予想しよう！`
+      });
+    } catch {
+      // Share cancelled
+    }
+  }
+
+  function handleExchangePoints() {
+    fireEvent('tap_exchange_points');
+    Alert.alert('ポイント交換', 'ポイント交換機能は現在準備中です。今しばらくお待ちください。');
+  }
+
   if (!session) {
     return null;
   }
@@ -218,6 +286,7 @@ export default function MyPageScreen() {
 
       {!loading && !error && me ? (
         <>
+          {/* Rank Card */}
           <LinearGradient
             colors={[theme.colors.coinBlue, '#0D47A1']}
             start={{ x: 0, y: 0 }}
@@ -225,50 +294,57 @@ export default function MyPageScreen() {
             style={styles.rankCard}
           >
             <View style={styles.rankCardDecoCircle} />
-            <Text style={styles.rankCardHeader}>My Rank</Text>
-            <Text style={styles.rankCardSub}>※週間の集計</Text>
+            <View style={styles.rankCardTopRow}>
+              <View>
+                <Text style={styles.rankCardHeader}>My Rank</Text>
+                <Text style={styles.rankCardSub}>※週間の集計</Text>
+              </View>
+            </View>
             <View style={styles.rankStats}>
               <View style={styles.rankStat}>
-                <Text style={styles.rankStatLabel}>使用投票チケット</Text>
+                <Text style={styles.rankStatLabel}>週間順位</Text>
                 <Text style={styles.rankStatValue}>
                   {hasRankData ? me.rank_summary.weekly.toLocaleString() : '-'}
                   <Text style={styles.rankStatUnit}>位</Text>
                 </Text>
               </View>
               <View style={styles.rankAvatar}>
-                <Text style={styles.rankAvatarText}>
-                  {me.display_name?.charAt(0) ?? 'U'}
-                </Text>
+                {me.avatar_url ? (
+                  <Image source={{ uri: me.avatar_url }} style={styles.rankAvatarImage} />
+                ) : (
+                  <Text style={styles.rankAvatarText}>
+                    {me.display_name?.charAt(0) ?? 'U'}
+                  </Text>
+                )}
               </View>
               <View style={styles.rankStat}>
-                <Text style={styles.rankStatLabel}>獲得投票チケット</Text>
+                <Text style={styles.rankStatLabel}>日間順位</Text>
                 <Text style={styles.rankStatValue}>
                   {hasRankData ? me.rank_summary.daily.toLocaleString() : '-'}
                   <Text style={styles.rankStatUnit}>位</Text>
                 </Text>
               </View>
             </View>
-            <Text style={styles.rankName}>{me.display_name}</Text>
+            <View style={styles.rankNameRow}>
+              <Text style={styles.rankName}>{me.display_name}</Text>
+              <Pressable onPress={handleEditProfile} hitSlop={8}>
+                <Ionicons name="pencil-outline" size={16} color="rgba(255,255,255,0.8)" />
+              </Pressable>
+            </View>
+            <View style={styles.rankCardActions}>
+              <Pressable style={styles.rankCardBtn} onPress={handleViewRanking}>
+                <Text style={styles.rankCardBtnText}>全体ランキングを見る</Text>
+              </Pressable>
+              <Pressable style={styles.rankCardBtn} onPress={() => void handleShareRank()}>
+                <Text style={styles.rankCardBtnText}>自分のランクをシェアする</Text>
+              </Pressable>
+            </View>
           </LinearGradient>
 
+          {/* Holdings Section */}
           <View style={styles.itemsSection}>
             <Text style={styles.itemsTitle}>保有アイテム</Text>
             <View style={styles.itemRow}>
-              <LinearGradient
-                colors={[theme.colors.coinBlue, theme.colors.coinBlueDark]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.itemIcon}
-              >
-                <Text style={styles.itemIconText}>C</Text>
-              </LinearGradient>
-              <Text style={styles.itemLabel}>コイン</Text>
-              <Text style={[styles.itemValue, { color: theme.colors.blue }]}>500</Text>
-              <Pressable style={styles.itemActionBtn}>
-                <Text style={styles.itemActionBtnText}>+ 獲得する</Text>
-              </Pressable>
-            </View>
-            <View style={[styles.itemRow, { borderBottomWidth: 0 }]}>
               <LinearGradient
                 colors={[theme.colors.pointGold, theme.colors.pointGoldDark]}
                 start={{ x: 0, y: 0 }}
@@ -281,9 +357,23 @@ export default function MyPageScreen() {
               <Text style={[styles.itemValue, { color: theme.colors.orange }]}>
                 {me.balances.points}
               </Text>
+              <Pressable
+                style={[styles.itemActionBtn, styles.itemExchangeBtn]}
+                onPress={handleExchangePoints}
+              >
+                <Text style={styles.itemExchangeBtnText}>交換する</Text>
+              </Pressable>
+            </View>
+            <View style={[styles.itemRow, { borderBottomWidth: 0 }]}>
+              <View style={styles.campaignIcon}>
+                <Ionicons name="information-circle-outline" size={16} color="#FF9800" />
+              </View>
+              <Text style={styles.itemLabel}>キャンペーン反映待ち</Text>
+              <Text style={[styles.itemValue, { color: theme.colors.muted }]}>0</Text>
             </View>
           </View>
 
+          {/* Referral Banner */}
           <LinearGradient
             colors={['#FF6F00', '#FF9800', '#FFB74D']}
             start={{ x: 0, y: 0 }}
@@ -298,6 +388,51 @@ export default function MyPageScreen() {
             </Pressable>
           </LinearGradient>
 
+          {/* My Activity Section */}
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionCardHeader}>マイアクティビティ</Text>
+            <Pressable
+              style={styles.sectionCardRow}
+              onPress={() => {
+                fireEvent('tap_my_activity_ranking');
+                router.push('/ranking');
+              }}
+            >
+              <View style={[styles.sectionCardIcon, { backgroundColor: '#E8EAF6' }]}>
+                <Ionicons name="bar-chart-outline" size={18} color="#3F51B5" />
+              </View>
+              <Text style={styles.sectionCardLabel}>ランキング</Text>
+              <Text style={styles.sectionCardArrow}>›</Text>
+            </Pressable>
+          </View>
+
+          {/* Beginners Section */}
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionCardHeader}>初めての方へ</Text>
+            {([
+              { id: 'about', icon: 'information-circle-outline' as const, label: 'MIRAIMAについて', event: 'tap_beginners_about' },
+              { id: 'how-to-play', icon: 'help-circle-outline' as const, label: '遊び方', event: 'tap_beginners_how_to_play' },
+              { id: 'help', icon: 'chatbubble-ellipses-outline' as const, label: 'ヘルプ', event: 'tap_beginners_help' },
+              { id: 'safety', icon: 'shield-outline' as const, label: '安心安全の取り組みについて', event: 'tap_beginners_safety' }
+            ]).map((item, index, arr) => (
+              <Pressable
+                key={item.id}
+                style={[styles.sectionCardRow, index === arr.length - 1 && { borderBottomWidth: 0 }]}
+                onPress={() => {
+                  fireEvent(item.event);
+                  router.push(`/settings/${item.id}`);
+                }}
+              >
+                <View style={[styles.sectionCardIcon, { backgroundColor: '#E8F5E9' }]}>
+                  <Ionicons name={item.icon} size={18} color="#4CAF50" />
+                </View>
+                <Text style={styles.sectionCardLabel}>{item.label}</Text>
+                <Text style={styles.sectionCardArrow}>›</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          {/* Settings Section */}
           <View style={styles.settingsSection}>
             <Text style={styles.settingsHeader}>設定</Text>
             {settingsItems.map((item) => (
@@ -307,7 +442,7 @@ export default function MyPageScreen() {
                 onPress={() => void handleSettingPress(item.id)}
               >
                 <View style={[styles.settingsItemIcon, { backgroundColor: item.color + '18' }]}>
-                  <Text style={[styles.settingsItemIconText, { color: item.color }]}>{item.letter}</Text>
+                  <Ionicons name={item.icon} size={18} color={item.color} />
                 </View>
                 <Text style={styles.settingsItemLabel}>{item.label}</Text>
                 {item.status ? (
@@ -349,6 +484,12 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     backgroundColor: 'rgba(255,255,255,0.1)'
   },
+  rankCardTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12
+  },
   rankCardHeader: {
     fontSize: 20,
     fontWeight: '800',
@@ -360,9 +501,7 @@ const styles = StyleSheet.create({
   rankCardSub: {
     fontSize: 11,
     color: '#fff',
-    opacity: 0.7,
-    textAlign: 'right',
-    marginBottom: 12
+    opacity: 0.7
   },
   rankStats: {
     flexDirection: 'row',
@@ -397,18 +536,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.5)'
+    borderColor: 'rgba(255,255,255,0.5)',
+    overflow: 'hidden'
+  },
+  rankAvatarImage: {
+    width: 56,
+    height: 56,
+    borderRadius: 28
   },
   rankAvatarText: {
     fontSize: 24,
     fontWeight: '600',
     color: '#FF8F00'
   },
+  rankNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: 16
+  },
   rankName: {
     textAlign: 'center',
     fontSize: 14,
     fontWeight: '600',
     color: '#fff'
+  },
+  rankCardActions: {
+    flexDirection: 'row',
+    gap: 8
+  },
+  rankCardBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center'
+  },
+  rankCardBtnText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600'
   },
   itemsSection: {
     backgroundColor: '#fff',
@@ -460,10 +628,22 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: '#E8EAF6'
   },
-  itemActionBtnText: {
+  itemExchangeBtn: {
+    backgroundColor: '#FFF3E0'
+  },
+  itemExchangeBtnText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#3F51B5'
+    color: '#FF9800'
+  },
+  campaignIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+    backgroundColor: '#FFF3E0'
   },
   referralBanner: {
     marginVertical: 16,
@@ -502,6 +682,45 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700'
   },
+  sectionCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    marginBottom: 12,
+    ...shadows.card
+  },
+  sectionCardHeader: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: theme.colors.ink,
+    paddingVertical: 14,
+    paddingBottom: 8
+  },
+  sectionCardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f5f5f5'
+  },
+  sectionCardIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12
+  },
+  sectionCardLabel: {
+    flex: 1,
+    fontSize: 15,
+    color: theme.colors.ink
+  },
+  sectionCardArrow: {
+    fontSize: 14,
+    color: '#ccc'
+  },
   settingsSection: {
     backgroundColor: '#fff',
     borderRadius: 16,
@@ -530,10 +749,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12
-  },
-  settingsItemIconText: {
-    fontSize: 14,
-    fontWeight: '700'
   },
   settingsItemLabel: {
     flex: 1,

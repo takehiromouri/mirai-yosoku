@@ -26,7 +26,11 @@ type SettingTopic =
   | 'invite-code'
   | 'privacy'
   | 'terms'
-  | 'account-delete';
+  | 'account-delete'
+  | 'about'
+  | 'how-to-play'
+  | 'help'
+  | 'safety';
 
 type TopicConfig = {
   title: string;
@@ -34,6 +38,7 @@ type TopicConfig = {
   mode: 'profile' | 'invite-code' | 'referral' | 'info';
   ctaLabel?: string;
   ctaUrl?: string;
+  ctaRoute?: string;
 };
 
 const topicConfig: Record<SettingTopic, TopicConfig> = {
@@ -86,6 +91,34 @@ const topicConfig: Record<SettingTopic, TopicConfig> = {
     mode: 'info',
     ctaLabel: '削除申請を送る',
     ctaUrl: 'mailto:support@example.com?subject=%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E5%89%8A%E9%99%A4%E7%94%B3%E8%AB%8B'
+  },
+  about: {
+    title: 'MIRAIMAについて',
+    body: 'MIRAIMAは、未来の出来事を予測して楽しむソーシャル予測プラットフォームです。ニュースや社会のトレンドに対して自分の考えを投票し、結果を競い合うことができます。',
+    mode: 'info',
+    ctaLabel: '公式サイトを開く',
+    ctaUrl: 'https://example.com/mirai-yosoku/about'
+  },
+  'how-to-play': {
+    title: '遊び方',
+    body: '1. ホーム画面からマーケットを選択します。\n2. 予測したい選択肢を選び、投票チケットを使って投票します。\n3. 結果が確定すると、正解者にポイントが分配されます。\n4. 獲得したポイントでランキング上位を目指しましょう！',
+    mode: 'info',
+    ctaLabel: 'ホームへ戻る',
+    ctaRoute: '/(tabs)'
+  },
+  help: {
+    title: 'ヘルプ',
+    body: 'ご不明な点やお困りのことがありましたら、サポートチームまでお気軽にお問い合わせください。通常1〜2営業日以内にご返信いたします。',
+    mode: 'info',
+    ctaLabel: 'サポートに連絡する',
+    ctaUrl: 'mailto:support@example.com?subject=MIRAIMA%20%E3%83%98%E3%83%AB%E3%83%97'
+  },
+  safety: {
+    title: '安心安全の取り組みについて',
+    body: 'MIRAIMAでは、ユーザーの皆さまに安心してご利用いただけるよう、以下の取り組みを行っています。\n\n・不正行為の監視と防止\n・個人情報の厳格な管理\n・健全なコミュニティガイドラインの運用\n・未成年者保護のための年齢確認',
+    mode: 'info',
+    ctaLabel: '詳しく見る',
+    ctaUrl: 'https://example.com/mirai-yosoku/safety'
   }
 };
 
@@ -311,7 +344,28 @@ export default function SettingTopicScreen() {
   }
 
   async function handleInfoAction() {
-    if (!session || !topic || !config?.ctaUrl) {
+    if (!session || !topic || !config) {
+      return;
+    }
+
+    if (config.ctaRoute) {
+      await trackEvent(
+        api,
+        {
+          sessionId,
+          authState: 'authenticated',
+          userId: session.userId
+        },
+        session.accessToken,
+        'tap_setting_navigate',
+        'my_page_setting',
+        { topic, route: config.ctaRoute }
+      );
+      router.replace(config.ctaRoute as any);
+      return;
+    }
+
+    if (!config.ctaUrl) {
       return;
     }
 
@@ -433,7 +487,7 @@ export default function SettingTopicScreen() {
           </View>
         ) : null}
 
-        {config.mode === 'info' && config.ctaLabel ? (
+        {config.mode === 'info' && config.ctaLabel && (config.ctaUrl || config.ctaRoute) ? (
           <Pressable style={styles.primaryAction} onPress={() => void handleInfoAction()} testID="settings-info-action">
             <Text style={styles.primaryLabel}>{config.ctaLabel}</Text>
           </Pressable>
