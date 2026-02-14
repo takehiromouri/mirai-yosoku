@@ -1,6 +1,6 @@
 # API Contract (Phase 1)
 
-This document defines the stable HTTP contract for all Phase 1 endpoints listed in `/Users/tank/Code/mirai-yosoku/product-spec-v2.md`.
+This document defines the stable HTTP contract for all Phase 1 endpoints listed in `/Users/tank/Code/mirai-yosoku/docs/spec.md`.
 
 ## Global API rules
 - Base path: `/api`.

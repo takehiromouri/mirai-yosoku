@@ -185,7 +185,7 @@ For every migration PR:
 - constraints match spec invariants (no negative balances, uniqueness, close_at guard)
 
 ## 6) Phase 1 note: points expiration
-`product-spec-v2.md` retains the 12-month points expiration policy, but Phase 1 may defer enforcement.
+`docs/spec.md` retains the 12-month points expiration policy, but Phase 1 may defer enforcement.
 Decision for Phase 1:
 - Store sufficient metadata to support expiration later (earned timestamps on ledger entries).
 - Do not run expiry jobs in Phase 1 unless explicitly enabled behind a feature flag.

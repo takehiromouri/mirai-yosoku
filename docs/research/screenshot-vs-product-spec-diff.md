@@ -1,6 +1,6 @@
 # Diff: Screenshot-Derived Product vs Legacy Baseline Spec (Removed)
 
-> Historical research artifact. Canonical decisions are now locked in `/Users/tank/Code/mirai-yosoku/product-spec-v2.md` and `/Users/tank/Code/mirai-yosoku/docs/product/spec/README.md`.
+> Historical research artifact. Canonical decisions are now locked in `/Users/tank/Code/mirai-yosoku/docs/spec.md` and `/Users/tank/Code/mirai-yosoku/docs/product/spec/README.md`.
 > Use this file for context only, not as implementation policy.
 
 ## Comparison Rules

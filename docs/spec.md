@@ -1,4 +1,4 @@
-# MIRAIMA Clone Product Specification v2 (Screenshot-Reconciled)
+# MIRAIMA Clone Product Specification (Screenshot-Reconciled)
 
 **Revision date:** 2026-02-12  
 **Status:** Canonical source of truth for implementation  
@@ -10,14 +10,14 @@ This file is the canonical Phase 1 product overview and locked decisions. Decisi
 - `/Users/tank/Code/mirai-yosoku/docs/architecture/phase1-reliability-event-sourcing-plan.md` (reliability + scalability + risk mitigations)
 
 ## 1. Purpose
-This v2 spec reconciles:
+This spec reconciles:
 1. The actual app behavior and UI patterns captured in `/Users/tank/Code/mirai-yosoku/screenshots`.
 2. The Phase 1 decision-complete modules in `/Users/tank/Code/mirai-yosoku/docs/product/spec`.
 3. A 1-month, AI-only initial shipping strategy (Codex 5.3 + Opus 4.6) with explicit scope cuts.
 
-If any document conflicts with v2 and the precedence declared in `/Users/tank/Code/mirai-yosoku/docs/product/spec/README.md`, v2 wins.
+If any document conflicts with this spec and the precedence declared in `/Users/tank/Code/mirai-yosoku/docs/product/spec/README.md`, this spec wins.
 
-## 2. Locked Product Decisions (v2)
+## 2. Locked Product Decisions
 
 1. **Primary tab IA is simplified for Phase 1:** `Home / History / My Page`.
 2. **Market model supports multi-option outcomes** (not only YES/NO).

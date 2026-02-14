@@ -1,4 +1,4 @@
-# Phase 1 Implementation Plan (from `product-spec-v2.md`)
+# Phase 1 Implementation Plan (from `docs/spec.md`)
 
 **Overall Progress:** `0%`
 

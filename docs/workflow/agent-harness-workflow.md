@@ -50,7 +50,7 @@ This file is the operating procedure referenced by `/Users/tank/Code/mirai-yosok
 
 - [ ] Remove stale instructions from `/Users/tank/Code/mirai-yosoku/AGENTS.md`.
 - [ ] Keep `/Users/tank/Code/mirai-yosoku/docs/README.md` aligned with current folder structure.
-- [ ] Fix drift between `/Users/tank/Code/mirai-yosoku/product-spec-v2.md` and `/Users/tank/Code/mirai-yosoku/docs/product/spec/*`.
+- [ ] Fix drift between `/Users/tank/Code/mirai-yosoku/docs/spec.md` and `/Users/tank/Code/mirai-yosoku/docs/product/spec/*`.
 - [ ] Consolidate duplicate guidance in `/Users/tank/Code/mirai-yosoku/docs`.
 - [ ] Archive or rewrite outdated notes that no longer match decisions.
 

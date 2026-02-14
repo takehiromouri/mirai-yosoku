@@ -3,7 +3,7 @@
 This document clarifies Phase 1 behaviors that are easy to accidentally “fill in” incorrectly when implementing from UI screenshots alone.
 
 ## Canonical UX reference
-The UI/flow details are defined in `/Users/tank/Code/mirai-yosoku/product-spec-v2.md`. This document only adds **hard rules** needed for correctness and reliability.
+The UI/flow details are defined in `/Users/tank/Code/mirai-yosoku/docs/spec.md`. This document only adds **hard rules** needed for correctness and reliability.
 
 ## Phase 1 scope invariants
 - **No real money:** no deposits, no cash-out, no user-visible JPY equivalence.

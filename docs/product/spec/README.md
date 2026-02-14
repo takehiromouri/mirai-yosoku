@@ -4,7 +4,7 @@ This folder is the **decision-complete** specification for Phase 1 implementatio
 
 ## Precedence (source of truth order)
 When documents conflict, resolve in this order:
-1. `/Users/tank/Code/mirai-yosoku/product-spec-v2.md` (canonical Phase 1 product overview + locked decisions)
+1. `/Users/tank/Code/mirai-yosoku/docs/spec.md` (canonical Phase 1 product overview + locked decisions)
 2. Files in this folder (`docs/product/spec/*`) (decision-complete implementation specs)
 3. `/Users/tank/Code/mirai-yosoku/docs/architecture/phase1-reliability-event-sourcing-plan.md` (non-functional requirements and risk mitigations)
 4. `/Users/tank/Code/mirai-yosoku/docs/architecture/phase1-database-schema-and-migrations.md` (schema and migration constraints)
@@ -13,7 +13,8 @@ When documents conflict, resolve in this order:
 7. ADRs in `/Users/tank/Code/mirai-yosoku/docs/decisions` (tie-breakers where explicitly referenced)
 
 ## Legacy guardrail
-- `/Users/tank/Code/mirai-yosoku/product-spec.md` and `/Users/tank/Code/mirai-yosoku/plan.md` may exist as legacy artifacts, but they are **not** authoritative for Phase 1.
+- `/Users/tank/Code/mirai-yosoku/docs/spec.md` is the single authoritative root product spec for Phase 1.
+- `/Users/tank/Code/mirai-yosoku/docs/plan.md` may exist as a planning artifact, but it is **not** authoritative for Phase 1 behavior.
 - Agents must not “fill gaps” by copying legacy parimutuel/refund/redemption behaviors; implement only what is defined by the precedence list above.
 
 ## What lives here (and why)

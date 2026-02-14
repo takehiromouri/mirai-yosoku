@@ -7,7 +7,7 @@ Phase 1 must behave like “financial-grade” software even though points aren�
 - Source new markets via **semi-automated feeds → candidate queue → human approval/publish**, enforcing **allowlisted sources** and a **structured resolution policy**.
 - Validate outcomes via **admin evidence capture + server-side snapshot/hash**, and support a first-class **correction (re-resolve)** flow that reverses and re-settles deterministically.
 
-## Locked Inputs (from `product-spec-v2.md` + preferences)
+## Locked Inputs (from `docs/spec.md` + preferences)
 - Phase 1 uses **AMM market price** (LMSR): users buy/sell shares using points; balance never < 0.
 - Shares pay fixed settlement: **100 points per winning share**, `0` otherwise.
 - Admin resolution workflow: **single-admin + required evidence**.

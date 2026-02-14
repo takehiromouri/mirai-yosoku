@@ -8,7 +8,7 @@ This repository uses an agent-first workflow:
 Keep this file short. Treat it as a map to source-of-truth documents.
 
 ## Source of Truth (Read in order)
-1. `/Users/tank/Code/mirai-yosoku/product-spec-v2.md` (current product spec)
+1. `/Users/tank/Code/mirai-yosoku/docs/spec.md` (current product spec)
 2. `/Users/tank/Code/mirai-yosoku/docs/product/spec/README.md` (Phase 1 decision-complete spec entrypoint)
 3. `/Users/tank/Code/mirai-yosoku/docs/architecture/phase1-reliability-event-sourcing-plan.md` (reliability + scalability plan)
 4. `/Users/tank/Code/mirai-yosoku/docs/architecture/phase1-database-schema-and-migrations.md` (schema + migration source of truth)
