@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>未来予測 - Prediction Market</title>
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#6C5CE7;--primary-light:#EDE9FE;--primary-dark:#5A4BD1;
+  --accent:#FF6B6B;
+  --pt-color:#6C5CE7;--pt-color-dark:#5A4BD1;
+  --green:#00C48C;--red:#FF4757;
+  --gray-50:#FAFAFA;--gray-100:#F5F5F5;--gray-200:#EEEEEE;
+  --gray-300:#E0E0E0;--gray-400:#BDBDBD;--gray-500:#9E9E9E;
+  --gray-600:#757575;--gray-700:#424242;--gray-800:#212121;
+  --radius:14px;--radius-sm:10px;--radius-xs:8px;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg:0 4px 24px rgba(0,0,0,0.12);
+  --safe-top:env(safe-area-inset-top,44px);
+  --safe-bottom:env(safe-area-inset-bottom,34px);
+}
+html,body{
+  height:100%;overflow:hidden;
+  font-family:-apple-system,'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif;
+  color:#1a1a1a;background:#000;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;border:none;cursor:pointer;background:none}
+input,select{font-family:inherit;border:none;outline:none}
+
+/* ===== PHONE FRAME ===== */
+.phone{
+  width:393px;height:852px;
+  position:relative;margin:0 auto;
+  background:#fff;overflow:hidden;
+  border-radius:0;
+}
+@media(max-width:420px){.phone{width:100%;height:100vh;height:100dvh}}
+@media(min-width:421px){
+  body{display:flex;align-items:center;justify-content:center;background:#1a1a2e}
+  .phone{border-radius:40px;border:8px solid #333;margin:10px auto}
+}
+
+/* ===== SCREEN SYSTEM ===== */
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s;
+  transform:translateX(20px);
+  background:#fff;z-index:1;
+}
+.screen.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.screen.back{transform:translateX(-20px)}
+
+/* ===== STATUS BAR ===== */
+.status-bar{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;font-size:12px;font-weight:600;flex-shrink:0;
+}
+.status-bar .time{font-size:14px;font-weight:700}
+.status-bar .icons{display:flex;gap:5px;align-items:center}
+.status-bar .icons span{font-size:13px}
+
+/* ===== TOP BAR ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;height:48px;flex-shrink:0;
+}
+.topbar .logo{font-size:18px;font-weight:800;color:var(--primary)}
+.topbar .wallet{display:flex;gap:6px}
+.wallet-chip{
+  display:flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;
+}
+.wallet-chip.pt{background:var(--primary-light);color:var(--pt-color-dark)}
+.wallet-chip .coin-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.wallet-chip.pt .coin-dot{background:var(--pt-color)}
+
+/* ===== TAB BAR ===== */
+.tabbar{
+  display:flex;height:56px;border-top:1px solid var(--gray-200);
+  background:#fff;flex-shrink:0;z-index:100;
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+.tabbar .tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;font-size:10px;color:var(--gray-500);
+  transition:color .2s;position:relative;
+}
+.tabbar .tab.active{color:var(--primary)}
+.tabbar .tab .tab-icon{font-size:22px;line-height:1}
+.tabbar .tab .tab-label{font-weight:600}
+.tabbar .tab.active::after{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:24px;height:2px;border-radius:1px;background:var(--primary);
+}
+
+/* ===== SCROLLABLE AREA ===== */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+
+/* ===== STREAK & DAILY PROGRESS ===== */
+.streak-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 16px;background:var(--gray-50);
+}
+.streak-badge{
+  display:flex;align-items:center;gap:4px;
+  font-size:13px;font-weight:700;color:#FF6B35;
+}
+.daily-progress{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray-600)}
+.daily-progress .prog-bar{
+  width:80px;height:5px;border-radius:3px;background:var(--gray-200);overflow:hidden;
+}
+.daily-progress .prog-fill{height:100%;border-radius:3px;background:var(--primary);width:40%}
+
+/* ===== CATEGORIES ===== */
+.categories{
+  display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex-shrink:0;
+  scrollbar-width:none;
+}
+.categories::-webkit-scrollbar{display:none}
+.cat-chip{
+  flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;
+  background:var(--gray-100);color:var(--gray-600);white-space:nowrap;transition:all .2s;
+}
+.cat-chip.active{background:var(--primary);color:#fff}
+
+/* ===== HERO CARD ===== */
+.hero-card{
+  margin:0 16px 12px;border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(135deg,#6C5CE7 0%,#a29bfe 100%);
+  color:#fff;padding:20px;position:relative;
+}
+.hero-card .hero-tag{
+  display:inline-block;padding:3px 10px;border-radius:12px;
+  background:rgba(255,255,255,0.25);font-size:11px;font-weight:700;margin-bottom:10px;
+}
+.hero-card .hero-title{font-size:18px;font-weight:800;line-height:1.4;margin-bottom:12px}
+.hero-card .hero-prob{
+  display:flex;align-items:center;gap:12px;margin-bottom:14px;
+}
+.hero-card .prob-big{font-size:36px;font-weight:900}
+.hero-card .prob-label{font-size:13px;opacity:0.85}
+.hero-card .hero-bar{
+  height:6px;border-radius:3px;background:rgba(255,255,255,0.25);overflow:hidden;margin-bottom:14px;
+}
+.hero-card .hero-bar-fill{height:100%;border-radius:3px;background:#fff;width:62%}
+.hero-card .hero-meta{display:flex;gap:16px;font-size:12px;opacity:0.8}
+.hero-card .hero-btn{
+  position:absolute;bottom:20px;right:20px;
+  background:#fff;color:var(--primary);
+  padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;
+}
+
+/* ===== EVENT BANNER ===== */
+.event-banner{
+  margin:0 16px 12px;border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(135deg,#FF6B6B 0%,#FFB300 100%);
+  color:#fff;padding:16px;cursor:pointer;
+}
+.event-banner .ev-title{font-size:14px;font-weight:800;margin-bottom:4px}
+.event-banner .ev-desc{font-size:12px;opacity:0.9;margin-bottom:8px}
+.event-banner .ev-timer{
+  display:inline-block;padding:3px 10px;border-radius:12px;
+  background:rgba(0,0,0,0.2);font-size:12px;font-weight:700;
+}
+
+/* ===== SORT ROW ===== */
+.sort-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 16px 8px;
+}
+.sort-row .sort-label{font-size:13px;font-weight:700;color:var(--gray-700)}
+.sort-row .sort-select{
+  font-size:12px;color:var(--gray-500);background:var(--gray-100);
+  padding:4px 10px;border-radius:6px;
+}
+
+/* ===== MARKET CARDS ===== */
+.market-card{
+  margin:0 16px 10px;padding:14px;border-radius:var(--radius);
+  background:#fff;border:1px solid var(--gray-200);
+  cursor:pointer;transition:transform .15s,box-shadow .15s;
+}
+.market-card:active{transform:scale(0.98);box-shadow:var(--shadow)}
+.market-card .mc-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.market-card .mc-tag{
+  font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;
+  background:var(--primary-light);color:var(--primary);
+}
+.market-card .mc-tag.sports{background:#E8F5E9;color:#2E7D32}
+.market-card .mc-tag.weather{background:#E3F2FD;color:#1565C0}
+.market-card .mc-tag.ent{background:#FCE4EC;color:#C62828}
+.market-card .mc-tag.politics{background:#FFF3E0;color:#E65100}
+.market-card .mc-participants{font-size:11px;color:var(--gray-500)}
+.market-card .mc-title{font-size:14px;font-weight:700;line-height:1.45;margin-bottom:10px}
+.market-card .mc-binary{display:flex;gap:8px}
+.market-card .mc-btn{
+  flex:1;text-align:center;padding:10px;border-radius:var(--radius-xs);
+  font-weight:700;font-size:14px;transition:all .2s;
+}
+.market-card .mc-btn.yes{background:#E8F5E9;color:#2E7D32}
+.market-card .mc-btn.no{background:#FFEBEE;color:#C62828}
+.market-card .mc-multi{display:flex;flex-wrap:wrap;gap:6px}
+.market-card .mc-multi-btn{
+  padding:8px 12px;border-radius:var(--radius-xs);
+  background:var(--gray-100);font-size:12px;font-weight:600;color:var(--gray-700);
+  display:flex;align-items:center;gap:4px;
+}
+.market-card .mc-multi-btn .pct{font-weight:800;color:var(--primary)}
+
+/* ===== MARKET DETAIL SCREEN ===== */
+.detail-header{
+  display:flex;align-items:center;padding:0 16px;height:48px;flex-shrink:0;
+}
+.detail-header .back-btn{font-size:22px;color:var(--gray-700);padding:4px 8px 4px 0}
+.detail-header .dh-title{font-size:15px;font-weight:700;flex:1;text-align:center;padding-right:30px}
+.detail-body{padding:16px}
+.detail-body .d-tag{
+  display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;
+  font-weight:700;background:var(--primary-light);color:var(--primary);margin-bottom:10px;
+}
+.detail-body .d-title{font-size:18px;font-weight:800;line-height:1.4;margin-bottom:16px}
+.detail-stats{
+  display:flex;gap:8px;margin-bottom:16px;
+}
+.detail-stats .ds{
+  flex:1;text-align:center;padding:10px 6px;border-radius:var(--radius-sm);
+  background:var(--gray-50);
+}
+.detail-stats .ds .ds-val{font-size:18px;font-weight:800;color:var(--primary)}
+.detail-stats .ds .ds-val.green{color:var(--green)}
+.detail-stats .ds .ds-label{font-size:10px;color:var(--gray-500);margin-top:2px}
+.chart-area{
+  height:140px;margin-bottom:16px;border-radius:var(--radius-sm);
+  background:var(--gray-50);position:relative;overflow:hidden;
+}
+.detail-pool{
+  display:flex;gap:12px;margin-bottom:16px;
+}
+.detail-pool .dp{
+  flex:1;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--gray-200);text-align:center;
+}
+.detail-pool .dp .dp-val{font-size:15px;font-weight:800;color:var(--gray-800)}
+.detail-pool .dp .dp-label{font-size:11px;color:var(--gray-500);margin-top:2px}
+
+/* ===== PREDICT SHEET ===== */
+.predict-sheet{
+  position:absolute;bottom:0;left:0;right:0;
+  background:#fff;border-radius:20px 20px 0 0;
+  box-shadow:0 -4px 24px rgba(0,0,0,0.15);
+  padding:20px 16px 24px;z-index:50;
+  transform:translateY(100%);transition:transform .3s;
+}
+.predict-sheet.open{transform:translateY(0)}
+.predict-sheet .ps-handle{
+  width:40px;height:4px;border-radius:2px;background:var(--gray-300);
+  margin:0 auto 16px;
+}
+.predict-sheet .ps-title{font-size:16px;font-weight:800;text-align:center;margin-bottom:16px}
+.predict-sheet .ps-choice{
+  display:flex;gap:8px;margin-bottom:16px;
+}
+.predict-sheet .ps-choice-btn{
+  flex:1;padding:12px;border-radius:var(--radius-sm);text-align:center;
+  font-size:15px;font-weight:700;border:2px solid var(--gray-200);
+  transition:all .2s;
+}
+.predict-sheet .ps-choice-btn.selected.yes{border-color:#2E7D32;background:#E8F5E9;color:#2E7D32}
+.predict-sheet .ps-choice-btn.selected.no{border-color:#C62828;background:#FFEBEE;color:#C62828}
+.predict-sheet .ps-amount{margin-bottom:12px}
+.predict-sheet .ps-amount label{font-size:13px;font-weight:600;color:var(--gray-600);display:block;margin-bottom:6px}
+.predict-sheet .ps-input-row{display:flex;align-items:center;gap:8px}
+.predict-sheet .ps-input-row .ps-minus,
+.predict-sheet .ps-input-row .ps-plus{
+  width:36px;height:36px;border-radius:50%;background:var(--gray-100);
+  font-size:18px;font-weight:700;color:var(--gray-700);
+  display:flex;align-items:center;justify-content:center;
+}
+.predict-sheet .ps-input-row input{
+  flex:1;text-align:center;font-size:20px;font-weight:800;
+  background:var(--gray-50);padding:8px;border-radius:var(--radius-xs);
+}
+.predict-sheet .ps-quick{display:flex;gap:6px;margin-bottom:14px}
+.predict-sheet .ps-quick-btn{
+  flex:1;padding:8px;border-radius:var(--radius-xs);background:var(--gray-100);
+  text-align:center;font-size:12px;font-weight:700;color:var(--gray-600);
+}
+.predict-sheet .ps-payout{
+  text-align:center;font-size:13px;color:var(--green);font-weight:700;margin-bottom:14px;
+}
+.predict-sheet .ps-submit{
+  width:100%;padding:14px;border-radius:var(--radius);font-size:16px;font-weight:800;
+  background:var(--primary);color:#fff;text-align:center;
+}
+
+/* ===== EARN TAB ===== */
+.earn-tabs{
+  display:flex;border-bottom:2px solid var(--gray-200);flex-shrink:0;
+}
+.earn-tabs .et{
+  flex:1;text-align:center;padding:12px;font-size:14px;font-weight:700;
+  color:var(--gray-500);position:relative;transition:color .2s;
+}
+.earn-tabs .et.active{color:var(--primary)}
+.earn-tabs .et.active::after{
+  content:'';position:absolute;bottom:-2px;left:20%;right:20%;
+  height:2px;background:var(--primary);border-radius:1px;
+}
+.earn-panel{display:none;padding:16px}
+.earn-panel.active{display:block}
+
+/* Mission items */
+.mission-item{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;border-radius:var(--radius-sm);background:var(--gray-50);
+  margin-bottom:8px;
+}
+.mission-item .mi-icon{font-size:28px}
+.mission-item .mi-info{flex:1}
+.mission-item .mi-info .mi-title{font-size:13px;font-weight:700}
+.mission-item .mi-info .mi-sub{font-size:11px;color:var(--gray-500);margin-top:2px}
+.mission-item .mi-reward{
+  padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;
+  background:#E3F2FD;color:var(--fc-blue-dark);
+}
+.mission-item .mi-reward.done{background:#E8F5E9;color:#2E7D32}
+
+/* Streak tracker */
+.streak-tracker{
+  margin-top:16px;padding:16px;border-radius:var(--radius);
+  background:linear-gradient(135deg,#FFF3E0,#FFECB3);
+}
+.streak-tracker .st-title{font-size:14px;font-weight:800;margin-bottom:12px;color:var(--gray-800)}
+.streak-steps{display:flex;align-items:center;gap:0;position:relative}
+.streak-step{
+  flex:1;text-align:center;position:relative;
+}
+.streak-step .ss-circle{
+  width:36px;height:36px;border-radius:50%;margin:0 auto 4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;
+  background:var(--gray-300);color:#fff;
+}
+.streak-step.done .ss-circle{background:var(--pc-gold)}
+.streak-step.current .ss-circle{background:var(--accent);box-shadow:0 0 0 4px rgba(255,107,107,0.3)}
+.streak-step .ss-label{font-size:10px;color:var(--gray-600)}
+.streak-step .ss-reward{font-size:9px;color:var(--pc-gold-dark);font-weight:700}
+.streak-line{
+  position:absolute;top:18px;left:18px;right:18px;height:2px;
+  background:var(--gray-300);z-index:0;
+}
+
+/* Gacha tab */
+.gacha-section{text-align:center;padding:16px}
+.gacha-section .gacha-desc{font-size:14px;color:var(--gray-600);margin-bottom:16px;line-height:1.5}
+.gacha-wheel-container{
+  width:220px;height:220px;margin:0 auto 16px;position:relative;
+}
+.gacha-wheel-container .wheel-svg{
+  width:100%;height:100%;
+  transition:transform 3s cubic-bezier(0.17,0.67,0.12,0.99);
+}
+.gacha-wheel-container .wheel-pointer{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+  font-size:24px;z-index:2;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+.gacha-tickets{
+  font-size:14px;font-weight:700;color:var(--gray-600);margin-bottom:16px;
+}
+.gacha-tickets span{color:var(--primary);font-size:18px}
+.gacha-demo-btn{
+  padding:14px 40px;border-radius:var(--radius);font-size:16px;font-weight:800;
+  background:linear-gradient(135deg,var(--primary),#a29bfe);color:#fff;
+  box-shadow:var(--shadow-lg);
+}
+
+/* Recommend panel */
+.rec-card{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;border-radius:var(--radius-sm);background:var(--gray-50);margin-bottom:8px;
+}
+.rec-card .rc-icon{font-size:32px}
+.rec-card .rc-info{flex:1}
+.rec-card .rc-info .rc-title{font-size:13px;font-weight:700}
+.rec-card .rc-info .rc-sub{font-size:11px;color:var(--gray-500);margin-top:2px}
+.rec-card .rc-btn{
+  padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;
+  background:var(--primary);color:#fff;
+}
+
+/* ===== QUIZ CREATE ===== */
+.quiz-form{padding:16px}
+.quiz-form .qf-label{font-size:13px;font-weight:700;color:var(--gray-700);margin-bottom:6px;display:block}
+.quiz-form textarea,.quiz-form input[type="text"],.quiz-form select{
+  width:100%;padding:12px;border-radius:var(--radius-xs);background:var(--gray-50);
+  font-size:14px;margin-bottom:14px;border:1px solid var(--gray-200);
+}
+.quiz-form textarea{height:80px;resize:none}
+.quiz-form .qf-submit{
+  width:100%;padding:14px;border-radius:var(--radius);font-size:16px;font-weight:800;
+  background:var(--primary);color:#fff;text-align:center;margin-top:8px;
+}
+
+/* ===== HISTORY TAB ===== */
+.history-tabs{
+  display:flex;border-bottom:2px solid var(--gray-200);flex-shrink:0;
+}
+.history-tabs .ht{
+  flex:1;text-align:center;padding:12px;font-size:14px;font-weight:700;
+  color:var(--gray-500);position:relative;transition:color .2s;cursor:pointer;
+}
+.history-tabs .ht.active{color:var(--primary)}
+.history-tabs .ht.active::after{
+  content:'';position:absolute;bottom:-2px;left:20%;right:20%;
+  height:2px;background:var(--primary);border-radius:1px;
+}
+.history-panel{display:none;padding:16px}
+.history-panel.active{display:block}
+.history-card{
+  padding:14px;border-radius:var(--radius);border:1px solid var(--gray-200);
+  margin-bottom:10px;background:#fff;
+}
+.history-card .hc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.history-card .hc-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--primary-light);color:var(--primary)}
+.history-card .hc-status{font-size:11px;font-weight:700}
+.history-card .hc-status.active-s{color:var(--fc-blue-dark)}
+.history-card .hc-status.won{color:var(--green)}
+.history-card .hc-title{font-size:14px;font-weight:700;line-height:1.4;margin-bottom:8px}
+.history-card .hc-details{display:flex;gap:12px;font-size:12px;color:var(--gray-500)}
+.history-card .hc-details .hcd{display:flex;flex-direction:column;gap:2px}
+.history-card .hc-details .hcd-label{font-size:10px;color:var(--gray-400)}
+.history-card .hc-details .hcd-val{font-weight:700;color:var(--gray-700)}
+.history-card .hc-won-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:8px;background:#E8F5E9;
+  color:#2E7D32;font-size:12px;font-weight:700;margin-top:8px;
+}
+
+/* ===== MY PAGE ===== */
+.mypage-header{
+  text-align:center;padding:24px 16px 16px;
+  background:linear-gradient(180deg,var(--primary-light) 0%,#fff 100%);
+}
+.mypage-header .mp-avatar{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:800;margin:0 auto 8px;
+  border:3px solid #fff;box-shadow:var(--shadow);
+}
+.mypage-header .mp-name{font-size:18px;font-weight:800;margin-bottom:12px}
+.accuracy-ring{
+  width:90px;height:90px;margin:0 auto 12px;position:relative;
+}
+.accuracy-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.accuracy-ring .ar-bg{fill:none;stroke:var(--gray-200);stroke-width:8}
+.accuracy-ring .ar-fg{fill:none;stroke:var(--primary);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.accuracy-ring .ar-text{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.accuracy-ring .ar-val{font-size:24px;font-weight:900;color:var(--primary)}
+.accuracy-ring .ar-label{font-size:10px;color:var(--gray-500)}
+.mp-stats{
+  display:flex;gap:8px;margin:0 16px 16px;
+}
+.mp-stats .mps{
+  flex:1;text-align:center;padding:10px 4px;border-radius:var(--radius-sm);background:var(--gray-50);
+}
+.mp-stats .mps .mps-val{font-size:18px;font-weight:800;color:var(--gray-800)}
+.mp-stats .mps .mps-label{font-size:10px;color:var(--gray-500);margin-top:2px}
+
+.mp-section{padding:0 16px;margin-bottom:16px}
+.mp-section .sec-title{
+  font-size:14px;font-weight:800;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.mp-section .sec-title .sec-count{font-size:12px;color:var(--gray-500);font-weight:600}
+
+.mp-currency-row{
+  display:flex;gap:10px;margin-bottom:4px;
+}
+.mp-currency{
+  flex:1;display:flex;align-items:center;gap:10px;
+  padding:12px;border-radius:var(--radius-sm);border:1px solid var(--gray-200);
+}
+.mp-currency .mpc-icon{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;
+}
+.mp-currency .mpc-icon.pt{background:var(--primary-light);color:var(--pt-color-dark)}
+.mp-currency .mpc-info{flex:1}
+.mp-currency .mpc-info .mpc-label{font-size:11px;color:var(--gray-500)}
+.mp-currency .mpc-info .mpc-val{font-size:16px;font-weight:800}
+.mp-currency .mpc-action{
+  padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;
+  background:var(--primary);color:#fff;
+}
+
+/* Badge grid */
+.badge-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.badge-item{
+  text-align:center;padding:12px 4px;border-radius:var(--radius-sm);
+  background:var(--gray-50);position:relative;
+}
+.badge-item .bi-icon{font-size:28px;margin-bottom:4px}
+.badge-item .bi-label{font-size:10px;font-weight:600;color:var(--gray-700)}
+.badge-item.earned{background:var(--primary-light);box-shadow:0 0 12px rgba(108,92,231,0.15)}
+.badge-item.locked{opacity:0.5}
+.badge-item.locked .bi-lock{
+  position:absolute;top:6px;right:6px;font-size:10px;
+}
+
+/* Reward cards */
+.reward-scroll{
+  display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;
+  scrollbar-width:none;
+}
+.reward-scroll::-webkit-scrollbar{display:none}
+.reward-card{
+  flex-shrink:0;width:130px;padding:12px;border-radius:var(--radius-sm);
+  border:1px solid var(--gray-200);text-align:center;
+}
+.reward-card .rw-icon{font-size:28px;margin-bottom:6px}
+.reward-card .rw-name{font-size:12px;font-weight:700;margin-bottom:4px}
+.reward-card .rw-rate{font-size:10px;color:var(--gray-500)}
+.reward-note{font-size:10px;color:var(--gray-400);margin-top:8px}
+
+/* Settings */
+.settings-list{margin-top:8px}
+.settings-item{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--gray-100);
+}
+.settings-item .si-icon{font-size:18px;width:24px;text-align:center}
+.settings-item .si-label{flex:1;font-size:14px;font-weight:500}
+.settings-item .si-arrow{font-size:14px;color:var(--gray-400)}
+
+/* ===== GACHA OVERLAY ===== */
+.gacha-overlay{
+  position:absolute;inset:0;z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.gacha-overlay.show{opacity:1;pointer-events:auto}
+.gacha-overlay .go-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.6)}
+.gacha-overlay .go-card{
+  position:relative;width:320px;background:#fff;border-radius:20px;
+  padding:24px;text-align:center;z-index:1;
+  transform:scale(0.9);transition:transform .3s;
+}
+.gacha-overlay.show .go-card{transform:scale(1)}
+.gacha-overlay .go-close{
+  position:absolute;top:12px;right:14px;font-size:20px;color:var(--gray-500);
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+}
+.gacha-overlay .go-title{font-size:20px;font-weight:800;margin-bottom:16px}
+.gacha-overlay .go-wheel{
+  width:200px;height:200px;margin:0 auto 16px;position:relative;
+}
+.gacha-overlay .go-wheel svg{
+  width:100%;height:100%;
+  transition:transform 3s cubic-bezier(0.17,0.67,0.12,0.99);
+}
+.gacha-overlay .go-pointer{
+  position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  font-size:22px;z-index:2;
+}
+.gacha-overlay .go-spin-btn{
+  padding:14px 48px;border-radius:var(--radius);font-size:18px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),#FF8E53);color:#fff;
+  box-shadow:0 4px 16px rgba(255,107,107,0.4);
+}
+.gacha-overlay .go-result{
+  display:none;margin-top:16px;padding:12px;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,#FFF8E1,#FFECB3);
+  font-size:16px;font-weight:800;color:var(--pc-gold-dark);
+}
+.gacha-overlay .go-result.show{display:block}
+
+/* ===== ONBOARDING ===== */
+.screen-splash{
+  background:linear-gradient(135deg,#6C5CE7 0%,#a29bfe 50%,#6C5CE7 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+}
+.screen-splash .splash-cat{width:120px;height:120px;margin-bottom:16px}
+.screen-splash .splash-title{font-size:28px;font-weight:900;margin-bottom:4px}
+.screen-splash .splash-sub{font-size:14px;opacity:0.8}
+
+.screen-login{background:#fff}
+.login-content{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;
+}
+.login-content .login-cat{width:100px;height:100px;margin-bottom:12px}
+.login-content .login-title{font-size:24px;font-weight:900;color:var(--gray-800);margin-bottom:6px}
+.login-content .login-sub{font-size:14px;color:var(--gray-500);margin-bottom:32px;text-align:center;line-height:1.5}
+.login-content .login-btn{
+  width:100%;max-width:300px;padding:14px;border-radius:var(--radius);
+  font-size:16px;font-weight:700;text-align:center;margin-bottom:10px;
+}
+.login-content .login-btn.primary{background:var(--primary);color:#fff}
+.login-content .login-btn.outline{border:2px solid var(--gray-300);color:var(--gray-700)}
+.login-content .login-skip{margin-top:16px;font-size:13px;color:var(--gray-500)}
+
+/* Onboarding steps */
+.ob-screen{background:#fff}
+.ob-content{flex:1;display:flex;flex-direction:column;padding:32px 24px}
+.ob-progress{display:flex;gap:6px;margin-bottom:32px}
+.ob-progress .ob-dot{flex:1;height:3px;border-radius:2px;background:var(--gray-200)}
+.ob-progress .ob-dot.active{background:var(--primary)}
+.ob-content .ob-title{font-size:22px;font-weight:900;margin-bottom:8px;color:var(--gray-800)}
+.ob-content .ob-sub{font-size:14px;color:var(--gray-500);margin-bottom:24px;line-height:1.5}
+.ob-content .ob-input{
+  width:100%;padding:14px;border-radius:var(--radius-xs);border:2px solid var(--gray-200);
+  font-size:16px;margin-bottom:12px;background:var(--gray-50);
+}
+.ob-content .ob-input:focus{border-color:var(--primary)}
+.ob-avatars{display:flex;gap:12px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.ob-avatars .ob-av{
+  width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:28px;border:3px solid var(--gray-200);cursor:pointer;transition:border-color .2s;
+}
+.ob-avatars .ob-av.selected{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.ob-gender{display:flex;gap:10px;margin-bottom:16px}
+.ob-gender .ob-g{
+  flex:1;padding:14px;border-radius:var(--radius-sm);text-align:center;
+  font-size:14px;font-weight:700;border:2px solid var(--gray-200);cursor:pointer;transition:all .2s;
+}
+.ob-gender .ob-g.selected{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.ob-content .ob-next{
+  margin-top:auto;width:100%;padding:14px;border-radius:var(--radius);
+  font-size:16px;font-weight:800;background:var(--primary);color:#fff;text-align:center;
+}
+
+/* Loading screen */
+.screen-loading{
+  background:linear-gradient(135deg,#6C5CE7,#a29bfe);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+}
+.loading-spinner{
+  width:48px;height:48px;border:4px solid rgba(255,255,255,0.3);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin 1s linear infinite;margin-bottom:16px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.screen-loading .ld-text{font-size:15px;opacity:0.9}
+
+/* Bonus screen */
+.screen-bonus{
+  background:linear-gradient(135deg,#6C5CE7,#a29bfe);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+  padding:32px;
+}
+.screen-bonus .bonus-icon{font-size:64px;margin-bottom:16px}
+.screen-bonus .bonus-title{font-size:22px;font-weight:900;margin-bottom:8px}
+.screen-bonus .bonus-amount{
+  font-size:48px;font-weight:900;margin-bottom:4px;
+  text-shadow:0 2px 12px rgba(0,0,0,0.2);
+}
+.screen-bonus .bonus-label{font-size:14px;opacity:0.8;margin-bottom:32px}
+.screen-bonus .bonus-btn{
+  padding:14px 48px;border-radius:var(--radius);font-size:16px;font-weight:800;
+  background:#fff;color:var(--primary);
+}
+
+/* ===== TOAST ===== */
+.toast{
+  position:absolute;top:60px;left:16px;right:16px;z-index:300;
+  padding:14px 16px;border-radius:var(--radius-sm);
+  background:var(--gray-800);color:#fff;font-size:13px;font-weight:600;
+  text-align:center;opacity:0;transform:translateY(-20px);
+  transition:all .3s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== GACHA OVERLAY ===== -->
+<div class="gacha-overlay" id="gachaOverlay">
+  <div class="go-backdrop" onclick="closeGacha()"></div>
+  <div class="go-card">
+    <button class="go-close" onclick="closeGacha()">&times;</button>
+    <div class="go-title">&#x1F3B0; ボーナスガチャ</div>
+    <div class="go-wheel">
+      <div class="go-pointer">&#x25BC;</div>
+      <svg id="gachaWheelSvg" viewBox="0 0 200 200">
+        <g id="gachaWheelGroup" transform="rotate(0,100,100)">
+          <!-- 6 segments -->
+          <path d="M100,100 L100,10 A90,90 0 0,1 177.94,55 Z" fill="#6C5CE7"/>
+          <text x="130" y="42" fill="#fff" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(30,100,100)">100pt</text>
+          <path d="M100,100 L177.94,55 A90,90 0 0,1 177.94,145 Z" fill="#FF6B6B"/>
+          <text x="165" y="100" fill="#fff" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(90,100,100)">200pt</text>
+          <path d="M100,100 L177.94,145 A90,90 0 0,1 100,190 Z" fill="#FFB300"/>
+          <text x="130" y="158" fill="#fff" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(150,100,100)">500pt</text>
+          <path d="M100,100 L100,190 A90,90 0 0,1 22.06,145 Z" fill="#00C48C"/>
+          <text x="70" y="158" fill="#fff" font-size="9" font-weight="800" text-anchor="middle" transform="rotate(210,100,100)">1000pt</text>
+          <path d="M100,100 L22.06,145 A90,90 0 0,1 22.06,55 Z" fill="#FF8E53"/>
+          <text x="38" y="105" fill="#fff" font-size="8" font-weight="800" text-anchor="middle" transform="rotate(270,100,100)">レアバッジ</text>
+          <path d="M100,100 L22.06,55 A90,90 0 0,1 100,10 Z" fill="#4FC3F7"/>
+          <text x="70" y="42" fill="#fff" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(330,100,100)">50pt</text>
+        </g>
+        <circle cx="100" cy="100" r="14" fill="#fff" stroke="var(--gray-300)" stroke-width="2"/>
+        <text x="100" y="104" text-anchor="middle" font-size="10" font-weight="900" fill="var(--primary)">&#x2605;</text>
+      </svg>
+    </div>
+    <button class="go-spin-btn" id="gachaSpinBtn" onclick="spinGacha()">回す！</button>
+    <div class="go-result" id="gachaResult"></div>
+  </div>
+</div>
+
+<!-- ===== SPLASH SCREEN ===== -->
+<div class="screen screen-splash active" id="screen-splash">
+  <div class="splash-cat">
+    <svg viewBox="0 0 200 200">
+      <defs><linearGradient id="catG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#C4B5FD"/><stop offset="100%" style="stop-color:#8B5CF6"/></linearGradient></defs>
+      <ellipse cx="100" cy="115" rx="72" ry="65" fill="url(#catG)" stroke="#6C5CE7" stroke-width="3"/>
+      <polygon points="38,75 28,25 68,58" fill="url(#catG)" stroke="#6C5CE7" stroke-width="3"/>
+      <polygon points="162,75 172,25 132,58" fill="url(#catG)" stroke="#6C5CE7" stroke-width="3"/>
+      <polygon points="42,70 36,35 65,58" fill="#DDD6FE"/>
+      <polygon points="158,70 164,35 135,58" fill="#DDD6FE"/>
+      <ellipse cx="72" cy="108" rx="18" ry="20" fill="#1e1b4b" stroke="#6C5CE7" stroke-width="2"/>
+      <ellipse cx="128" cy="108" rx="18" ry="20" fill="#1e1b4b" stroke="#6C5CE7" stroke-width="2"/>
+      <polygon points="72,100 74,106 80,108 74,110 72,116 70,110 64,108 70,106" fill="#FFD54F"/>
+      <polygon points="128,100 130,106 136,108 130,110 128,116 126,110 120,108 126,106" fill="#FFD54F"/>
+      <circle cx="66" cy="100" r="4" fill="rgba(255,255,255,0.6)"/>
+      <circle cx="122" cy="100" r="4" fill="rgba(255,255,255,0.6)"/>
+      <path d="M90,132 Q100,140 110,132" fill="none" stroke="#6C5CE7" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="55" cy="128" rx="10" ry="6" fill="rgba(255,150,150,0.3)"/>
+      <ellipse cx="145" cy="128" rx="10" ry="6" fill="rgba(255,150,150,0.3)"/>
+    </svg>
+  </div>
+  <div class="splash-title">未来予測</div>
+  <div class="splash-sub">みんなで未来を予想しよう</div>
+</div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="screen screen-login" id="screen-login">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="login-content">
+    <div class="login-cat">
+      <svg viewBox="0 0 200 200">
+        <defs><linearGradient id="catG2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#C4B5FD"/><stop offset="100%" style="stop-color:#8B5CF6"/></linearGradient></defs>
+        <ellipse cx="100" cy="115" rx="72" ry="65" fill="url(#catG2)" stroke="#6C5CE7" stroke-width="3"/>
+        <polygon points="38,75 28,25 68,58" fill="url(#catG2)" stroke="#6C5CE7" stroke-width="3"/>
+        <polygon points="162,75 172,25 132,58" fill="url(#catG2)" stroke="#6C5CE7" stroke-width="3"/>
+        <polygon points="42,70 36,35 65,58" fill="#DDD6FE"/>
+        <polygon points="158,70 164,35 135,58" fill="#DDD6FE"/>
+        <ellipse cx="72" cy="108" rx="18" ry="20" fill="#1e1b4b" stroke="#6C5CE7" stroke-width="2"/>
+        <ellipse cx="128" cy="108" rx="18" ry="20" fill="#1e1b4b" stroke="#6C5CE7" stroke-width="2"/>
+        <polygon points="72,100 74,106 80,108 74,110 72,116 70,110 64,108 70,106" fill="#FFD54F"/>
+        <polygon points="128,100 130,106 136,108 130,110 128,116 126,110 120,108 126,106" fill="#FFD54F"/>
+        <circle cx="66" cy="100" r="4" fill="rgba(255,255,255,0.6)"/>
+        <circle cx="122" cy="100" r="4" fill="rgba(255,255,255,0.6)"/>
+        <path d="M90,132 Q100,140 110,132" fill="none" stroke="#6C5CE7" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="55" cy="128" rx="10" ry="6" fill="rgba(255,150,150,0.3)"/>
+        <ellipse cx="145" cy="128" rx="10" ry="6" fill="rgba(255,150,150,0.3)"/>
+      </svg>
+    </div>
+    <div class="login-title">未来予測</div>
+    <div class="login-sub">ポイントを使って未来を予想しよう<br>的中すればポイントが増える！</div>
+    <button class="login-btn primary" onclick="goScreen('screen-ob1')">LINEで始める</button>
+    <button class="login-btn outline" onclick="goScreen('screen-ob1')">Apple IDで始める</button>
+    <button class="login-skip" onclick="goScreen('screen-ob1')">スキップして始める &rarr;</button>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING 1: NICKNAME + AVATAR ===== -->
+<div class="screen ob-screen" id="screen-ob1">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="ob-content">
+    <div class="ob-progress"><div class="ob-dot active"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+    <div class="ob-title">あなたのことを教えてください</div>
+    <div class="ob-sub">ニックネームとアバターを選びましょう</div>
+    <input class="ob-input" type="text" placeholder="ニックネームを入力" value="Kumi">
+    <div class="ob-avatars">
+      <div class="ob-av" onclick="selectAvatar(this)">&#x1F431;</div>
+      <div class="ob-av selected" onclick="selectAvatar(this)">&#x1F43B;</div>
+      <div class="ob-av" onclick="selectAvatar(this)">&#x1F436;</div>
+      <div class="ob-av" onclick="selectAvatar(this)">&#x1F430;</div>
+      <div class="ob-av" onclick="selectAvatar(this)">&#x1F43C;</div>
+    </div>
+    <button class="ob-next" onclick="goScreen('screen-ob2')">次へ</button>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING 2: GENDER + BIRTHDAY ===== -->
+<div class="screen ob-screen" id="screen-ob2">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="ob-content">
+    <div class="ob-progress"><div class="ob-dot active"></div><div class="ob-dot active"></div><div class="ob-dot"></div></div>
+    <div class="ob-title">基本情報</div>
+    <div class="ob-sub">より良い予想体験のために教えてください（任意）</div>
+    <div class="ob-gender">
+      <div class="ob-g selected" onclick="selectGender(this)">男性</div>
+      <div class="ob-g" onclick="selectGender(this)">女性</div>
+      <div class="ob-g" onclick="selectGender(this)">その他</div>
+    </div>
+    <input class="ob-input" type="text" placeholder="生年月日（例: 1995/03/15）" value="1998/06/22">
+    <button class="ob-next" onclick="goScreen('screen-ob3')">次へ</button>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING 3: PUSH ===== -->
+<div class="screen ob-screen" id="screen-ob3">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="ob-content">
+    <div class="ob-progress"><div class="ob-dot active"></div><div class="ob-dot active"></div><div class="ob-dot active"></div></div>
+    <div class="ob-title">通知を受け取る</div>
+    <div class="ob-sub">予想結果や新しいマーケット情報をお届けします。いつでもオフにできます。</div>
+    <div style="text-align:center;margin:24px 0">
+      <span style="font-size:64px">&#x1F514;</span>
+    </div>
+    <button class="ob-next" onclick="goScreen('screen-loading')" style="margin-top:auto">通知を許可する</button>
+    <button style="width:100%;padding:14px;font-size:14px;color:var(--gray-500);font-weight:600;margin-top:8px" onclick="goScreen('screen-loading')">あとで設定する</button>
+  </div>
+</div>
+
+<!-- ===== LOADING SCREEN ===== -->
+<div class="screen screen-loading" id="screen-loading">
+  <div class="loading-spinner"></div>
+  <div class="ld-text">あなた専用の予想画面を準備中...</div>
+</div>
+
+<!-- ===== BONUS SCREEN ===== -->
+<div class="screen screen-bonus" id="screen-bonus">
+  <div class="bonus-icon">&#x1F381;</div>
+  <div class="bonus-title">ウェルカムボーナス！</div>
+  <div class="bonus-amount">500 pt</div>
+  <div class="bonus-label">ポイントをプレゼント</div>
+  <button class="bonus-btn" onclick="goScreen('screen-home');switchTab('home')">予想を始める！</button>
+</div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div class="screen" id="screen-home">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="topbar">
+    <span class="logo">未来予測</span>
+    <div class="wallet">
+      <span class="wallet-chip pt"><span class="coin-dot"></span><span id="ptDisplay">500</span> pt</span>
+    </div>
+  </div>
+  <div class="streak-bar">
+    <div class="streak-badge">&#x1F525; 3日連続</div>
+    <div class="daily-progress">
+      今日のミッション 2/5 完了
+      <div class="prog-bar"><div class="prog-fill"></div></div>
+    </div>
+  </div>
+  <div class="categories" id="homeCategories">
+    <div class="cat-chip active" onclick="selectCat(this)">TOP</div>
+    <div class="cat-chip" onclick="selectCat(this)">スポーツ</div>
+    <div class="cat-chip" onclick="selectCat(this)">エンタメ</div>
+    <div class="cat-chip" onclick="selectCat(this)">政治・経済</div>
+    <div class="cat-chip" onclick="selectCat(this)">天気</div>
+    <div class="cat-chip" onclick="selectCat(this)">トレンド</div>
+  </div>
+  <div class="scroll">
+    <!-- Hero Card -->
+    <div class="hero-card" onclick="openMarketDetail('ohtani')">
+      <div class="hero-tag">&#x26BE; 注目の予想</div>
+      <div class="hero-title">大谷翔平は今シーズン50本塁打を達成するか？</div>
+      <div class="hero-prob">
+        <span class="prob-big">62%</span>
+        <span class="prob-label">YESの確率<br>306人が参加中</span>
+      </div>
+      <div class="hero-bar"><div class="hero-bar-fill"></div></div>
+      <div class="hero-meta">
+        <span>&#x1F4B0; 総プール: 12,450 pt</span>
+        <span>&#x23F0; 残り 42日</span>
+      </div>
+      <button class="hero-btn">予想する</button>
+    </div>
+
+    <!-- Event Banner -->
+    <div class="event-banner" onclick="showToast('イベント詳細ページ')">
+      <div class="ev-title">&#x1F525; 期間限定イベント</div>
+      <div class="ev-desc">春の予想チャレンジ — 全問正解で 50,000 pt！</div>
+      <div class="ev-timer">残り 3日 12:04:33</div>
+    </div>
+
+    <!-- Sort Row -->
+    <div class="sort-row">
+      <span class="sort-label">マーケット一覧</span>
+      <span class="sort-select">&#x1F4C8; 人気順</span>
+    </div>
+
+    <!-- Market Card: Weather -->
+    <div class="market-card" onclick="openMarketDetail('weather')">
+      <div class="mc-top">
+        <span class="mc-tag weather">&#x1F326; 天気</span>
+        <span class="mc-participants">&#x1F465; 189人</span>
+      </div>
+      <div class="mc-title">今週末の東京の最高気温は15°C以上？</div>
+      <div class="mc-binary">
+        <div class="mc-btn yes">YES 73%</div>
+        <div class="mc-btn no">NO 27%</div>
+      </div>
+    </div>
+
+    <!-- Market Card: Hakone Ekiden -->
+    <div class="market-card" onclick="openMarketDetail('hakone')">
+      <div class="mc-top">
+        <span class="mc-tag sports">&#x1F3C3; スポーツ</span>
+        <span class="mc-participants">&#x1F465; 524人</span>
+      </div>
+      <div class="mc-title">第100回箱根駅伝 総合優勝校は？</div>
+      <div class="mc-multi">
+        <div class="mc-multi-btn"><span class="pct">35%</span> 青学</div>
+        <div class="mc-multi-btn"><span class="pct">28%</span> 駒澤</div>
+        <div class="mc-multi-btn"><span class="pct">20%</span> 國學院</div>
+        <div class="mc-multi-btn"><span class="pct">17%</span> 創価</div>
+      </div>
+    </div>
+
+    <!-- Market Card: Kouhaku -->
+    <div class="market-card" onclick="openMarketDetail('kouhaku')">
+      <div class="mc-top">
+        <span class="mc-tag ent">&#x1F3A4; エンタメ</span>
+        <span class="mc-participants">&#x1F465; 412人</span>
+      </div>
+      <div class="mc-title">今期の紅白歌合戦の視聴率は30%超えるか？</div>
+      <div class="mc-binary">
+        <div class="mc-btn yes">YES 41%</div>
+        <div class="mc-btn no">NO 59%</div>
+      </div>
+    </div>
+
+    <!-- Market Card: BOJ -->
+    <div class="market-card" onclick="openMarketDetail('boj')">
+      <div class="mc-top">
+        <span class="mc-tag politics">&#x1F3DB; 政治・経済</span>
+        <span class="mc-participants">&#x1F465; 278人</span>
+      </div>
+      <div class="mc-title">次の日銀金融政策決定会合で利上げはあるか？</div>
+      <div class="mc-binary">
+        <div class="mc-btn yes">YES 55%</div>
+        <div class="mc-btn no">NO 45%</div>
+      </div>
+    </div>
+
+    <!-- Market Card: J-League -->
+    <div class="market-card" onclick="openMarketDetail('jleague')">
+      <div class="mc-top">
+        <span class="mc-tag sports">&#x26BD; Jリーグ</span>
+        <span class="mc-participants">&#x1F465; 198人</span>
+      </div>
+      <div class="mc-title">ヴィッセル神戸 vs 横浜F・マリノス</div>
+      <div class="mc-multi">
+        <div class="mc-multi-btn"><span class="pct">58%</span> 神戸</div>
+        <div class="mc-multi-btn"><span class="pct">42%</span> マリノス</div>
+      </div>
+    </div>
+
+    <div style="height:16px"></div>
+  </div>
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="tab active" onclick="switchTab('home')"><span class="tab-icon">&#x1F3E0;</span><span class="tab-label">ホーム</span></div>
+    <div class="tab" onclick="switchTab('earn')"><span class="tab-icon">&#x1F381;</span><span class="tab-label">ためる</span></div>
+    <div class="tab" onclick="switchTab('quiz')"><span class="tab-icon">&#x1F4CB;</span><span class="tab-label">クイズ作成</span></div>
+    <div class="tab" onclick="switchTab('history')"><span class="tab-icon">&#x1F550;</span><span class="tab-label">履歴</span></div>
+    <div class="tab" onclick="switchTab('mypage')"><span class="tab-icon">&#x1F464;</span><span class="tab-label">マイページ</span></div>
+  </div>
+</div>
+
+<!-- ===== MARKET DETAIL SCREEN ===== -->
+<div class="screen" id="screen-detail">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="detail-header">
+    <button class="back-btn" onclick="goScreen('screen-home')">&larr;</button>
+    <span class="dh-title">マーケット詳細</span>
+  </div>
+  <div class="scroll">
+    <div class="detail-body">
+      <div class="d-tag" id="detailTag">&#x26BE; スポーツ</div>
+      <div class="d-title" id="detailTitle">大谷翔平は今シーズン50本塁打を達成するか？</div>
+      <div class="detail-stats">
+        <div class="ds">
+          <div class="ds-val green" id="detailMultiplier">2.4x</div>
+          <div class="ds-label">的中時</div>
+        </div>
+        <div class="ds">
+          <div class="ds-val" id="detailProb">62%</div>
+          <div class="ds-label">YES確率</div>
+        </div>
+        <div class="ds">
+          <div class="ds-val" id="detailParticipants">306人</div>
+          <div class="ds-label">参加者</div>
+        </div>
+      </div>
+      <!-- Chart -->
+      <div class="chart-area">
+        <svg width="100%" height="100%" viewBox="0 0 360 140" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,100 Q40,95 80,85 T160,70 T240,60 T320,50 L360,45 L360,140 L0,140 Z" fill="url(#chartGrad)"/>
+          <path d="M0,100 Q40,95 80,85 T160,70 T240,60 T320,50 L360,45" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="360" cy="45" r="4" fill="var(--primary)"/>
+          <text x="10" y="16" font-size="11" fill="var(--gray-500)">確率推移</text>
+          <text x="350" y="40" font-size="11" fill="var(--primary)" font-weight="700" text-anchor="end">62%</text>
+        </svg>
+      </div>
+      <div class="detail-pool">
+        <div class="dp">
+          <div class="dp-val" id="detailPool">12,450 pt</div>
+          <div class="dp-label">総プール</div>
+        </div>
+        <div class="dp">
+          <div class="dp-val" id="detailDeadline">残り 42日</div>
+          <div class="dp-label">締切</div>
+        </div>
+      </div>
+      <div style="padding:10px 0">
+        <div style="font-size:14px;font-weight:800;margin-bottom:10px">最近のアクティビティ</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-100)">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:14px">&#x1F43B;</div>
+          <div style="flex:1"><span style="font-size:12px;font-weight:700">Taro</span><span style="font-size:11px;color:var(--gray-500);margin-left:6px">YESに200 pt</span></div>
+          <span style="font-size:11px;color:var(--gray-400)">3分前</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-100)">
+          <div style="width:32px;height:32px;border-radius:50%;background:#FFECB3;display:flex;align-items:center;justify-content:center;font-size:14px">&#x1F431;</div>
+          <div style="flex:1"><span style="font-size:12px;font-weight:700">Sakura</span><span style="font-size:11px;color:var(--gray-500);margin-left:6px">NOに150 pt</span></div>
+          <span style="font-size:11px;color:var(--gray-400)">12分前</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 0">
+          <div style="width:32px;height:32px;border-radius:50%;background:#E8F5E9;display:flex;align-items:center;justify-content:center;font-size:14px">&#x1F436;</div>
+          <div style="flex:1"><span style="font-size:12px;font-weight:700">Yuki</span><span style="font-size:11px;color:var(--gray-500);margin-left:6px">YESに300 pt</span></div>
+          <span style="font-size:11px;color:var(--gray-400)">28分前</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:120px"></div>
+  </div>
+  <!-- Predict Sheet -->
+  <div class="predict-sheet open" id="predictSheet">
+    <div class="ps-handle"></div>
+    <div class="ps-title">予想する</div>
+    <div class="ps-choice">
+      <button class="ps-choice-btn yes selected" id="psYes" onclick="selectPrediction('yes')">YES</button>
+      <button class="ps-choice-btn no" id="psNo" onclick="selectPrediction('no')">NO</button>
+    </div>
+    <div class="ps-amount">
+      <label>ベット額（ポイント）</label>
+      <div class="ps-input-row">
+        <button class="ps-minus" onclick="adjustBet(-10)">-</button>
+        <input type="number" id="betAmount" value="100" readonly>
+        <button class="ps-plus" onclick="adjustBet(10)">+</button>
+      </div>
+    </div>
+    <div class="ps-quick">
+      <button class="ps-quick-btn" onclick="setBet(50)">50</button>
+      <button class="ps-quick-btn" onclick="setBet(100)">100</button>
+      <button class="ps-quick-btn" onclick="setBet(200)">200</button>
+      <button class="ps-quick-btn" onclick="setBet(500)">500</button>
+    </div>
+    <div class="ps-payout" id="psPayout">的中時の獲得: 約 240 pt</div>
+    <button class="ps-submit" onclick="submitPrediction()">予想を確定する</button>
+  </div>
+</div>
+
+<!-- ===== EARN SCREEN ===== -->
+<div class="screen" id="screen-earn">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="topbar">
+    <span class="logo">ためる</span>
+    <div class="wallet">
+      <span class="wallet-chip pt"><span class="coin-dot"></span><span class="ptSync">500</span> pt</span>
+    </div>
+  </div>
+  <div class="earn-tabs">
+    <div class="et active" onclick="switchEarnTab('mission',this)">ミッション</div>
+    <div class="et" onclick="switchEarnTab('gacha',this)">ガチャ</div>
+    <div class="et" onclick="switchEarnTab('recommend',this)">おすすめ</div>
+  </div>
+  <div class="scroll">
+    <!-- Mission Panel -->
+    <div class="earn-panel active" id="panel-mission">
+      <div class="mission-item">
+        <div class="mi-icon">&#x2705;</div>
+        <div class="mi-info">
+          <div class="mi-title">デイリーログインボーナス</div>
+          <div class="mi-sub">毎日ログインで獲得</div>
+        </div>
+        <div class="mi-reward done">&#x2714; 50 pt</div>
+      </div>
+      <div class="mission-item" onclick="showToast('広告を視聴中...')">
+        <div class="mi-icon">&#x1F4FA;</div>
+        <div class="mi-info">
+          <div class="mi-title">動画広告を見る</div>
+          <div class="mi-sub">1回100pt（今日: 1/5回）</div>
+        </div>
+        <div class="mi-reward">100 pt</div>
+      </div>
+      <div class="mission-item" onclick="showToast('ホーム画面から予想しよう！')">
+        <div class="mi-icon">&#x1F52E;</div>
+        <div class="mi-info">
+          <div class="mi-title">予想を1つ行う</div>
+          <div class="mi-sub">どのマーケットでもOK</div>
+        </div>
+        <div class="mi-reward">30 pt</div>
+      </div>
+      <div class="mission-item" onclick="showToast('共有リンクをコピーしました')">
+        <div class="mi-icon">&#x1F4E4;</div>
+        <div class="mi-info">
+          <div class="mi-title">マーケットをシェア</div>
+          <div class="mi-sub">SNSで友達にシェアしよう</div>
+        </div>
+        <div class="mi-reward">50 pt</div>
+      </div>
+      <div class="mission-item" onclick="showToast('友達を招待しよう！')">
+        <div class="mi-icon">&#x1F91D;</div>
+        <div class="mi-info">
+          <div class="mi-title">友達を1人招待する</div>
+          <div class="mi-sub">招待リンクを送ろう</div>
+        </div>
+        <div class="mi-reward">200 pt</div>
+      </div>
+
+      <!-- Streak Tracker -->
+      <div class="streak-tracker">
+        <div class="st-title">&#x1F525; 連続ログインボーナス</div>
+        <div style="position:relative">
+          <div class="streak-line"></div>
+          <div class="streak-steps">
+            <div class="streak-step done">
+              <div class="ss-circle">1日</div>
+              <div class="ss-reward">50pt</div>
+            </div>
+            <div class="streak-step done">
+              <div class="ss-circle">2日</div>
+              <div class="ss-reward">50pt</div>
+            </div>
+            <div class="streak-step current">
+              <div class="ss-circle">3日</div>
+              <div class="ss-reward">100pt</div>
+            </div>
+            <div class="streak-step">
+              <div class="ss-circle">7日</div>
+              <div class="ss-reward">500pt+&#x1F396;</div>
+            </div>
+            <div class="streak-step">
+              <div class="ss-circle">30日</div>
+              <div class="ss-reward">5000pt</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gacha Panel -->
+    <div class="earn-panel" id="panel-gacha">
+      <div class="gacha-section">
+        <div class="gacha-desc">予想が的中するとガチャが回せます！<br>レアバッジや大量のボーナスポイントをGETしよう</div>
+        <div class="gacha-wheel-container">
+          <div class="wheel-pointer">&#x25BC;</div>
+          <svg class="wheel-svg" viewBox="0 0 200 200">
+            <g>
+              <path d="M100,100 L100,10 A90,90 0 0,1 177.94,55 Z" fill="#6C5CE7"/>
+              <text x="125" y="48" fill="#fff" font-size="9" font-weight="800" text-anchor="middle" transform="rotate(30,100,100)">100pt</text>
+              <path d="M100,100 L177.94,55 A90,90 0 0,1 177.94,145 Z" fill="#FF6B6B"/>
+              <text x="160" y="105" fill="#fff" font-size="9" font-weight="800" text-anchor="middle" transform="rotate(90,100,100)">200pt</text>
+              <path d="M100,100 L177.94,145 A90,90 0 0,1 100,190 Z" fill="#FFB300"/>
+              <text x="125" y="160" fill="#fff" font-size="9" font-weight="800" text-anchor="middle" transform="rotate(150,100,100)">500pt</text>
+              <path d="M100,100 L100,190 A90,90 0 0,1 22.06,145 Z" fill="#00C48C"/>
+              <text x="72" y="160" fill="#fff" font-size="8" font-weight="800" text-anchor="middle" transform="rotate(210,100,100)">1000pt</text>
+              <path d="M100,100 L22.06,145 A90,90 0 0,1 22.06,55 Z" fill="#FF8E53"/>
+              <text x="42" y="105" fill="#fff" font-size="7" font-weight="800" text-anchor="middle" transform="rotate(270,100,100)">レアバッジ</text>
+              <path d="M100,100 L22.06,55 A90,90 0 0,1 100,10 Z" fill="#4FC3F7"/>
+              <text x="72" y="48" fill="#fff" font-size="9" font-weight="800" text-anchor="middle" transform="rotate(330,100,100)">50pt</text>
+            </g>
+            <circle cx="100" cy="100" r="14" fill="#fff" stroke="var(--gray-300)" stroke-width="2"/>
+            <text x="100" y="104" text-anchor="middle" font-size="10" font-weight="900" fill="var(--primary)">&#x2605;</text>
+          </svg>
+        </div>
+        <div class="gacha-tickets">残りガチャチケット: <span>0</span>枚</div>
+        <button class="gacha-demo-btn" onclick="openGacha()">デモ: ガチャを回す</button>
+      </div>
+    </div>
+
+    <!-- Recommend Panel -->
+    <div class="earn-panel" id="panel-recommend">
+      <div class="rec-card" onclick="showToast('App Storeに移動します')">
+        <div class="rc-icon">&#x1F4B3;</div>
+        <div class="rc-info">
+          <div class="rc-title">楽天カード新規申込</div>
+          <div class="rc-sub">カード発行で2,000 pt獲得</div>
+        </div>
+        <div class="rc-btn">詳細</div>
+      </div>
+      <div class="rec-card" onclick="showToast('App Storeに移動します')">
+        <div class="rc-icon">&#x1F4F1;</div>
+        <div class="rc-info">
+          <div class="rc-title">メルカリ登録</div>
+          <div class="rc-sub">新規登録で500 pt獲得</div>
+        </div>
+        <div class="rc-btn">詳細</div>
+      </div>
+      <div class="rec-card" onclick="showToast('App Storeに移動します')">
+        <div class="rc-icon">&#x1F3AE;</div>
+        <div class="rc-info">
+          <div class="rc-title">モンストをプレイ</div>
+          <div class="rc-sub">レベル10到達で300 pt獲得</div>
+        </div>
+        <div class="rc-btn">詳細</div>
+      </div>
+      <div class="rec-card" onclick="showToast('アンケート開始')">
+        <div class="rc-icon">&#x1F4DD;</div>
+        <div class="rc-info">
+          <div class="rc-title">アンケートに答える</div>
+          <div class="rc-sub">3分で完了、100 pt獲得</div>
+        </div>
+        <div class="rc-btn">回答</div>
+      </div>
+    </div>
+  </div>
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="tab" onclick="switchTab('home')"><span class="tab-icon">&#x1F3E0;</span><span class="tab-label">ホーム</span></div>
+    <div class="tab active" onclick="switchTab('earn')"><span class="tab-icon">&#x1F381;</span><span class="tab-label">ためる</span></div>
+    <div class="tab" onclick="switchTab('quiz')"><span class="tab-icon">&#x1F4CB;</span><span class="tab-label">クイズ作成</span></div>
+    <div class="tab" onclick="switchTab('history')"><span class="tab-icon">&#x1F550;</span><span class="tab-label">履歴</span></div>
+    <div class="tab" onclick="switchTab('mypage')"><span class="tab-icon">&#x1F464;</span><span class="tab-label">マイページ</span></div>
+  </div>
+</div>
+
+<!-- ===== QUIZ CREATE SCREEN ===== -->
+<div class="screen" id="screen-quiz">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="topbar">
+    <span class="logo">クイズ作成</span>
+    <div class="wallet">
+      <span class="wallet-chip pt"><span class="coin-dot"></span><span class="ptSync">500</span> pt</span>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="quiz-form">
+      <label class="qf-label">質問文</label>
+      <textarea placeholder="例: 明日の東京の天気は晴れ？">来月のiPhone新モデルは発表されるか？</textarea>
+      <label class="qf-label">カテゴリ</label>
+      <select>
+        <option>トレンド</option>
+        <option>スポーツ</option>
+        <option>エンタメ</option>
+        <option>政治・経済</option>
+        <option>天気</option>
+      </select>
+      <label class="qf-label">タイプ</label>
+      <select>
+        <option>YES / NO（二択）</option>
+        <option>複数選択</option>
+      </select>
+      <label class="qf-label">締切日</label>
+      <input type="text" placeholder="2025/04/01" value="2025/04/15">
+      <label class="qf-label">初期ベット額</label>
+      <input type="text" placeholder="100 pt" value="100 pt">
+      <div style="padding:12px;border-radius:var(--radius-sm);background:var(--gray-50);margin-bottom:16px">
+        <div style="font-size:12px;color:var(--gray-500);margin-bottom:4px">&#x1F4A1; ヒント</div>
+        <div style="font-size:13px;color:var(--gray-600);line-height:1.5">具体的で期限が明確な質問ほど多くの参加者が集まります。結果が客観的に判定できる質問にしましょう。</div>
+      </div>
+      <button class="qf-submit" onclick="showToast('マーケットを作成しました！')">マーケットを作成する</button>
+    </div>
+  </div>
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="tab" onclick="switchTab('home')"><span class="tab-icon">&#x1F3E0;</span><span class="tab-label">ホーム</span></div>
+    <div class="tab" onclick="switchTab('earn')"><span class="tab-icon">&#x1F381;</span><span class="tab-label">ためる</span></div>
+    <div class="tab active" onclick="switchTab('quiz')"><span class="tab-icon">&#x1F4CB;</span><span class="tab-label">クイズ作成</span></div>
+    <div class="tab" onclick="switchTab('history')"><span class="tab-icon">&#x1F550;</span><span class="tab-label">履歴</span></div>
+    <div class="tab" onclick="switchTab('mypage')"><span class="tab-icon">&#x1F464;</span><span class="tab-label">マイページ</span></div>
+  </div>
+</div>
+
+<!-- ===== HISTORY SCREEN ===== -->
+<div class="screen" id="screen-history">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="topbar">
+    <span class="logo">履歴</span>
+    <div class="wallet">
+      <span class="wallet-chip pt"><span class="coin-dot"></span><span class="ptSync">500</span> pt</span>
+    </div>
+  </div>
+  <div class="history-tabs">
+    <div class="ht active" onclick="switchHistoryTab('active',this)">参加中</div>
+    <div class="ht" onclick="switchHistoryTab('results',this)">結果</div>
+  </div>
+  <div class="scroll">
+    <!-- Active Panel -->
+    <div class="history-panel active" id="panel-active">
+      <div class="history-card">
+        <div class="hc-top">
+          <span class="hc-tag">&#x26BE; スポーツ</span>
+          <span class="hc-status active-s">参加中</span>
+        </div>
+        <div class="hc-title">大谷翔平は今シーズン50本塁打を達成するか？</div>
+        <div class="hc-details">
+          <div class="hcd"><span class="hcd-label">あなたの予想</span><span class="hcd-val" style="color:#2E7D32">YES</span></div>
+          <div class="hcd"><span class="hcd-label">ベット額</span><span class="hcd-val">100 pt</span></div>
+          <div class="hcd"><span class="hcd-label">現在の確率</span><span class="hcd-val">62%</span></div>
+          <div class="hcd"><span class="hcd-label">予想リターン</span><span class="hcd-val" style="color:var(--green)">2.4x</span></div>
+        </div>
+      </div>
+      <div class="history-card">
+        <div class="hc-top">
+          <span class="hc-tag">&#x1F326; 天気</span>
+          <span class="hc-status active-s">参加中</span>
+        </div>
+        <div class="hc-title">今週末の東京の最高気温は15°C以上？</div>
+        <div class="hc-details">
+          <div class="hcd"><span class="hcd-label">あなたの予想</span><span class="hcd-val" style="color:#2E7D32">YES</span></div>
+          <div class="hcd"><span class="hcd-label">ベット額</span><span class="hcd-val">50 pt</span></div>
+          <div class="hcd"><span class="hcd-label">現在の確率</span><span class="hcd-val">73%</span></div>
+          <div class="hcd"><span class="hcd-label">予想リターン</span><span class="hcd-val" style="color:var(--green)">1.8x</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="history-panel" id="panel-results">
+      <div class="history-card" style="border-color:#C8E6C9">
+        <div class="hc-top">
+          <span class="hc-tag">&#x1F3A4; エンタメ</span>
+          <span class="hc-status won">的中！</span>
+        </div>
+        <div class="hc-title">NHK朝ドラ「虎に翼」の最終回視聴率は20%超えるか？</div>
+        <div class="hc-details">
+          <div class="hcd"><span class="hcd-label">あなたの予想</span><span class="hcd-val" style="color:#2E7D32">YES</span></div>
+          <div class="hcd"><span class="hcd-label">ベット額</span><span class="hcd-val">100 pt</span></div>
+          <div class="hcd"><span class="hcd-label">結果</span><span class="hcd-val" style="color:var(--green)">YES (22.6%)</span></div>
+        </div>
+        <div class="hc-won-badge">+240 pt獲得 &#x2728;</div>
+      </div>
+    </div>
+  </div>
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="tab" onclick="switchTab('home')"><span class="tab-icon">&#x1F3E0;</span><span class="tab-label">ホーム</span></div>
+    <div class="tab" onclick="switchTab('earn')"><span class="tab-icon">&#x1F381;</span><span class="tab-label">ためる</span></div>
+    <div class="tab" onclick="switchTab('quiz')"><span class="tab-icon">&#x1F4CB;</span><span class="tab-label">クイズ作成</span></div>
+    <div class="tab active" onclick="switchTab('history')"><span class="tab-icon">&#x1F550;</span><span class="tab-label">履歴</span></div>
+    <div class="tab" onclick="switchTab('mypage')"><span class="tab-icon">&#x1F464;</span><span class="tab-label">マイページ</span></div>
+  </div>
+</div>
+
+<!-- ===== MY PAGE SCREEN ===== -->
+<div class="screen" id="screen-mypage">
+  <div class="status-bar"><span class="time">9:41</span><span class="icons"><span>&#x1F4F6;</span><span>&#x1F50B;</span></span></div>
+  <div class="scroll">
+    <!-- Header -->
+    <div class="mypage-header">
+      <div class="mp-avatar">K</div>
+      <div class="mp-name">Kumi</div>
+      <div class="accuracy-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="ar-bg" cx="50" cy="50" r="42"/>
+          <circle class="ar-fg" cx="50" cy="50" r="42"
+            stroke-dasharray="263.89"
+            stroke-dashoffset="73.89"/>
+        </svg>
+        <div class="ar-text">
+          <span class="ar-val">72%</span>
+          <span class="ar-label">的中率</span>
+        </div>
+      </div>
+    </div>
+    <div class="mp-stats">
+      <div class="mps"><div class="mps-val">15</div><div class="mps-label">予想数</div></div>
+      <div class="mps"><div class="mps-val">11</div><div class="mps-label">的中数</div></div>
+      <div class="mps"><div class="mps-val">3日</div><div class="mps-label">連続ログイン</div></div>
+    </div>
+
+    <!-- Points -->
+    <div class="mp-section">
+      <div class="sec-title">ポイント</div>
+      <div class="mp-currency-row">
+        <div class="mp-currency">
+          <div class="mpc-icon pt">P</div>
+          <div class="mpc-info">
+            <div class="mpc-label">保有ポイント</div>
+            <div class="mpc-val"><span class="ptSync">500</span> pt</div>
+          </div>
+          <button class="mpc-action" onclick="switchTab('earn')">ためる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="mp-section">
+      <div class="sec-title">バッジコレクション <span class="sec-count">2/6</span></div>
+      <div class="badge-grid">
+        <div class="badge-item earned">
+          <div class="bi-icon">&#x1F3C5;</div>
+          <div class="bi-label">初めての予想</div>
+        </div>
+        <div class="badge-item earned">
+          <div class="bi-icon">&#x1F525;</div>
+          <div class="bi-label">3日連続ログイン</div>
+        </div>
+        <div class="badge-item locked">
+          <div class="bi-lock">&#x1F512;</div>
+          <div class="bi-icon">&#x26BD;</div>
+          <div class="bi-label">スポーツ通</div>
+        </div>
+        <div class="badge-item locked">
+          <div class="bi-lock">&#x1F512;</div>
+          <div class="bi-icon">&#x1F3AF;</div>
+          <div class="bi-label">的中マスター</div>
+        </div>
+        <div class="badge-item locked">
+          <div class="bi-lock">&#x1F512;</div>
+          <div class="bi-icon">&#x1F324;</div>
+          <div class="bi-label">天気予報士</div>
+        </div>
+        <div class="badge-item locked">
+          <div class="bi-lock">&#x1F512;</div>
+          <div class="bi-icon">&#x1F4B0;</div>
+          <div class="bi-label">1000pt達成</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rewards Coming Soon -->
+    <div class="mp-section">
+      <div class="sec-title">ポイント交換</div>
+      <div style="background:var(--gray-100);border-radius:var(--radius);padding:24px;text-align:center">
+        <div style="font-size:32px;margin-bottom:8px">&#x1F381;</div>
+        <div style="font-size:15px;font-weight:600;color:var(--gray-700);margin-bottom:4px">近日公開予定</div>
+        <div style="font-size:12px;color:var(--gray-500);line-height:1.6">ポイントをギフト券や各種ポイントに<br>交換できるようになります。お楽しみに！</div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="mp-section">
+      <div class="sec-title">設定</div>
+      <div class="settings-list">
+        <div class="settings-item" onclick="showToast('プロフィール編集')">
+          <span class="si-icon">&#x270F;</span>
+          <span class="si-label">プロフィール編集</span>
+          <span class="si-arrow">&rsaquo;</span>
+        </div>
+        <div class="settings-item" onclick="showToast('SMS認証')">
+          <span class="si-icon">&#x1F4F1;</span>
+          <span class="si-label">SMS認証</span>
+          <span class="si-arrow">&rsaquo;</span>
+        </div>
+        <div class="settings-item" onclick="showToast('プッシュ通知設定')">
+          <span class="si-icon">&#x1F514;</span>
+          <span class="si-label">プッシュ通知設定</span>
+          <span class="si-arrow">&rsaquo;</span>
+        </div>
+        <div class="settings-item" onclick="showToast('招待リンクをコピーしました')">
+          <span class="si-icon">&#x1F465;</span>
+          <span class="si-label">友達を招待</span>
+          <span class="si-arrow">&rsaquo;</span>
+        </div>
+        <div class="settings-item" onclick="showToast('プライバシーポリシー')">
+          <span class="si-icon">&#x1F512;</span>
+          <span class="si-label">プライバシーポリシー</span>
+          <span class="si-arrow">&rsaquo;</span>
+        </div>
+        <div class="settings-item" onclick="showToast('利用規約')">
+          <span class="si-icon">&#x1F4C4;</span>
+          <span class="si-label">利用規約</span>
+          <span class="si-arrow">&rsaquo;</span>
+        </div>
+        <div class="settings-item" onclick="showToast('ログアウトしました')">
+          <span class="si-icon">&#x1F6AA;</span>
+          <span class="si-label" style="color:var(--red)">ログアウト</span>
+          <span class="si-arrow">&rsaquo;</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:24px"></div>
+  </div>
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="tab" onclick="switchTab('home')"><span class="tab-icon">&#x1F3E0;</span><span class="tab-label">ホーム</span></div>
+    <div class="tab" onclick="switchTab('earn')"><span class="tab-icon">&#x1F381;</span><span class="tab-label">ためる</span></div>
+    <div class="tab" onclick="switchTab('quiz')"><span class="tab-icon">&#x1F4CB;</span><span class="tab-label">クイズ作成</span></div>
+    <div class="tab" onclick="switchTab('history')"><span class="tab-icon">&#x1F550;</span><span class="tab-label">履歴</span></div>
+    <div class="tab active" onclick="switchTab('mypage')"><span class="tab-icon">&#x1F464;</span><span class="tab-label">マイページ</span></div>
+  </div>
+</div>
+
+</div><!-- end .phone -->
+
+<script>
+/* ===== STATE ===== */
+let ptBalance = 500;
+let currentScreen = 'screen-splash';
+let currentTab = 'home';
+let selectedPrediction = 'yes';
+let betValue = 100;
+let gachaSpinning = false;
+let toastTimer = null;
+
+/* ===== SCREEN NAVIGATION ===== */
+function goScreen(id) {
+  const prev = document.getElementById(currentScreen);
+  const next = document.getElementById(id);
+  if (!prev || !next || currentScreen === id) return;
+  prev.classList.remove('active');
+  prev.classList.add('back');
+  setTimeout(() => prev.classList.remove('back'), 300);
+  next.classList.add('active');
+  currentScreen = id;
+}
+
+/* ===== TAB SWITCHING ===== */
+function switchTab(name) {
+  const tabMap = {
+    home: 'screen-home',
+    earn: 'screen-earn',
+    quiz: 'screen-quiz',
+    history: 'screen-history',
+    mypage: 'screen-mypage'
+  };
+  const screenId = tabMap[name];
+  if (!screenId) return;
+  currentTab = name;
+
+  // Switch screen
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active','back');
+  });
+  document.getElementById(screenId).classList.add('active');
+  currentScreen = screenId;
+
+  // Update all tab bars
+  document.querySelectorAll('.tabbar').forEach(bar => {
+    const tabs = bar.querySelectorAll('.tab');
+    const tabNames = ['home','earn','quiz','history','mypage'];
+    tabs.forEach((t, i) => {
+      t.classList.toggle('active', tabNames[i] === name);
+    });
+  });
+
+  syncBalances();
+}
+
+/* ===== CATEGORY SELECT ===== */
+function selectCat(el) {
+  el.parentElement.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ===== AVATAR SELECT ===== */
+function selectAvatar(el) {
+  el.parentElement.querySelectorAll('.ob-av').forEach(a => a.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* ===== GENDER SELECT ===== */
+function selectGender(el) {
+  el.parentElement.querySelectorAll('.ob-g').forEach(g => g.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+/* ===== MARKET DETAIL ===== */
+const marketData = {
+  ohtani: {
+    tag: '&#x26BE; スポーツ',
+    title: '大谷翔平は今シーズン50本塁打を達成するか？',
+    prob: '62%', multiplier: '2.4x', participants: '306人',
+    pool: '12,450 pt', deadline: '残り 42日'
+  },
+  weather: {
+    tag: '&#x1F326; 天気',
+    title: '今週末の東京の最高気温は15°C以上？',
+    prob: '73%', multiplier: '1.8x', participants: '189人',
+    pool: '5,230 pt', deadline: '残り 3日'
+  },
+  hakone: {
+    tag: '&#x1F3C3; スポーツ',
+    title: '第100回箱根駅伝 総合優勝校は？',
+    prob: '35%', multiplier: '3.2x', participants: '524人',
+    pool: '18,900 pt', deadline: '残り 28日'
+  },
+  kouhaku: {
+    tag: '&#x1F3A4; エンタメ',
+    title: '今期の紅白歌合戦の視聴率は30%超えるか？',
+    prob: '41%', multiplier: '2.8x', participants: '412人',
+    pool: '9,800 pt', deadline: '残り 55日'
+  },
+  boj: {
+    tag: '&#x1F3DB; 政治・経済',
+    title: '次の日銀金融政策決定会合で利上げはあるか？',
+    prob: '55%', multiplier: '2.2x', participants: '278人',
+    pool: '8,340 pt', deadline: '残り 14日'
+  },
+  jleague: {
+    tag: '&#x26BD; Jリーグ',
+    title: 'ヴィッセル神戸 vs 横浜F・マリノス',
+    prob: '58%', multiplier: '2.0x', participants: '198人',
+    pool: '4,120 pt', deadline: '残り 5日'
+  }
+};
+
+function openMarketDetail(key) {
+  const data = marketData[key] || marketData.ohtani;
+  document.getElementById('detailTag').innerHTML = data.tag;
+  document.getElementById('detailTitle').textContent = data.title;
+  document.getElementById('detailProb').textContent = data.prob;
+  document.getElementById('detailMultiplier').textContent = data.multiplier;
+  document.getElementById('detailParticipants').textContent = data.participants;
+  document.getElementById('detailPool').textContent = data.pool;
+  document.getElementById('detailDeadline').textContent = data.deadline;
+  // Reset prediction sheet
+  selectedPrediction = 'yes';
+  betValue = 100;
+  document.getElementById('betAmount').value = 100;
+  document.getElementById('psYes').classList.add('selected');
+  document.getElementById('psNo').classList.remove('selected');
+  updatePayout(data.multiplier);
+  goScreen('screen-detail');
+}
+
+/* ===== PREDICTION CONTROLS ===== */
+function selectPrediction(choice) {
+  selectedPrediction = choice;
+  const yes = document.getElementById('psYes');
+  const no = document.getElementById('psNo');
+  yes.classList.toggle('selected', choice === 'yes');
+  no.classList.toggle('selected', choice === 'no');
+}
+
+function adjustBet(delta) {
+  betValue = Math.max(10, Math.min(ptBalance, betValue + delta));
+  document.getElementById('betAmount').value = betValue;
+  updatePayoutFromCurrent();
+}
+
+function setBet(val) {
+  betValue = Math.min(ptBalance, val);
+  document.getElementById('betAmount').value = betValue;
+  updatePayoutFromCurrent();
+}
+
+function updatePayout(multiplierStr) {
+  const mult = parseFloat(multiplierStr);
+  const payout = Math.round(betValue * mult);
+  document.getElementById('psPayout').textContent = '的中時の獲得: 約 ' + payout + ' pt';
+}
+
+function updatePayoutFromCurrent() {
+  const multText = document.getElementById('detailMultiplier').textContent;
+  updatePayout(multText);
+}
+
+function submitPrediction() {
+  if (betValue > ptBalance) {
+    showToast('ポイントが不足しています');
+    return;
+  }
+  ptBalance -= betValue;
+  syncBalances();
+  const choice = selectedPrediction === 'yes' ? 'YES' : 'NO';
+  showToast(choice + 'に' + betValue + ' ptを予想しました！');
+  setTimeout(() => goScreen('screen-home'), 800);
+}
+
+/* ===== BALANCE SYNC ===== */
+function syncBalances() {
+  document.getElementById('ptDisplay').textContent = ptBalance;
+  document.querySelectorAll('.ptSync').forEach(el => el.textContent = ptBalance);
+}
+
+/* ===== EARN TAB SWITCHING ===== */
+function switchEarnTab(panel, el) {
+  document.querySelectorAll('.earn-tabs .et').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.earn-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + panel).classList.add('active');
+}
+
+/* ===== HISTORY TAB SWITCHING ===== */
+function switchHistoryTab(panel, el) {
+  document.querySelectorAll('.history-tabs .ht').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.history-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + panel).classList.add('active');
+}
+
+/* ===== GACHA ===== */
+function openGacha() {
+  document.getElementById('gachaOverlay').classList.add('show');
+  document.getElementById('gachaResult').classList.remove('show');
+  document.getElementById('gachaSpinBtn').disabled = false;
+  // Reset wheel
+  const g = document.getElementById('gachaWheelGroup');
+  g.style.transition = 'none';
+  g.setAttribute('transform', 'rotate(0,100,100)');
+}
+
+function closeGacha() {
+  document.getElementById('gachaOverlay').classList.remove('show');
+  gachaSpinning = false;
+}
+
+function spinGacha() {
+  if (gachaSpinning) return;
+  gachaSpinning = true;
+  document.getElementById('gachaSpinBtn').disabled = true;
+
+  const prizes = [
+    { label: '100 pt', pts: 100 },
+    { label: '200 pt', pts: 200 },
+    { label: '500 pt', pts: 500 },
+    { label: '1000 pt', pts: 1000 },
+    { label: 'レアバッジ', pts: 0 },
+    { label: '50 pt', pts: 50 }
+  ];
+  const winIndex = Math.floor(Math.random() * prizes.length);
+  // Each segment = 60 degrees; spin multiple full rotations + land on segment
+  const targetAngle = 360 * 5 + (360 - winIndex * 60 - 30);
+  const g = document.getElementById('gachaWheelGroup');
+  g.style.transition = 'transform 3s cubic-bezier(0.17,0.67,0.12,0.99)';
+  g.setAttribute('transform', 'rotate(' + targetAngle + ',100,100)');
+
+  setTimeout(() => {
+    const prize = prizes[winIndex];
+    const resultEl = document.getElementById('gachaResult');
+    if (prize.pts > 0) {
+      ptBalance += prize.pts;
+      syncBalances();
+      resultEl.innerHTML = 'おめでとう！' + prize.label + ' 獲得！';
+    } else {
+      resultEl.innerHTML = 'おめでとう！レアバッジ獲得！';
+    }
+    resultEl.classList.add('show');
+    gachaSpinning = false;
+  }, 3200);
+}
+
+/* ===== TOAST ===== */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ===== ONBOARDING AUTO-FLOW ===== */
+window.addEventListener('DOMContentLoaded', () => {
+  // Splash -> Login after 2s
+  setTimeout(() => goScreen('screen-login'), 2000);
+});
+
+/* Loading -> Bonus after 2s */
+const observer = new MutationObserver(() => {
+  if (document.getElementById('screen-loading').classList.contains('active')) {
+    setTimeout(() => goScreen('screen-bonus'), 2000);
+  }
+});
+observer.observe(document.getElementById('screen-loading'), { attributes: true, attributeFilter: ['class'] });
+</script>
+</body>
+</html>

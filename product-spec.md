@@ -1,5 +1,7 @@
 # MIRAIMA Clone - Comprehensive Product Specification
 
+> ⚠️ **Legacy document (not Phase 1 authoritative):** This file contains older parimutuel/coins/refund/redemption designs that conflict with the Phase 1 AMM (LMSR) spec. For Phase 1 implementation, use `/Users/tank/Code/mirai-yosoku/product-spec-v2.md` and `/Users/tank/Code/mirai-yosoku/docs/product/spec/README.md` instead.
+
 **Purpose:** End-to-end copy of MIRAIMA (miraima.app) — a Japanese prediction market platform where users predict future events and earn redeemable points. This spec is designed to be handed to an AI coding agent (Codex 5.3 / Claude) for full implementation as a web + mobile app with a scalable backend.
 
 **Reference products:** MIRAIMA (miraima.app), Kalshi (kalshi.com)

@@ -1,134 +1,48 @@
-# Product Implementation Plan
+# Phase 1 Implementation Plan (from `product-spec-v2.md`)
 
 **Overall Progress:** `0%`
 
-## Principles
+## Tasks
 
-- Build fast with a modular monolith in one TypeScript monorepo.
-- Keep scale path open from day 1 with separate deployables: `api`, `worker`, `scheduler`, `web`, `admin`, `mobile`.
-- Treat economy logic as financial-grade: ledger-first, idempotent, auditable, reversible.
-- Keep release risk low with feature flags, canaries, SLOs, and rollback playbooks.
+- [ ] 🟥 **Step 1: Lock Phase 1 boundaries and contracts**
+  - [ ] 🟥 Lock Phase 1 delivery targets to `mobile` user app + `admin` surface.
+  - [ ] 🟥 Lock mobile framework to `Expo React Native` for Phase 1.
+  - [ ] 🟥 Lock mobile client architecture: Expo managed workflow, Expo Router, secure token storage, polling state sync, EAS env channels.
+  - [ ] 🟥 Keep `web` user app scope as a secondary post-Phase-1 delivery track.
+  - [ ] 🟥 Enforce canonical IA (`Home / History / My Page`) and Phase 1 guardrails server-side.
+  - [ ] 🟥 Keep UTC storage + JST display/reset behavior consistent across APIs and UI.
+  - [ ] 🟥 Mark all Section 15.2 items as explicitly deferred (`NOT_IN_PHASE_1` / feature-flagged).
 
-## Locked Decisions (From Spec Review)
+- [ ] 🟥 **Step 2: Build auth and onboarding gates**
+  - [ ] 🟥 Implement Google/Apple social auth flows and session lifecycle.
+  - [ ] 🟥 Implement onboarding profile capture and age gate (`>= 18`).
+  - [ ] 🟥 Implement one-time initial grant (~`500` points) with device/account anti-abuse checks.
+  - [ ] 🟥 Implement phone verification flow and gate trade execution on `phone_verified=true`.
 
-- [ ] 🟥 Redemption threshold is `50,000 points = ¥500` everywhere.
-- [ ] 🟥 Settlement stores `base_coin_payout`; conversion happens at claim/default time.
-- [ ] 🟥 Ad-watch payouts are capped by market budget with pro-rata scaling (`market_ad_payout_factor`).
-- [ ] 🟥 Points expiration uses `point_lots` + scheduled expiry jobs (not exchange-time-only logic).
-- [ ] 🟥 SSE auth uses short-lived opaque session token (no JWT in URL).
-- [ ] 🟥 Referral code applies only during auth register/social endpoints.
+- [ ] 🟥 **Step 3: Build markets and AMM trading core**
+  - [ ] 🟥 Implement markets/options APIs for binary + multi-option markets and detail/history views.
+  - [ ] 🟥 Implement quote-first LMSR trading (`POST /api/trades/quote` -> `POST /api/trades`) with slippage guard.
+  - [ ] 🟥 Enforce trade constraints: close-time rejection, single-sided positions, min/max shares, non-negative balance.
 
-## Workstreams
+- [ ] 🟥 **Step 4: Build lifecycle, settlement, and admin minimum**
+  - [ ] 🟥 Implement market lifecycle transitions (`draft/open/betting_closed/resolved/voided/suspended`) with `close_at < resolution_date`.
+  - [ ] 🟥 Implement deterministic close snapshot + settlement + void payout rules.
+  - [ ] 🟥 Implement minimum admin actions: create/edit markets, resolve/void/suspend/correct, basic user lookup/balance adjustment.
 
-- [ ] 🟥 **Step 1: Monorepo Foundation and Engineering Standards**
-  - [ ] 🟥 Initialize workspace structure for `apps/*` and `packages/*`.
-  - [ ] 🟥 Add shared TypeScript config, linting, formatting, testing, commit hooks.
-  - [ ] 🟥 Add env templates, secrets contract, config validation.
-  - [ ] 🟥 Add CI pipelines for lint/typecheck/test/build and migration checks.
+- [ ] 🟥 **Step 5: Deliver Phase 1 mobile app surfaces**
+  - [ ] 🟥 Implement Home feed, Market Detail, and Predict bottom sheet with quote-driven estimated cost.
+  - [ ] 🟥 Implement History segmented states (`Participating` / `Results`) with empty/loading/error states.
+  - [ ] 🟥 Implement My Page essentials (point balance, rank summary card, settings, invite/coupon entries).
+  - [ ] 🟥 Implement zero-point and insufficient-point UX copy/behavior (trade blocked).
 
-- [ ] 🟥 **Step 2: Architecture Baseline (Fast + Scalable)**
-  - [ ] 🟥 Create deployable services: `api`, `worker`, `scheduler`, `web`, `admin`, `mobile`.
-  - [ ] 🟥 Define domain modules: auth, markets, predictions, economy, exchange, social, notifications, admin.
-  - [ ] 🟥 Add event/outbox pattern for reliable async side effects.
-  - [ ] 🟥 Add feature flag framework and environment-based rollout controls.
+- [ ] 🟥 **Step 6: Add Phase 1 supporting features**
+  - [ ] 🟥 Implement referral basics (`code generate/apply`) and onboarding/settings integration.
+  - [ ] 🟥 Implement Expo push token registration and basic push delivery for core events (resolved/security).
+  - [ ] 🟥 Implement analytics instrumentation for all mobile screen views and user actions with required event schema.
+  - [ ] 🟥 Implement ranking metric for My Page (`points_earned` timeframe logic).
 
-- [ ] 🟥 **Step 3: Data Model and Migration Strategy**
-  - [ ] 🟥 Implement revised schema from `product-spec.md` including deferred FKs and indexes.
-  - [ ] 🟥 Add `point_lots`, ad payout budget fields, inflight exchange unique constraint.
-  - [ ] 🟥 Add balance projection + reconciliation jobs.
-  - [ ] 🟥 Add migration safety pattern (expand/contract) and seed fixtures.
-
-- [ ] 🟥 **Step 4: Economy Engine (Critical Path)**
-  - [ ] 🟥 Implement atomic coin/point mutation primitives with idempotency keys.
-  - [ ] 🟥 Implement prediction placement transaction with market/user row locks and guarded writes.
-  - [ ] 🟥 Implement settlement pipeline: normal, sweep, void, correction.
-  - [ ] 🟥 Implement reward claim flow (`POINTS`/`COINS`) using `base_coin_payout`.
-  - [ ] 🟥 Implement points expiry (lot consumption/refund preservation/expiration job).
-
-- [ ] 🟥 **Step 5: Auth and Identity**
-  - [ ] 🟥 Email/password auth, refresh rotation, verify email, password reset.
-  - [ ] 🟥 Social auth (LINE/Google/Apple abstraction), invite-code-on-register/social only.
-  - [ ] 🟥 Device/session management and logout-all.
-  - [ ] 🟥 Admin auth with TOTP and strict role-based access control.
-
-- [ ] 🟥 **Step 6: User-Facing API (Phase 1 + 1b)**
-  - [ ] 🟥 Markets listing/search/detail/comments/probability history.
-  - [ ] 🟥 Predictions (coin entry first, then ad-watch with callback verification).
-  - [ ] 🟥 Missions (daily login + make prediction + ad mission in 1b).
-  - [ ] 🟥 Profile/stats/transactions/exchange APIs.
-  - [ ] 🟥 Notification APIs and push token registration.
-
-- [ ] 🟥 **Step 7: Exchange and Fulfillment Reliability**
-  - [ ] 🟥 Giftee integration adapter with retry, timeout, dedup, refund safety.
-  - [ ] 🟥 Enforce cooldown/monthly limits/KYC-lite threshold at >=¥2,000 month-to-date.
-  - [ ] 🟥 Encrypt gift card codes with AES-256-GCM and key rotation policy.
-  - [ ] 🟥 Add exchange state machine invariants and admin retry/refund controls.
-
-- [ ] 🟥 **Step 8: Web App (Next.js) - Phase 1 UX**
-  - [ ] 🟥 Build onboarding, auth, home, market detail, live, results, profile, exchange history.
-  - [ ] 🟥 Implement payout estimate UI and reward choice UX with 72h timer states.
-  - [ ] 🟥 Implement PWA shell, offline banner, install prompt, analytics hooks.
-  - [ ] 🟥 Add optimistic updates with server reconciliation.
-
-- [ ] 🟥 **Step 9: Admin App (Next.js, Separate Surface)**
-  - [ ] 🟥 Market CRUD + resolve/void/suspend/re-resolve.
-  - [ ] 🟥 User management (ban/unban/adjust balances with mandatory reason).
-  - [ ] 🟥 Exchange operations and moderation queue.
-  - [ ] 🟥 Audit log explorer with filters/export.
-
-- [ ] 🟥 **Step 10: Mobile App (Expo) - Parallel Track**
-  - [ ] 🟥 Scaffold Expo app with shared API client/contracts.
-  - [ ] 🟥 Implement Phase 1 parity screens with mobile-native navigation.
-  - [ ] 🟥 Add push notification support and deep-link handling.
-  - [ ] 🟥 Add ad SDK wrappers and callback confirmation UX (Phase 1b).
-
-- [ ] 🟥 **Step 11: Real-time, Jobs, and Schedulers**
-  - [ ] 🟥 SSE session endpoint + market stream endpoint + polling fallback.
-  - [ ] 🟥 Jobs: market close, daily/weekly resets (JST), auto-claim, settlement, reconciliation.
-  - [ ] 🟥 Jobs: points-lot expiry, snapshot compression, notification fanout.
-  - [ ] 🟥 Add dead-letter queues and replay tooling.
-
-- [ ] 🟥 **Step 12: Security and Compliance Hardening**
-  - [ ] 🟥 Rate limiting matrix, anti-abuse controls, idempotency enforcement.
-  - [ ] 🟥 Security headers, CSP, CORS policies, input sanitization.
-  - [ ] 🟥 Secrets management and key rotation runbook.
-  - [ ] 🟥 Data retention and account deletion grace-period workflows.
-
-- [ ] 🟥 **Step 13: Observability and SLOs**
-  - [ ] 🟥 Instrument tracing/logging/metrics for API, worker, scheduler, SSE.
-  - [ ] 🟥 Add product analytics events aligned to funnel and KPI targets.
-  - [ ] 🟥 Define alerts: payout anomalies, exchange failure spikes, queue lag, error budgets.
-  - [ ] 🟥 Build operational dashboards for economics and liability monitoring.
-
-- [ ] 🟥 **Step 14: Testing and Quality Gates**
-  - [ ] 🟥 Unit tests for payout formulas, caps, and conversion edge cases.
-  - [ ] 🟥 Integration tests for atomic transactions and race conditions.
-  - [ ] 🟥 End-to-end tests for core loops (predict -> resolve -> claim -> exchange).
-  - [ ] 🟥 Load tests for market listing, prediction writes, SSE fanout.
-  - [ ] 🟥 Chaos/failure tests for Giftee outage and worker retries.
-
-- [ ] 🟥 **Step 15: Launch Strategy and Scale Readiness**
-  - [ ] 🟥 Staged rollout: internal -> closed beta -> public.
-  - [ ] 🟥 Define runbooks (incident, rollback, data correction, support escalations).
-  - [ ] 🟥 Capacity plan for success scenario (10x DAU and prediction throughput).
-  - [ ] 🟥 Post-launch backlog for Phase 2/3 features and WebSocket migration trigger criteria.
-
-## Milestone Sequence
-
-- [ ] 🟥 **M1 (Core Engine Ready):** Steps 1-4 complete.
-- [ ] 🟥 **M2 (MVP Functional):** Steps 5-9 complete.
-- [ ] 🟥 **M3 (Mobile + Ads + Realtime):** Steps 10-11 complete.
-- [ ] 🟥 **M4 (Production Hardening):** Steps 12-15 complete.
-
-## Risks and Mitigations
-
-- [ ] 🟥 **Economy drift risk:** enforce ledger + reconciliation + invariant alarms.
-- [ ] 🟥 **Fraud risk (ads/exchange/referrals):** layered anti-abuse + review queues.
-- [ ] 🟥 **Latency risk under growth:** caching + query tuning + queue backpressure controls.
-- [ ] 🟥 **Operational risk:** SLO dashboards, on-call runbooks, replayable jobs.
-
-## Out of Scope for Initial Build
-
-- [ ] 🟥 Real-money order-book trading.
-- [ ] 🟥 Community-created markets without moderation gate.
-- [ ] 🟥 Full social follow feed (kept for later phase unless needed for launch).
+- [ ] 🟥 **Step 7: Verify release readiness**
+  - [ ] 🟥 Enforce atomic/idempotent state-changing APIs with auth + rate limits + admin audit trail.
+  - [ ] 🟥 Validate analytics coverage and data quality thresholds for all Phase 1 mobile flows.
+  - [ ] 🟥 Validate Phase 1 acceptance criteria in Section 17 end-to-end.
+  - [ ] 🟥 Confirm out-of-scope exclusions from Section 15.2 are not required for launch.
