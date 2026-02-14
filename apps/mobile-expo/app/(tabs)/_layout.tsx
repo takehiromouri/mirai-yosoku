@@ -1,5 +1,6 @@
 import { Redirect, Tabs } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { trackEvent } from '../../src/analytics';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
@@ -51,11 +52,31 @@ function IconProfile({ focused }: { focused: boolean }) {
 }
 
 function TabIcon({ focused, icon, label }: { focused: boolean; icon: React.ReactNode; label: string }) {
+  const scale = useRef(new Animated.Value(focused ? 1 : 0.85)).current;
+  const opacity = useRef(new Animated.Value(focused ? 1 : 0.7)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(scale, {
+        toValue: focused ? 1 : 0.85,
+        useNativeDriver: true,
+        tension: 300,
+        friction: 15,
+      }),
+      Animated.spring(opacity, {
+        toValue: focused ? 1 : 0.7,
+        useNativeDriver: true,
+        tension: 300,
+        friction: 15,
+      }),
+    ]).start();
+  }, [focused]);
+
   return (
     <View style={styles.tabItem}>
-      <View style={[styles.tabIconPill, focused && styles.tabIconPillActive]}>
+      <Animated.View style={[styles.tabIconPill, focused && styles.tabIconPillActive, { transform: [{ scale }], opacity }]}>
         {icon}
-      </View>
+      </Animated.View>
       <Text style={[styles.tabLabel, focused && styles.tabLabelActive]} numberOfLines={1}>
         {label}
       </Text>

@@ -8,7 +8,7 @@ import { AppSurface } from '../src/components/AppSurface';
 import { WalletHeader } from '../src/components/WalletHeader';
 import { useSession } from '../src/session';
 import { theme, shadows } from '../src/theme';
-import { AnimatedPressable, FadeInView } from '../src/animations';
+import { AnimatedPressable, FadeInView, animateLayout } from '../src/animations';
 
 type Timeframe = 'daily' | 'weekly' | 'monthly';
 
@@ -20,7 +20,7 @@ const timeframeTabs: { key: Timeframe; label: string }[] = [
 
 export default function RankingScreen() {
   const router = useRouter();
-  const { api, me, session, sessionId } = useSession();
+  const { api, me, refreshMe, session, sessionId } = useSession();
   const [timeframe, setTimeframe] = useState<Timeframe>('weekly');
 
   useFocusEffect(
@@ -39,6 +39,7 @@ export default function RankingScreen() {
   );
 
   function handleTimeframeChange(tf: Timeframe) {
+    animateLayout();
     setTimeframe(tf);
     if (!session) {
       return;
@@ -58,7 +59,7 @@ export default function RankingScreen() {
     : null;
 
   return (
-    <AppSurface contentContainerStyle={{ backgroundColor: theme.colors.gray50 }}>
+    <AppSurface contentContainerStyle={{ backgroundColor: theme.colors.gray50 }} onRefresh={async () => { await refreshMe(); }}>
       <WalletHeader points={me?.balances.points ?? null} />
 
       <View style={styles.topBar}>
@@ -73,6 +74,7 @@ export default function RankingScreen() {
         {timeframeTabs.map((tab) => (
           <AnimatedPressable
             key={tab.key}
+            scaleValue={0.94}
             style={[styles.tab, timeframe === tab.key && styles.tabActive]}
             onPress={() => handleTimeframeChange(tab.key)}
           >

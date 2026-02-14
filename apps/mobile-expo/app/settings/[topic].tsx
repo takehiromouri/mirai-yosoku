@@ -2,7 +2,9 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Linking,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -407,6 +409,7 @@ export default function SettingTopicScreen() {
 
   return (
     <AppSurface>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={100}>
       <WalletHeader points={me?.balances.points ?? null} />
 
       <AnimatedPressable style={styles.back} onPress={() => router.back()}>
@@ -497,6 +500,7 @@ export default function SettingTopicScreen() {
 
       {status ? <StatePanel title="完了" body={status} /> : null}
       {error ? <StatePanel title="エラー" body={error} tone="error" /> : null}
+      </KeyboardAvoidingView>
     </AppSurface>
   );
 }

@@ -2,7 +2,9 @@ import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -319,6 +321,7 @@ export default function OnboardingScreen() {
 
   return (
     <AppSurface scrollable={false}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
       <View style={styles.wrap}>
         {step > 1 ? (
           <AnimatedPressable style={styles.backBtn} onPress={handleBack}>
@@ -367,6 +370,7 @@ export default function OnboardingScreen() {
               ].map((choice) => (
                 <AnimatedPressable
                   key={choice.value}
+                  scaleValue={0.94}
                   style={[styles.genderBtn, gender === choice.value ? styles.genderBtnSelected : null]}
                   onPress={() => setGender(choice.value)}
                 >
@@ -454,6 +458,8 @@ export default function OnboardingScreen() {
           </AnimatedPressable>
         ) : null}
       </View>
+
+      </KeyboardAvoidingView>
 
       <Modal visible={ageGateBlocked} transparent animationType="fade" onRequestClose={() => setAgeGateBlocked(false)}>
         <View style={styles.blockOverlay}>

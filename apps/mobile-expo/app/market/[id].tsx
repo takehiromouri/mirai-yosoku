@@ -451,14 +451,14 @@ export default function MarketDetailScreen() {
   return (
     <AppSurface>
       <View style={styles.detailHeader}>
-        <AnimatedPressable style={styles.backBtn} onPress={() => void handleBack()} testID="market-back-home">
+        <AnimatedPressable style={styles.backBtn} onPress={() => void handleBack()} testID="market-back-home" scaleValue={0.88}>
           <Text style={styles.backBtnText}>‹</Text>
         </AnimatedPressable>
         <View style={styles.detailTitleArea}>
           <Text style={styles.detailTitle} numberOfLines={1}>{market?.title ?? ''}</Text>
           <Text style={styles.detailPublisher}>{market?.source_label ?? ''}</Text>
         </View>
-        <AnimatedPressable style={styles.refreshBtn} onPress={() => void handleRefresh()}>
+        <AnimatedPressable style={styles.refreshBtn} onPress={() => void handleRefresh()} scaleValue={0.88}>
           <RefreshIconSmall />
         </AnimatedPressable>
       </View>
@@ -527,6 +527,7 @@ export default function MarketDetailScreen() {
               {ranges.map((key) => (
                 <AnimatedPressable
                   key={key}
+                  scaleValue={0.92}
                   style={[styles.chartFilter, range === key ? styles.chartFilterActive : null]}
                   onPress={() => void loadHistory(key)}
                 >
@@ -590,6 +591,7 @@ export default function MarketDetailScreen() {
             <Text style={styles.amountLabel}>コイン数を設定</Text>
             <View style={styles.amountControls}>
               <AnimatedPressable
+                scaleValue={0.88}
                 style={[styles.amountBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => setShares((v) => Math.max(1, v - 1))}
                 disabled={tradeControlsDisabled}
@@ -599,6 +601,7 @@ export default function MarketDetailScreen() {
               </AnimatedPressable>
               <Text style={styles.amountValue}>{shares}</Text>
               <AnimatedPressable
+                scaleValue={0.88}
                 style={[styles.amountBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => setShares((v) => Math.min(maxSharesPerTrade, v + 1))}
                 disabled={tradeControlsDisabled}
@@ -610,6 +613,7 @@ export default function MarketDetailScreen() {
 
             <View style={styles.quickBtns}>
               <AnimatedPressable
+                scaleValue={0.93}
                 style={[styles.quickBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => setShares((v) => Math.min(maxSharesPerTrade, v + 1))}
                 disabled={tradeControlsDisabled}
@@ -618,6 +622,7 @@ export default function MarketDetailScreen() {
                 <Text style={styles.quickBtnText}>+1</Text>
               </AnimatedPressable>
               <AnimatedPressable
+                scaleValue={0.93}
                 style={[styles.quickBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => setShares((v) => Math.min(maxSharesPerTrade, v + 5))}
                 disabled={tradeControlsDisabled}
@@ -626,6 +631,7 @@ export default function MarketDetailScreen() {
                 <Text style={styles.quickBtnText}>+5</Text>
               </AnimatedPressable>
               <AnimatedPressable
+                scaleValue={0.93}
                 style={[styles.quickBtn, tradeControlsDisabled ? styles.controlDisabled : null]}
                 onPress={() => void handleMaxBuyShares()}
                 disabled={tradeControlsDisabled}

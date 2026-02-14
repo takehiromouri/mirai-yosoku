@@ -189,7 +189,7 @@ export default function HomeScreen() {
   const heroMarket = markets[0] ?? null;
 
   return (
-    <AppSurface>
+    <AppSurface onRefresh={loadHome}>
       <WalletHeader
         points={me?.balances.points ?? null}
         onRefresh={handleRefresh}
@@ -202,6 +202,7 @@ export default function HomeScreen() {
         {categories.map((item) => (
           <AnimatedPressable
             key={item}
+            scaleValue={0.94}
             style={[styles.catTab, category === item ? styles.catTabActive : null]}
             onPress={() => {
               setCategory(item);
@@ -295,6 +296,7 @@ export default function HomeScreen() {
               <FadeInView key={`fade-${market.id}`} delay={index * 50}>
               <AnimatedPressable
                 key={market.id}
+                scaleValue={0.985}
                 style={styles.feedCard}
                 testID={`home-market-${index}`}
                 onPress={() => {

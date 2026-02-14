@@ -214,7 +214,7 @@ export default function HistoryScreen() {
   }
 
   return (
-    <AppSurface contentContainerStyle={{ backgroundColor: '#F5F7FA' }}>
+    <AppSurface contentContainerStyle={{ backgroundColor: '#F5F7FA' }} onRefresh={() => loadSegment(segment, { showLoading: false })}>
       <WalletHeader
         points={me?.balances.points ?? null}
         onRefresh={handleRefresh}
@@ -224,6 +224,7 @@ export default function HistoryScreen() {
 
       <View style={styles.segmentRow}>
         <AnimatedPressable
+          scaleValue={0.94}
           style={[styles.segment, segment === 'participating' ? styles.segmentActive : styles.segmentInactive]}
           onPress={() => switchSegment('participating')}
           testID="history-segment-participating"
@@ -234,6 +235,7 @@ export default function HistoryScreen() {
           </Text>
         </AnimatedPressable>
         <AnimatedPressable
+          scaleValue={0.94}
           style={[styles.segment, segment === 'results' ? styles.segmentActive : styles.segmentInactive]}
           onPress={() => switchSegment('results')}
           testID="history-segment-results"

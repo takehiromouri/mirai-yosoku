@@ -2,6 +2,8 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -211,6 +213,7 @@ export default function PhoneScreen() {
 
   return (
     <AppSurface scrollable={false}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
       <View style={styles.wrap}>
         <View>
           <AnimatedPressable style={styles.back} onPress={() => void handleBack()} testID="phone-back">
@@ -267,6 +270,7 @@ export default function PhoneScreen() {
         {status ? <StatePanel title="完了" body={status} /> : null}
         {error ? <StatePanel title="認証エラー" body={error} tone="error" /> : null}
       </View>
+      </KeyboardAvoidingView>
     </AppSurface>
   );
 }

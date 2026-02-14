@@ -49,6 +49,7 @@ Keep this file short. Treat it as a map to source-of-truth documents.
 - No style-only churn unless it unblocks correctness, legibility, or reliability.
 - No merging uncertain behavior without a follow-up validation plan.
 - No shipping user-facing behavior without analytics events per `/Users/tank/Code/mirai-yosoku/docs/product/spec/observability-and-slos.md` and `/Users/tank/Code/mirai-yosoku/docs/product/spec/ux-screen-contracts-phase1.md`.
+- No shipping mobile UI without interaction quality patterns per `/Users/tank/Code/mirai-yosoku/CLAUDE.md` (AnimatedPressable, FadeInView, ShimmerView, animateLayout, RefreshControl, KeyboardAvoidingView).
 
 ## Recurring Maintenance
 - Weekly: doc-gardening pass for stale docs, broken links, and drift from current plans.
