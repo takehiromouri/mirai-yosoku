@@ -1,0 +1,127 @@
+## pnpm lint
+! The local project doesn't define a 'packageManager' field. Corepack will now add one referencing pnpm@10.29.3+sha512.498e1fb4cca5aa06c1dcf2611e6fafc50972ffe7189998c409e90de74566444298ffe43e6cd2acdc775ba1aa7cc5e092a8b7054c811ba8c5770f84693d33d2dc.
+! For more details about this field, consult the documentation at https://nodejs.org/api/packages.html#packagemanager
+
+
+> mirai-yosoku@0.1.0 lint /Users/tank/Code/mirai-yosoku
+> node scripts/lint.js
+
+lint ok (0 files checked)
+(node:94769) ExperimentalWarning: globSync is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+## pnpm typecheck
+
+> mirai-yosoku@0.1.0 typecheck /Users/tank/Code/mirai-yosoku
+> tsc --project tsconfig.typecheck.json --noEmit
+
+apps/api/src/app.js(3,35): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../../../packages/core/src/auth.js'?
+apps/api/src/app.js(4,54): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../../../packages/core/src/errors.js'?
+apps/api/src/app.js(5,30): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../../../packages/core/src/engine.js'?
+apps/mobile/src/analytics.js(1,71): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../../../packages/core/src/constants.js'?
+apps/mobile/src/analytics.js(2,26): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../../../packages/core/src/utils.js'?
+packages/core/src/auth.js(2,66): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './constants.js'?
+packages/core/src/auth.js(3,41): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './time.js'?
+packages/core/src/auth.js(4,34): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './utils.js'?
+packages/core/src/auth.js(30,17): error TS2339: Property 'aud' does not exist on type 'string | JwtPayload'.
+  Property 'aud' does not exist on type 'string'.
+packages/core/src/auth.js(33,34): error TS2339: Property 'sid' does not exist on type 'string | JwtPayload'.
+  Property 'sid' does not exist on type 'string'.
+packages/core/src/auth.js(36,17): error TS2339: Property 'exp' does not exist on type 'string | JwtPayload'.
+  Property 'exp' does not exist on type 'string'.
+packages/core/src/auth.js(41,22): error TS2339: Property 'sid' does not exist on type 'string | JwtPayload'.
+  Property 'sid' does not exist on type 'string'.
+packages/core/src/auth.js(42,22): error TS2339: Property 'aud' does not exist on type 'string | JwtPayload'.
+  Property 'aud' does not exist on type 'string'.
+packages/core/src/config.js(1,88): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './constants.js'?
+packages/core/src/engine.js(1,240): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './constants.js'?
+packages/core/src/engine.js(2,47): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './auth.js'?
+packages/core/src/engine.js(3,31): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './config.js'?
+packages/core/src/engine.js(4,26): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './errors.js'?
+packages/core/src/engine.js(5,34): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './idempotency.js'?
+packages/core/src/engine.js(6,127): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './lmsr.js'?
+packages/core/src/engine.js(7,56): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './rateLimit.js'?
+packages/core/src/engine.js(8,36): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './state.js'?
+packages/core/src/engine.js(9,89): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './time.js'?
+packages/core/src/engine.js(10,72): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './utils.js'?
+packages/core/src/idempotency.js(1,26): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './errors.js'?
+packages/core/src/idempotency.js(2,27): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './time.js'?
+packages/core/src/idempotency.js(3,26): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './utils.js'?
+packages/core/src/lmsr.js(2,41): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './constants.js'?
+packages/core/src/rateLimit.js(1,26): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './errors.js'?
+packages/core/src/rateLimit.js(2,26): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './utils.js'?
+packages/core/src/state.js(1,27): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './time.js'?
+packages/core/src/state.js(2,34): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './utils.js'?
+packages/core/src/time.js(1,30): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './constants.js'?
+ ELIFECYCLE  Command failed with exit code 2.
+## pnpm test:unit
+
+> mirai-yosoku@0.1.0 test:unit /Users/tank/Code/mirai-yosoku
+> vitest run tests/unit --reporter=verbose
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+No test files found, exiting with code 1
+
+filter: tests/unit
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+
+ ELIFECYCLE  Command failed with exit code 1.
+## pnpm test:integration
+
+> mirai-yosoku@0.1.0 test:integration /Users/tank/Code/mirai-yosoku
+> vitest run tests/integration --reporter=verbose
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+No test files found, exiting with code 1
+
+filter: tests/integration
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+
+ ELIFECYCLE  Command failed with exit code 1.
+## pnpm test:contract
+
+> mirai-yosoku@0.1.0 test:contract /Users/tank/Code/mirai-yosoku
+> vitest run tests/contract --reporter=verbose
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+No test files found, exiting with code 1
+
+filter: tests/contract
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+
+ ELIFECYCLE  Command failed with exit code 1.
+## pnpm test:e2e
+
+> mirai-yosoku@0.1.0 test:e2e /Users/tank/Code/mirai-yosoku
+> vitest run tests/e2e --reporter=verbose
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+No test files found, exiting with code 1
+
+filter: tests/e2e
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+
+ ELIFECYCLE  Command failed with exit code 1.
+## pnpm db:migrate:check
+
+> mirai-yosoku@0.1.0 db:migrate:check /Users/tank/Code/mirai-yosoku
+> node scripts/db-migrate-check.js
+
+db:migrate:check ok (1 files)
+## pnpm build
+
+> mirai-yosoku@0.1.0 build /Users/tank/Code/mirai-yosoku
+> node scripts/build.js
+
+build ok

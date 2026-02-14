@@ -1,0 +1,39 @@
+{
+  "name": "mirai-yosoku",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "node scripts/lint.js",
+    "typecheck": "tsc --project tsconfig.typecheck.json --noEmit && pnpm --filter @mirai/mobile-expo exec tsc --noEmit",
+    "test:unit": "vitest run tests/unit --reporter=verbose --maxWorkers=1",
+    "test:integration": "vitest run tests/integration --reporter=verbose --maxWorkers=1",
+    "test:contract": "vitest run tests/contract --reporter=verbose --maxWorkers=1",
+    "test:e2e": "vitest run tests/e2e --reporter=verbose --maxWorkers=1",
+    "db:migrate": "node scripts/db-migrate.js",
+    "db:migrate:check": "node scripts/db-migrate-check.js",
+    "build": "node scripts/build.js && pnpm build:mobile:web",
+    "smoke:runtime": "node scripts/runtime-smoke.js",
+    "start:api": "node apps/api/src/server.js",
+    "start:worker": "node apps/worker/src/worker.js",
+    "start": "node apps/api/src/server.js",
+    "start:mobile": "pnpm --filter @mirai/mobile-expo start",
+    "start:mobile:web": "pnpm --filter @mirai/mobile-expo web",
+    "build:mobile:web": "pnpm --filter @mirai/mobile-expo export:web",
+    "smoke:mobile": "node scripts/mobile-expo-smoke.js"
+  },
+  "dependencies": {
+    "decimal.js": "10.6.0",
+    "express": "4.22.1",
+    "jsonwebtoken": "9.0.3",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.13",
+    "playwright": "1.54.2",
+    "supertest": "7.2.2",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  },
+  "packageManager": "pnpm@10.29.3+sha512.498e1fb4cca5aa06c1dcf2611e6fafc50972ffe7189998c409e90de74566444298ffe43e6cd2acdc775ba1aa7cc5e092a8b7054c811ba8c5770f84693d33d2dc"
+}

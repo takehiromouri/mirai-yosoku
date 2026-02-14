@@ -16,6 +16,7 @@ When documents conflict, resolve in this order:
 - `/Users/tank/Code/mirai-yosoku/docs/spec.md` is the single authoritative root product spec for Phase 1.
 - `/Users/tank/Code/mirai-yosoku/docs/plan.md` may exist as a planning artifact, but it is **not** authoritative for Phase 1 behavior.
 - Agents must not “fill gaps” by copying legacy parimutuel/refund/redemption behaviors; implement only what is defined by the precedence list above.
+- Current repo runtime note: primary mobile implementation lives in `/Users/tank/Code/mirai-yosoku/apps/mobile-expo`; `/mobile` remains a verification fallback harness.
 
 ## What lives here (and why)
 This folder exists to prevent agents from inventing behavior in “gaps” by making key areas **explicit and testable**.

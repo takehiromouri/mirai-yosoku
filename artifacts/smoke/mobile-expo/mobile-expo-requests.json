@@ -1,0 +1,146 @@
+[
+  {
+    "at": "2026-02-14T05:41:23.016Z",
+    "method": "POST",
+    "pathname": "/api/admin/auth/login",
+    "status": 200,
+    "request_body": {
+      "email": "market@example.com",
+      "password": "market-pass"
+    },
+    "response_body": {
+      "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyZGYxOWYwMy1hN2Q1LTQ4NWQtODRmOC1hZDYxOGIzZTliMWMiLCJzaWQiOiI2YmE3OTQ2MC01YTM0LTQ4NDYtYTdhZS1iYWE5NTRjYzYxMDAiLCJhdWQiOiJhZG1pbiIsImlhdCI6MTc3MTA0NzY4MywiZXhwIjoxNzcxMDQ4NTgzfQ.JML23_XoETImO7t4H1NkeREC8C2w5fyujur8HqfDB2E",
+      "refresh_token": "3c8f85985925452cbd02dcfe67176624e4742422ebc44a578e86c8e0d470d4e2",
+      "expires_in_seconds": 900,
+      "request_id": "f381a94d-d9e5-4c94-8782-a793b39a2715"
+    }
+  },
+  {
+    "at": "2026-02-14T05:41:23.022Z",
+    "method": "POST",
+    "pathname": "/api/admin/markets",
+    "status": 200,
+    "request_body": {
+      "title": "Expoスモークマーケット-1771047683016",
+      "description": "Expo smoke verification market",
+      "category": "top",
+      "options": [
+        {
+          "label": "はい",
+          "display_order": 1
+        },
+        {
+          "label": "いいえ",
+          "display_order": 2
+        }
+      ],
+      "close_at": "2026-02-14T05:41:48.016Z",
+      "resolution_date": "2026-02-14T05:41:58.016Z",
+      "resolution_criteria": "smoke criteria",
+      "resolution_source_hint": "https://example.com/smoke",
+      "status": "open",
+      "featured": true,
+      "reason": "expo smoke market"
+    },
+    "response_body": {
+      "market_id": "d558a797-8977-4bd2-9341-d4e8a7e6e491",
+      "status": "open",
+      "request_id": "dece0dfe-155a-415d-92d0-cbded2a2ebcf"
+    }
+  },
+  {
+    "at": "2026-02-14T05:41:23.024Z",
+    "method": "GET",
+    "pathname": "/api/markets/d558a797-8977-4bd2-9341-d4e8a7e6e491",
+    "status": 200,
+    "request_body": null,
+    "response_body": {
+      "id": "d558a797-8977-4bd2-9341-d4e8a7e6e491",
+      "title": "Expoスモークマーケット-1771047683016",
+      "description": "Expo smoke verification market",
+      "category": "top",
+      "status": "open",
+      "close_at": "2026-02-14T05:41:48.016Z",
+      "resolution_date": "2026-02-14T05:41:58.016Z",
+      "resolution_criteria": "smoke criteria",
+      "resolution_source": "https://example.com/smoke",
+      "options": [
+        {
+          "option_id": "2f4c6741-3186-42d4-8e81-2766df9c2b9c",
+          "label": "はい",
+          "q_points": 0,
+          "probability": 0.5,
+          "price_points_per_share": 50
+        },
+        {
+          "option_id": "ae88ce8a-4939-43cc-8dbe-1560f521708f",
+          "label": "いいえ",
+          "q_points": 0,
+          "probability": 0.5,
+          "price_points_per_share": 50
+        }
+      ],
+      "user_position": null,
+      "request_id": "65bca7d4-bfc4-452b-a433-1daa508fa9c6"
+    }
+  },
+  {
+    "at": "2026-02-14T05:41:59.022Z",
+    "method": "POST",
+    "pathname": "/api/admin/markets/d558a797-8977-4bd2-9341-d4e8a7e6e491/resolve",
+    "status": 200,
+    "request_body": {
+      "winning_option_id": "2f4c6741-3186-42d4-8e81-2766df9c2b9c",
+      "resolution_note": "expo smoke resolved",
+      "reason": "expo smoke resolve",
+      "evidence": [
+        {
+          "source_url": "https://example.com/evidence",
+          "extracted_fact": "winner is はい"
+        }
+      ]
+    },
+    "response_body": {
+      "market_id": "d558a797-8977-4bd2-9341-d4e8a7e6e491",
+      "status": "resolved",
+      "settlement_run_id": "cc5c2121-f116-4463-a188-268d060aab2d",
+      "request_id": "8360c510-0865-4964-aba1-23bc1370f239"
+    }
+  },
+  {
+    "at": "2026-02-14T05:41:59.282Z",
+    "method": "GET",
+    "pathname": "/api/positions/participating?limit=20",
+    "status": 200,
+    "request_body": null,
+    "response_body": {
+      "items": [],
+      "next_cursor": null,
+      "request_id": "cd4444be-3bee-48d1-ae62-1a32c165d88b"
+    }
+  },
+  {
+    "at": "2026-02-14T05:41:59.283Z",
+    "method": "GET",
+    "pathname": "/api/positions/results?limit=20",
+    "status": 200,
+    "request_body": null,
+    "response_body": {
+      "items": [
+        {
+          "market_id": "d558a797-8977-4bd2-9341-d4e8a7e6e491",
+          "market_title": "Expoスモークマーケット-1771047683016",
+          "option_label": "はい",
+          "shares": 5,
+          "settled_at": "2026-02-14T05:41:59.021Z",
+          "result_type": "resolved",
+          "settlement_payout_points": 500,
+          "void_payout_points": 0,
+          "net_points": 189
+        }
+      ],
+      "next_cursor": null,
+      "request_id": "2f0aeb12-a174-4347-813f-f1913b665fea"
+    }
+  }
+]

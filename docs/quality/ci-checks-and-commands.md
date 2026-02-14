@@ -25,6 +25,10 @@ The repository implementation must expose these commands in package scripts (or 
 
 If the implementation stack does not use `pnpm`, provide a compatibility wrapper so these command names still run in CI.
 
+Repository enforcement note:
+- `pnpm typecheck` also runs Expo mobile app typechecking.
+- `pnpm build` also runs Expo web export build validation for `/Users/tank/Code/mirai-yosoku/apps/mobile-expo`.
+
 ## Release gate
 - A PR touching critical transactions (ledger, trade execution, settlement, void, correction, admin adjustment) must pass all eight categories.
 - E2E suite must include at minimum AC-01, AC-04, AC-07, AC-10, and AC-14 coverage.

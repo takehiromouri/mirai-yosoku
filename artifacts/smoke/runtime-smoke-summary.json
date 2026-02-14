@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-02-14T05:41:20.606Z",
+  "flows": {
+    "onboarding_phone_gate": "pass",
+    "trade_quote_execute": "pass",
+    "history_results": "pass",
+    "admin_resolve_void_correct": "pass",
+    "analytics_ingest": "pass"
+  },
+  "trace_count": 36,
+  "analytics_event_count": 1,
+  "artifacts": {
+    "api_log": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/runtime-api.log",
+    "worker_log": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/runtime-worker.log",
+    "requests": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/runtime-smoke-requests.json",
+    "db_traces": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/request-traces-db.json",
+    "mobile_html": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-page.html",
+    "admin_html": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/admin-page.html",
+    "mobile_screenshot": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-screenshot.png",
+    "admin_screenshot": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/admin-screenshot.png"
+  }
+}

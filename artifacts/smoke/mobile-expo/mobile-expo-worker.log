@@ -1,0 +1,41 @@
+(node:33123) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+db:migrate ok (applied 1, total 1)
+{"at":"2026-02-14T05:41:21.583Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:22.585Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:23.586Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:24.587Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:25.589Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:26.593Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:27.592Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:28.592Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:29.596Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:30.596Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:31.598Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:32.598Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:33.600Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:34.601Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:35.602Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:36.603Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:37.604Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:38.605Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:39.606Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:40.607Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:41.607Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:42.609Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:43.610Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:44.611Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:45.612Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:46.612Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:47.612Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:48.613Z","closed_markets":["d558a797-8977-4bd2-9341-d4e8a7e6e491"],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:49.613Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:50.614Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:51.615Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:52.616Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:53.617Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:54.618Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:55.619Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:56.620Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:57.621Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:58.623Z","closed_markets":[],"delivered_outbox_events":0}

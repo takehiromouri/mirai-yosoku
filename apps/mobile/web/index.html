@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mirai Yosoku Mobile</title>
+    <link rel="stylesheet" href="/mobile/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <h1>Mirai Yosoku</h1>
+        <div id="walletChip" class="wallet">P: -</div>
+      </header>
+
+      <nav class="tabs" aria-label="Primary tabs">
+        <button data-panel="auth" class="tab is-active">Auth</button>
+        <button data-panel="home" class="tab">Home</button>
+        <button data-panel="history" class="tab">History</button>
+        <button data-panel="my" class="tab">My Page</button>
+      </nav>
+
+      <section id="auth" class="panel is-active" aria-live="polite">
+        <h2>Sign In</h2>
+        <label>
+          Provider
+          <select id="provider">
+            <option value="google">Google</option>
+            <option value="apple">Apple</option>
+          </select>
+        </label>
+        <label>
+          Provider User ID
+          <input id="providerUserId" value="mobile-user-001" />
+        </label>
+        <label>
+          Invite Code (optional)
+          <input id="inviteCode" />
+        </label>
+        <button id="signInButton">Sign In</button>
+
+        <h2>Onboarding</h2>
+        <label>
+          Display Name
+          <input id="displayName" value="テストユーザー" />
+        </label>
+        <label>
+          Gender
+          <select id="gender">
+            <option value="no_answer">回答しない</option>
+            <option value="male">男性</option>
+            <option value="female">女性</option>
+          </select>
+        </label>
+        <label>
+          Birth Date
+          <input id="birthDate" type="date" value="1995-01-01" />
+        </label>
+        <label>
+          Device ID
+          <input id="deviceId" value="mobile-device-a" />
+        </label>
+        <button id="onboardingButton">Complete Onboarding</button>
+
+        <h2>Phone Verification</h2>
+        <label>
+          Phone E164 (+81)
+          <input id="phoneNumber" value="+819012341234" />
+        </label>
+        <button id="phoneStartButton">Start OTP</button>
+        <label>
+          Verification ID
+          <input id="verificationId" />
+        </label>
+        <label>
+          OTP
+          <input id="otp" value="123456" />
+        </label>
+        <button id="phoneConfirmButton">Confirm OTP</button>
+      </section>
+
+      <section id="home" class="panel" aria-live="polite">
+        <h2>Home</h2>
+        <div id="homeMessage" class="hint"></div>
+        <button id="refreshHomeButton">Refresh Feed</button>
+        <ul id="marketList" class="list"></ul>
+
+        <h3>Trade</h3>
+        <label>
+          Market ID
+          <input id="marketIdInput" />
+        </label>
+        <label>
+          Option ID
+          <input id="optionIdInput" />
+        </label>
+        <label>
+          Side
+          <select id="tradeSide">
+            <option value="buy">buy</option>
+            <option value="sell">sell</option>
+          </select>
+        </label>
+        <label>
+          Shares
+          <input id="tradeShares" type="number" min="1" max="20" value="5" />
+        </label>
+        <div id="quoteView" class="hint">Quote: -</div>
+        <button id="quoteButton">Quote</button>
+        <button id="tradeButton">Execute Trade</button>
+      </section>
+
+      <section id="history" class="panel" aria-live="polite">
+        <h2>History</h2>
+        <div class="segmented">
+          <button data-segment="participating" class="segment is-active">Participating</button>
+          <button data-segment="results" class="segment">Results</button>
+        </div>
+        <ul id="historyList" class="list"></ul>
+      </section>
+
+      <section id="my" class="panel" aria-live="polite">
+        <h2>My Page</h2>
+        <button id="refreshMyButton">Refresh Profile</button>
+        <pre id="profileView" class="code"></pre>
+        <button id="referralButton">Load Referral Code</button>
+        <div id="referralView" class="hint"></div>
+      </section>
+
+      <footer id="status" class="status" aria-live="polite">Ready</footer>
+    </main>
+    <script type="module" src="/mobile/app.js"></script>
+  </body>
+</html>

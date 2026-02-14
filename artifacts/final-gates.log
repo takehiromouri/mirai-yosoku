@@ -1,0 +1,219 @@
+# final gate run 2026-02-14T05:40:51Z
+
+> mirai-yosoku@0.1.0 lint /Users/tank/Code/mirai-yosoku
+> node scripts/lint.js
+
+lint ok (84 files checked)
+
+> mirai-yosoku@0.1.0 typecheck /Users/tank/Code/mirai-yosoku
+> tsc --project tsconfig.typecheck.json --noEmit && pnpm --filter @mirai/mobile-expo exec tsc --noEmit
+
+
+> mirai-yosoku@0.1.0 test:unit /Users/tank/Code/mirai-yosoku
+> vitest run tests/unit --reporter=verbose --maxWorkers=1
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+ ✓ tests/unit/core-domain.test.js > LMSR domain logic > normalizes option prices to sum to 100 2ms
+ ✓ tests/unit/core-domain.test.js > LMSR domain logic > buy cost increases with share size 1ms
+ ✓ tests/unit/core-domain.test.js > LMSR domain logic > sell proceeds increase with share size 1ms
+ ✓ tests/unit/core-domain.test.js > Idempotency store behavior > replays same request body and rejects key reuse with different body 2ms
+ ✓ tests/unit/core-domain.test.js > JST age gate calculation > enforces age >= 18 in JST 11ms
+ ✓ tests/unit/core.unit.test.js > LMSR core math > normalizes price points to exactly 100 across options 1ms
+ ✓ tests/unit/core.unit.test.js > LMSR core math > buy cost increases with more shares 2ms
+ ✓ tests/unit/core.unit.test.js > LMSR core math > sell proceeds are floor-rounded and never exceed buy cost for same move 1ms
+ ✓ tests/unit/core.unit.test.js > LMSR core math > max loss is positive and bounded by option count 0ms
+ ✓ tests/unit/core.unit.test.js > LMSR core math > void payout follows floor((shares * 100) / option_count) 0ms
+ ✓ tests/unit/core.unit.test.js > JST age gate > calculates age boundary in JST 9ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  00:40:56
+   Duration  307ms (transform 23ms, setup 0ms, collect 37ms, tests 32ms, environment 0ms, prepare 68ms)
+
+
+> mirai-yosoku@0.1.0 test:integration /Users/tank/Code/mirai-yosoku
+> vitest run tests/integration --reporter=verbose --maxWorkers=1
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+stdout | tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T1 onboarding grant is one-time and idempotent
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T2 trade flow enforces phone gate, side conflicts, and slippage
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T2 concurrency prevents overspend
+db:migrate ok (applied 1, total 1)
+
+ ✓ tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T1 onboarding grant is one-time and idempotent 56ms
+ ✓ tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T2 trade flow enforces phone gate, side conflicts, and slippage 34ms
+stdout | tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T3/T4 close + resolve settlement are deterministic
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T5 void is idempotent
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T6 correction can create points_debt and blocks trading
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T7 only super_admin can adjust balances
+db:migrate ok (applied 1, total 1)
+
+ ✓ tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T2 concurrency prevents overspend 41ms
+ ✓ tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T3/T4 close + resolve settlement are deterministic 17ms
+ ✓ tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T5 void is idempotent 18ms
+ ✓ tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T6 correction can create points_debt and blocks trading 19ms
+ ✓ tests/integration/critical-transactions.integration.test.js > critical transactions (T1-T7) > T7 only super_admin can adjust balances 12ms
+ ✓ tests/integration/critical-transactions.test.js > T1 onboarding initial grant > enforces age gate failure for under-18 onboarding (AC-02) 26ms
+ ✓ tests/integration/critical-transactions.test.js > T1 onboarding initial grant > grants once and is idempotent on replay 6ms
+ ✓ tests/integration/critical-transactions.test.js > T1 onboarding initial grant > rejects device-level repeat grants and handles missing device id 9ms
+ ✓ tests/integration/critical-transactions.test.js > T2 trade execution invariants > executes buy and enforces phone gate/single-sided/slippage/insufficient guards 23ms
+ ✓ tests/integration/critical-transactions.test.js > T2 trade execution invariants > enforces trading closed even before scheduler transition 5ms
+ ✓ tests/integration/critical-transactions.test.js > T2 trade execution invariants > handles concurrent attempts without overspend and without lost AMM updates 30ms
+ ✓ tests/integration/critical-transactions.test.js > T3/T4/T5 lifecycle settlement/void > closes markets, settles payouts deterministically, and supports idempotent resolve replay 8ms
+ ✓ tests/integration/critical-transactions.test.js > T3/T4/T5 lifecycle settlement/void > voids market with neutral payout formula and closes positions 7ms
+ ✓ tests/integration/critical-transactions.test.js > T6 correction and points_debt guard > reverses prior settlement and blocks trading when correction causes debt 36ms
+ ✓ tests/integration/critical-transactions.test.js > T7 admin balance adjustment RBAC > allows super_admin adjustment and denies non-super roles 4ms
+stdout | tests/integration/persistence-runtime.test.js > DB-backed runtime persistence > persists state across runtime restarts and stores request/analytics traces
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/integration/persistence-runtime.test.js > DB-backed runtime persistence > persists state across runtime restarts and stores request/analytics traces
+db:migrate ok (applied 0, total 1)
+
+ ✓ tests/integration/persistence-runtime.test.js > DB-backed runtime persistence > persists state across runtime restarts and stores request/analytics traces 42ms
+stdout | tests/integration/mobile-admin-observability.integration.test.js > mobile/admin integration and observability > history segments load independently and my-page payload is complete
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/integration/mobile-admin-observability.integration.test.js > mobile/admin integration and observability > zero-point user is blocked from additional buy and analytics events persist
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/integration/mobile-admin-observability.integration.test.js > mobile/admin integration and observability > request traces are recorded for runbook evidence
+db:migrate ok (applied 1, total 1)
+
+ ✓ tests/integration/mobile-admin-observability.integration.test.js > mobile/admin integration and observability > history segments load independently and my-page payload is complete 57ms
+ ✓ tests/integration/mobile-admin-observability.integration.test.js > mobile/admin integration and observability > zero-point user is blocked from additional buy and analytics events persist 25ms
+ ✓ tests/integration/mobile-admin-observability.integration.test.js > mobile/admin integration and observability > request traces are recorded for runbook evidence 8ms
+
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Start at  00:40:57
+   Duration  1.42s (transform 57ms, setup 0ms, collect 445ms, tests 487ms, environment 0ms, prepare 115ms)
+
+
+> mirai-yosoku@0.1.0 test:contract /Users/tank/Code/mirai-yosoku
+> vitest run tests/contract --reporter=verbose --maxWorkers=1
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+stdout | tests/contract/api.contract.test.js > API contract > auth + onboarding response contract includes request_id and grant shape
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/contract/api.contract.test.js > API contract > markets list + detail contract
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/contract/api.contract.test.js > API contract > trade endpoint contract returns trade + position + balance
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/contract/api.contract.test.js > API contract > analytics ingest contract validates required fields
+db:migrate ok (applied 1, total 1)
+
+ ✓ tests/contract/api.contract.test.js > API contract > auth + onboarding response contract includes request_id and grant shape 36ms
+ ✓ tests/contract/api.contract.test.js > API contract > markets list + detail contract 17ms
+ ✓ tests/contract/api.contract.test.js > API contract > trade endpoint contract returns trade + position + balance 26ms
+ ✓ tests/contract/api.contract.test.js > API contract > analytics ingest contract validates required fields 6ms
+ ✓ tests/contract/api-contract.test.js > API contract envelopes > returns auth social response with required fields 20ms
+ ✓ tests/contract/api-contract.test.js > API contract envelopes > returns standard error envelope 3ms
+ ✓ tests/contract/api-contract.test.js > API contract envelopes > supports cursor pagination response shape on list endpoints 13ms
+ ✓ tests/contract/api-contract.test.js > Mobile/backend interface contract > maintains canonical tabs and route contracts 0ms
+ ✓ tests/contract/api-contract.test.js > Mobile/backend interface contract > exposes my-page contract fields via /api/users/me 10ms
+ ✓ tests/contract/api-contract.test.js > Analytics contract > accepts valid analytics events and rejects forbidden fields 3ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  00:40:59
+   Duration  607ms (transform 57ms, setup 0ms, collect 231ms, tests 136ms, environment 0ms, prepare 60ms)
+
+
+> mirai-yosoku@0.1.0 test:e2e /Users/tank/Code/mirai-yosoku
+> vitest run tests/e2e --reporter=verbose --maxWorkers=1
+
+
+ RUN  v3.2.4 /Users/tank/Code/mirai-yosoku
+
+stdout | tests/e2e/journeys.e2e.test.js > end-to-end journeys > AC-01 + AC-04 user onboarding to trade journey
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/e2e/journeys.e2e.test.js > end-to-end journeys > AC-07 + AC-10 settlement then correction journey
+db:migrate ok (applied 1, total 1)
+
+stdout | tests/e2e/journeys.e2e.test.js > end-to-end journeys > AC-14 + AC-08 admin RBAC and candidate review journey
+db:migrate ok (applied 1, total 1)
+
+ ✓ tests/e2e/journeys.e2e.test.js > end-to-end journeys > AC-01 + AC-04 user onboarding to trade journey 52ms
+ ✓ tests/e2e/journeys.e2e.test.js > end-to-end journeys > AC-07 + AC-10 settlement then correction journey 24ms
+ ✓ tests/e2e/journeys.e2e.test.js > end-to-end journeys > AC-14 + AC-08 admin RBAC and candidate review journey 19ms
+ ✓ tests/e2e/critical-journeys.test.js > AC-01/03/04/12/13 user critical journey > completes onboarding, phone gate, trade flow, history segmentation, and my-page fetch 50ms
+ ✓ tests/e2e/critical-journeys.test.js > AC-08/14 admin operations and RBAC > supports candidate review lifecycle and enforces role permissions 6ms
+ ✓ tests/e2e/critical-journeys.test.js > AC-09/10 and AC-15 operational readiness checks > supports void/correct admin paths and runbook artifacts 20ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  00:41:00
+   Duration  606ms (transform 50ms, setup 0ms, collect 200ms, tests 173ms, environment 0ms, prepare 56ms)
+
+
+> mirai-yosoku@0.1.0 db:migrate:check /Users/tank/Code/mirai-yosoku
+> node scripts/db-migrate-check.js
+
+db:migrate:check ok (1 files)
+
+> mirai-yosoku@0.1.0 build /Users/tank/Code/mirai-yosoku
+> node scripts/build.js && pnpm build:mobile:web
+
+build ok
+
+> mirai-yosoku@0.1.0 build:mobile:web /Users/tank/Code/mirai-yosoku
+> pnpm --filter @mirai/mobile-expo export:web
+
+
+> @mirai/mobile-expo@0.1.0 export:web /Users/tank/Code/mirai-yosoku/apps/mobile-expo
+> CI=1 expo export --platform web --output-dir web-dist
+
+Starting Metro Bundler
+| (node:32420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:32419) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:32421) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:32422) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Web Bundled 532ms node_modules/.pnpm/expo-router@6.0.23_@expo+metro-runtime@6.1.2_@types+react@19.1.17_expo-constants@18.0.1_b613afc6ee6db1e4a2eeb6c5282a59b4/node_modules/expo-router/entry.js (708 modules)
+
+› Assets (18):
+../../node_modules/.pnpm/@react-navigation+elements@2.9.5_@react-navigation+native@7.1.28_react-native@0.81.5_@b_35b3e1ad2c77ffceaa02fa09a2e9b901/node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653 B)
+../../node_modules/.pnpm/@react-navigation+elements@2.9.5_@react-navigation+native@7.1.28_react-native@0.81.5_@b_35b3e1ad2c77ffceaa02fa09a2e9b901/node_modules/@react-navigation/elements/lib/module/assets/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207 B)
+../../node_modules/.pnpm/@react-navigation+elements@2.9.5_@react-navigation+native@7.1.28_react-native@0.81.5_@b_35b3e1ad2c77ffceaa02fa09a2e9b901/node_modules/@react-navigation/elements/lib/module/assets/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425 B)
+../../node_modules/.pnpm/@react-navigation+elements@2.9.5_@react-navigation+native@7.1.28_react-native@0.81.5_@b_35b3e1ad2c77ffceaa02fa09a2e9b901/node_modules/@react-navigation/elements/lib/module/assets/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235 B)
+../../node_modules/.pnpm/@react-navigation+elements@2.9.5_@react-navigation+native@7.1.28_react-native@0.81.5_@b_35b3e1ad2c77ffceaa02fa09a2e9b901/node_modules/@react-navigation/elements/lib/module/assets/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928 B)
+../../node_modules/.pnpm/expo-router@6.0.23_@expo+metro-runtime@6.1.2_@types+react@19.1.17_expo-constants@18.0.1_b613afc6ee6db1e4a2eeb6c5282a59b4/node_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.46 kB)
+../../node_modules/.pnpm/expo-router@6.0.23_@expo+metro-runtime@6.1.2_@types+react@19.1.17_expo-constants@18.0.1_b613afc6ee6db1e4a2eeb6c5282a59b4/node_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png (469 B)
+../../node_modules/.pnpm/expo-router@6.0.23_@expo+metro-runtime@6.1.2_@types+react@19.1.17_expo-constants@18.0.1_b613afc6ee6db1e4a2eeb6c5282a59b4/node_modules/expo-router/assets/file.19eeb73b9593a38f8e9f418337fc7d10.png (138 B)
+../../node_modules/.pnpm/expo-router@6.0.23_@expo+metro-runtime@6.1.2_@types+react@19.1.17_expo-constants@18.0.1_b613afc6ee6db1e4a2eeb6c5282a59b4/node_modules/expo-router/assets/forward.d8b800c443b8972542883e0b9de2bdc6.png (188 B)
+../../node_modules/.pnpm/expo-router@6.0.23_@expo+metro-runtime@6.1.2_@types+react@19.1.17_expo-constants@18.0.1_b613afc6ee6db1e4a2eeb6c5282a59b4/node_modules/expo-router/assets/pkg.ab19f4cbc543357183a20571f68380a3.png (364 B)
+../../node_modules/.pnpm/expo-router@6.0.23_@expo+metro-runtime@6.1.2_@types+react@19.1.17_expo-constants@18.0.1_b613afc6ee6db1e4a2eeb6c5282a59b4/node_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465 B)
+../../node_modules/.pnpm/expo-router@6.0.23_@expo+metro-runtime@6.1.2_@types+react@19.1.17_expo-constants@18.0.1_b613afc6ee6db1e4a2eeb6c5282a59b4/node_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.75 kB)
+
+› web bundles (1):
+_expo/static/js/web/entry-fd52d9abcf7ff648410e143c868d1420.js (1.1 MB)
+
+› Files (3):
+favicon.ico (14.5 kB)
+index.html (1.22 kB)
+metadata.json (49 B)
+
+Exported: web-dist

@@ -11,6 +11,10 @@ Use this folder for verification and quality controls:
 - `/Users/tank/Code/mirai-yosoku/docs/quality/phase1-acceptance-cases.md`
 - `/Users/tank/Code/mirai-yosoku/docs/quality/ci-checks-and-commands.md`
 - `/Users/tank/Code/mirai-yosoku/docs/quality/risk-register.md`
+- `/Users/tank/Code/mirai-yosoku/docs/quality/phase1-rc-evidence.md`
+
+## Implementation gap tracking
+- `/Users/tank/Code/mirai-yosoku/docs/quality/phase1-implementation-gap-catalog.md`
 
 ## Spec gap log
 - Spec gaps that could lead to risky agent decisions are tracked as updates directly in:

@@ -33,6 +33,8 @@ If any document conflicts with this spec and the precedence declared in `/Users/
 12. **Phase 1 mobile framework is locked:** user mobile app is built with **Expo React Native**.
 13. **Phase 1 mobile architecture is locked:** use Expo managed workflow, Expo Router navigation, secure token storage on device, and polling-based data refresh.
 14. **Behavior analytics is mandatory in Phase 1 mobile:** all user-visible behavior (screen views + user actions) must emit structured analytics events.
+15. **Local RC harness exception (verification-only):** this repository includes `/mobile` and `/admin` web-hosted runtime surfaces to run clean-checkout end-to-end verification; production target architecture remains decisions 12-14.
+16. **Phase 1 RC repository now ships a first-class Expo app package:** `apps/mobile-expo` is the canonical mobile runtime implementation used for local end-to-end verification (`pnpm smoke:mobile`) against the same backend contracts.
 
 ## 2.1 Phase 1 Guardrails (to prevent risky implementation variance)
 These rules are enforced server-side regardless of UI/scheduler behavior:

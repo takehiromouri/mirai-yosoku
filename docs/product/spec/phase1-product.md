@@ -11,6 +11,7 @@ The UI/flow details are defined in `/Users/tank/Code/mirai-yosoku/docs/spec.md`.
 - **Points are not redeemable in Phase 1:** no gift cards, no physical goods, no exchange UI.
 - **Polling is acceptable:** realtime SSE/WebSocket is deferred; UI may poll for market aggregates and status updates.
 - **Market types:** binary and multi-option markets are supported.
+- **Local RC verification surfaces:** primary mobile runtime is the Expo app at `/Users/tank/Code/mirai-yosoku/apps/mobile-expo`; `/mobile` and `/admin` web surfaces remain verification fallback harnesses for clean-checkout runtime validation.
 
 ## Account initialization
 - On first successful onboarding completion, user receives an initial grant of **~500 points**.

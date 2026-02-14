@@ -9,6 +9,7 @@ This document defines the stable HTTP contract for all Phase 1 endpoints listed 
 - All state-changing requests must include `Idempotency-Key` unless explicitly marked as exempt below.
 - All responses include `request_id`.
 - List endpoints use cursor pagination when data can grow.
+- Local RC CORS behavior: when `Origin` is present, API responds with allow-origin for matching `CORS_ALLOWED_ORIGINS`; if unset, local RC reflects caller origin (used by Expo web verification runtime).
 
 ## Standard envelope
 
@@ -73,6 +74,7 @@ This document defines the stable HTTP contract for all Phase 1 endpoints listed 
 | `POST /api/referral/apply` | user | required | no | apply invite code |
 | `POST /api/notifications/push-token` | user | required | no | upsert token |
 | `GET /api/notifications` | user | no | yes | in-app notifications |
+| `POST /api/analytics/events` | optional | no | no | ingest mobile analytics events |
 | `POST /api/phone/start` | user | required | no | starts OTP |
 | `POST /api/phone/confirm` | user | required | no | confirms OTP |
 | `POST /api/admin/auth/login` | none | required | no | admin sign-in |
@@ -82,6 +84,7 @@ This document defines the stable HTTP contract for all Phase 1 endpoints listed 
 | `POST /api/admin/markets/:id/resolve` | admin | required | no | resolve with evidence |
 | `POST /api/admin/markets/:id/void` | admin | required | no | void with reason |
 | `POST /api/admin/markets/:id/correct` | admin | required | no | correction workflow |
+| `POST /api/admin/candidates/ingest` | admin | required | no | ingestion adapter for candidate queue |
 | `GET /api/admin/candidates` | admin | no | yes | candidate review queue |
 | `POST /api/admin/candidates/:id/start-review` | admin | required | no | transition to reviewing |
 | `POST /api/admin/candidates/:id/approve` | admin | required | no | transition to approved |
@@ -417,6 +420,39 @@ Body supports:
 Body:
 ```json
 { "upload_token": "string" }
+```
+
+## Analytics ingest
+
+### `POST /api/analytics/events`
+Body:
+```json
+{
+  "events": [
+    {
+      "event_id": "uuid",
+      "session_id": "uuid",
+      "screen_id": "home",
+      "event_name": "screen_view_home",
+      "timestamp_utc": "2026-02-14T00:00:00.000Z",
+      "platform": "ios",
+      "app_version": "0.1.0",
+      "auth_state": "authenticated",
+      "user_id": "optional"
+    }
+  ]
+}
+```
+Response:
+```json
+{
+  "accepted": 1,
+  "validation": {
+    "missing_field_rate": 0,
+    "forbidden_field_hits": []
+  },
+  "request_id": "..."
+}
 ```
 Response returns finalized `avatar_url`.
 

@@ -14,8 +14,9 @@ This document is the canonical configuration contract for local, staging, and pr
 | `NODE_ENV` | yes | `development` | api, worker, admin, web | `development`/`test`/`production` |
 | `APP_ENV` | yes | `local` | all | environment label for logs/metrics |
 | `APP_TIMEZONE` | yes | `Asia/Tokyo` | api, worker | user-facing time calculations |
-| `DATABASE_URL` | yes | none | api, worker, scheduler | Postgres primary connection |
+| `DATABASE_URL` | yes | `./data/phase1.sqlite` | api, worker, scheduler | Phase 1 local RC uses SQLite file path; production target remains Postgres DSN |
 | `DATABASE_POOL_MAX` | no | `20` | api, worker | connection pool cap |
+| `CORS_ALLOWED_ORIGINS` | no | reflect request origin (local RC) | api | comma-separated allowlist for explicit CORS policy; if unset local RC reflects caller origin for Expo web verification |
 
 ## Auth and sessions
 
@@ -72,6 +73,13 @@ This document is the canonical configuration contract for local, staging, and pr
 | `PUSH_PROVIDER_API_KEY` | required when provider != noop | none | worker | provider credentials |
 | `EXPO_ACCESS_TOKEN` | required when provider=expo and secured push is enabled | none | worker | Expo push access token |
 
+## Expo mobile runtime
+
+| Variable | Required | Local default | Used by | Notes |
+|---|---|---|---|---|
+| `EXPO_PUBLIC_API_BASE_URL` | yes for Expo runtime | none | mobile-expo | API base URL used by Expo app (`http://127.0.0.1:3000` for simulator/web) |
+| `EXPO_PUBLIC_APP_VERSION` | no | `0.1.0` | mobile-expo | analytics context field `app_version` |
+
 ## Feature flags
 
 | Variable | Required | Local default | Used by | Notes |
@@ -104,3 +112,7 @@ Local development must set at least:
 - Secret rotation owner: platform engineering.
 - Rotation cadence: every 90 days for auth/pepper secrets, every 180 days for provider keys.
 - Emergency rotation must be documented in incident notes and followed by token/session invalidation where applicable.
+
+## Local RC compatibility note
+- The release-candidate runtime shipped in this repository uses a DB-backed local harness on SQLite (`node:sqlite`) to keep clean-checkout startup reproducible without external infrastructure.
+- Production deployment target remains Postgres and must preserve the schema/constraints contract in `/Users/tank/Code/mirai-yosoku/docs/architecture/phase1-database-schema-and-migrations.md`.

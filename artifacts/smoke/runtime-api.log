@@ -1,0 +1,4 @@
+(node:32865) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+db:migrate ok (applied 1, total 1)
+mirai-yosoku api listening on :3105

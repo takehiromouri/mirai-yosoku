@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mirai Yosoku Admin</title>
+    <link rel="stylesheet" href="/admin/styles.css" />
+  </head>
+  <body>
+    <main class="admin-shell">
+      <header class="topbar">
+        <h1>Mirai Yosoku Admin</h1>
+        <div id="sessionInfo" class="session">Not signed in</div>
+      </header>
+
+      <section class="card">
+        <h2>Admin Auth</h2>
+        <label>
+          Email
+          <input id="adminEmail" value="market@example.com" />
+        </label>
+        <label>
+          Password
+          <input id="adminPassword" type="password" value="market-pass" />
+        </label>
+        <button id="adminLoginButton">Login</button>
+      </section>
+
+      <section class="card">
+        <h2>Create / Publish Market</h2>
+        <label>
+          Title
+          <input id="marketTitle" value="WBC決勝で日本は勝つ？" />
+        </label>
+        <label>
+          Description
+          <input id="marketDescription" value="決勝戦の勝敗予測" />
+        </label>
+        <label>
+          Category
+          <input id="marketCategory" value="sports" />
+        </label>
+        <label>
+          Options (one label per line)
+          <textarea id="marketOptions">はい
+いいえ</textarea>
+        </label>
+        <label>
+          Close At (UTC ISO)
+          <input id="marketCloseAt" />
+        </label>
+        <label>
+          Resolution Date (UTC ISO)
+          <input id="marketResolutionAt" />
+        </label>
+        <label>
+          Resolution Source
+          <input id="marketSource" value="https://example.com/sports/result" />
+        </label>
+        <button id="createMarketButton">Create Draft</button>
+        <button id="publishMarketButton">Publish Last Draft</button>
+        <div id="marketResult" class="hint">Last market: -</div>
+      </section>
+
+      <section class="card">
+        <h2>Candidate Queue</h2>
+        <button id="refreshCandidatesButton">Refresh Candidates</button>
+        <ul id="candidateList" class="list"></ul>
+        <label>
+          Candidate ID
+          <input id="candidateIdInput" />
+        </label>
+        <label>
+          Reject Reason (optional)
+          <input id="candidateReasonInput" value="not clear" />
+        </label>
+        <div class="row">
+          <button id="candidateStartButton">Start Review</button>
+          <button id="candidateApproveButton">Approve</button>
+          <button id="candidateRejectButton">Reject</button>
+          <button id="candidateConvertButton">Convert</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Resolve / Void / Correct</h2>
+        <label>
+          Market ID
+          <input id="actionMarketId" />
+        </label>
+        <label>
+          Winning Option ID
+          <input id="actionWinningOptionId" />
+        </label>
+        <label>
+          Reason
+          <input id="actionReason" value="verified by official source" />
+        </label>
+        <label>
+          Evidence URL
+          <input id="actionEvidenceUrl" value="https://example.com/sports/result" />
+        </label>
+        <label>
+          Evidence Fact
+          <input id="actionEvidenceFact" value="Official final result confirmed." />
+        </label>
+        <div class="row">
+          <button id="resolveButton">Resolve</button>
+          <button id="voidButton">Void</button>
+          <button id="correctButton">Correct</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>User Lookup / Balance Adjustment</h2>
+        <label>
+          User Search Query
+          <input id="userQueryInput" />
+        </label>
+        <button id="lookupUsersButton">Lookup Users</button>
+        <ul id="userList" class="list"></ul>
+        <label>
+          Target User ID
+          <input id="targetUserIdInput" />
+        </label>
+        <label>
+          Amount Points (+/-)
+          <input id="adjustAmountInput" type="number" value="50" />
+        </label>
+        <label>
+          Incident Reference
+          <input id="incidentRefInput" value="INC-001" />
+        </label>
+        <button id="adjustBalanceButton">Adjust Balance (super_admin only)</button>
+      </section>
+
+      <pre id="output" class="output" aria-live="polite"></pre>
+      <footer id="status" class="status" aria-live="polite">Ready</footer>
+    </main>
+    <script type="module" src="/admin/app.js"></script>
+  </body>
+</html>

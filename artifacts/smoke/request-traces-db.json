@@ -1,0 +1,362 @@
+[
+  {
+    "id": 1,
+    "request_id": "10ce039e-b562-4ede-9b9f-01fb36561f97",
+    "method": "GET",
+    "path": "/healthz",
+    "status_code": 200,
+    "request_json": "{}",
+    "response_json": null,
+    "created_at": "2026-02-14T05:41:13.532Z"
+  },
+  {
+    "id": 2,
+    "request_id": "4507ecce-7640-48bc-89f9-e3c6f1731a5c",
+    "method": "GET",
+    "path": "/mobile",
+    "status_code": 301,
+    "request_json": "{}",
+    "response_json": null,
+    "created_at": "2026-02-14T05:41:13.537Z"
+  },
+  {
+    "id": 3,
+    "request_id": "fa9d7e05-ac37-4837-b961-08d39ac08b12",
+    "method": "GET",
+    "path": "/mobile/",
+    "status_code": 200,
+    "request_json": "{}",
+    "response_json": null,
+    "created_at": "2026-02-14T05:41:13.539Z"
+  },
+  {
+    "id": 4,
+    "request_id": "00aa5d4e-4daa-4b5f-8a21-256ef69dbe8c",
+    "method": "GET",
+    "path": "/admin",
+    "status_code": 301,
+    "request_json": "{}",
+    "response_json": null,
+    "created_at": "2026-02-14T05:41:13.540Z"
+  },
+  {
+    "id": 5,
+    "request_id": "2b2830c0-6319-4c3d-96b0-b564c6551f0c",
+    "method": "GET",
+    "path": "/admin/",
+    "status_code": 200,
+    "request_json": "{}",
+    "response_json": null,
+    "created_at": "2026-02-14T05:41:13.541Z"
+  },
+  {
+    "id": 6,
+    "request_id": "3c64484d-eb8e-4117-af37-73ae763710f0",
+    "method": "POST",
+    "path": "/api/admin/auth/login",
+    "status_code": 200,
+    "request_json": "{\"email\":\"super@example.com\",\"password\":\"super-pass\"}",
+    "response_json": "{\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlNWU5NzVhZC1kNGRkLTQxMWYtOTgzMy1mNmY4Zjg2ZWE4YzQiLCJzaWQiOiJlMDVkY2QzNC04NWQ1LTRhNzYtODlkZi01NTFiMjVhNGY0NDYiLCJhdWQiOiJhZG1pbiIsImlhdCI6MTc3MTA0NzY3MywiZXhwIjoxNzcxMDQ4NTczfQ.eQjqR9kTTw0vSyAXn-318slhee_nrWrhPqUvYH8U6O8\",\"refresh_token\":\"ddb243e4697c41ae8ef921aa74232f9b095af65b04f54663b9389a36f386d2f8\",\"expires_in_seconds\":900,\"request_id\":\"3c64484d-eb8e-4117-af37-73ae763710f0\"}",
+    "created_at": "2026-02-14T05:41:13.555Z"
+  },
+  {
+    "id": 7,
+    "request_id": "e14c9738-6354-42bc-921e-cc619270a384",
+    "method": "POST",
+    "path": "/api/admin/candidates/ingest",
+    "status_code": 200,
+    "request_json": "{\"source_id\":\"source:official\",\"title\":\"台風が関東に上陸するか\",\"url\":\"https://example.com/news/typhoon\",\"published_at\":\"2026-02-14T05:41:13.556Z\",\"summary\":\"台風進路予測候補\",\"category\":\"top\"}",
+    "response_json": "{\"admin_id\":\"e5e975ad-d4dd-411f-9833-f6f8f86ea8c4\",\"candidate\":{\"id\":\"b193627f-f210-4dc5-aa66-50e9fc00559f\",\"sourceId\":\"source:official\",\"title\":\"台風が関東に上陸するか\",\"url\":\"https://example.com/news/typhoon\",\"publishedAt\":\"2026-02-14T05:41:13.556Z\",\"summary\":\"台風進路予測候補\",\"dedupeHash\":\"12e713816a13ef4332bccf38494fdc9bc0b925b75840fb121a8ff3739dda84c5\",\"category\":\"top\",\"status\":\"new\",\"createdAt\":\"2026-02-14T05:41:13.558Z\",\"updatedAt\":\"2026-02-14T05:41:13.558Z\"},\"request_id\":\"e14c9738-6354-42bc-921e-cc619270a384\"}",
+    "created_at": "2026-02-14T05:41:13.559Z"
+  },
+  {
+    "id": 8,
+    "request_id": "e35f61a4-6bcf-4e25-9d95-15d40442c445",
+    "method": "POST",
+    "path": "/api/admin/candidates/b193627f-f210-4dc5-aa66-50e9fc00559f/start-review",
+    "status_code": 200,
+    "request_json": "{\"reason\":\"smoke review start\"}",
+    "response_json": "{\"candidate_id\":\"b193627f-f210-4dc5-aa66-50e9fc00559f\",\"status\":\"reviewing\",\"request_id\":\"e35f61a4-6bcf-4e25-9d95-15d40442c445\"}",
+    "created_at": "2026-02-14T05:41:13.561Z"
+  },
+  {
+    "id": 9,
+    "request_id": "80a4c9aa-d4a7-4aff-9d58-92666cb550a9",
+    "method": "POST",
+    "path": "/api/admin/candidates/b193627f-f210-4dc5-aa66-50e9fc00559f/approve",
+    "status_code": 200,
+    "request_json": "{\"reason\":\"smoke approve\"}",
+    "response_json": "{\"candidate_id\":\"b193627f-f210-4dc5-aa66-50e9fc00559f\",\"status\":\"approved\",\"request_id\":\"80a4c9aa-d4a7-4aff-9d58-92666cb550a9\"}",
+    "created_at": "2026-02-14T05:41:13.563Z"
+  },
+  {
+    "id": 10,
+    "request_id": "429d9877-ac64-4d72-85b8-aacdecd0f40a",
+    "method": "POST",
+    "path": "/api/admin/candidates/b193627f-f210-4dc5-aa66-50e9fc00559f/convert",
+    "status_code": 200,
+    "request_json": "{\"status\":\"draft\"}",
+    "response_json": "{\"candidate_id\":\"b193627f-f210-4dc5-aa66-50e9fc00559f\",\"status\":\"converted\",\"market_id\":\"42f7454a-b284-407d-9ec6-3d4e20c323a6\",\"request_id\":\"429d9877-ac64-4d72-85b8-aacdecd0f40a\"}",
+    "created_at": "2026-02-14T05:41:13.566Z"
+  },
+  {
+    "id": 11,
+    "request_id": "49efe136-c04d-4052-bb64-79eee1dd913d",
+    "method": "POST",
+    "path": "/api/auth/social",
+    "status_code": 200,
+    "request_json": "{\"provider\":\"google\",\"provider_token\":\"{\\\"provider_user_id\\\":\\\"smoke-user-a\\\",\\\"email\\\":\\\"smoke-a@example.com\\\"}\"}",
+    "response_json": "{\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlOWE0MTYwOC1lMzAyLTRiNDEtOTY2Ny03ZjEwZGMyYTA2ODkiLCJzaWQiOiI0OTkxYzk5MS03NDgwLTQ2ZGQtYTg1ZS04YmM3NTVmMTkwZDQiLCJhdWQiOiJ1c2VyIiwiaWF0IjoxNzcxMDQ3NjczLCJleHAiOjE3NzEwNDg1NzN9.qKqX16AfKHp64dMRRnVVrNzyXxGEGVY5sYXEnAwnfec\",\"refresh_token\":\"35a6a028a207421880875658fef2a8b8e388c00f246d4403b25e38f16cd06cff\",\"expires_in_seconds\":900,\"user\":{\"id\":\"e9a41608-e302-4b41-9667-7f10dc2a0689\",\"onboarding_completed\":false,\"phone_verified\":false},\"request_id\":\"49efe136-c04d-4052-bb64-79eee1dd913d\"}",
+    "created_at": "2026-02-14T05:41:13.569Z"
+  },
+  {
+    "id": 12,
+    "request_id": "2e275292-419b-4f52-a995-48d6146069f7",
+    "method": "POST",
+    "path": "/api/auth/social",
+    "status_code": 200,
+    "request_json": "{\"provider\":\"google\",\"provider_token\":\"{\\\"provider_user_id\\\":\\\"smoke-user-b\\\",\\\"email\\\":\\\"smoke-b@example.com\\\"}\"}",
+    "response_json": "{\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NWNkMzE0My1kYTJjLTQwZjYtYmY0Ni0xMTRkOThiMDYzZTgiLCJzaWQiOiI5NGUxZGJkYi0xNzM5LTRjOTItYjE5MC1kZGNiN2Y5NjFiODAiLCJhdWQiOiJ1c2VyIiwiaWF0IjoxNzcxMDQ3NjczLCJleHAiOjE3NzEwNDg1NzN9.eupO2ZAOV0hsWxtpoVXLeNwuwBv8wG3F6mFZmHbqyOo\",\"refresh_token\":\"6a3c5bec51c542008a466ab95503711ff3fbef3bed1c40f68c26b231faef2312\",\"expires_in_seconds\":900,\"user\":{\"id\":\"85cd3143-da2c-40f6-bf46-114d98b063e8\",\"onboarding_completed\":false,\"phone_verified\":false},\"request_id\":\"2e275292-419b-4f52-a995-48d6146069f7\"}",
+    "created_at": "2026-02-14T05:41:13.571Z"
+  },
+  {
+    "id": 13,
+    "request_id": "deed51dd-bdf0-45b1-acc9-eabd97629d4c",
+    "method": "POST",
+    "path": "/api/auth/social",
+    "status_code": 200,
+    "request_json": "{\"provider\":\"google\",\"provider_token\":\"{\\\"provider_user_id\\\":\\\"smoke-user-unverified\\\",\\\"email\\\":\\\"smoke-u@example.com\\\"}\"}",
+    "response_json": "{\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NjIyNzhmZC1lODk5LTQwMDQtYjYzNC1lNjdlNWFlZDlmOGQiLCJzaWQiOiJhNGZiOTk3Mi00NzI1LTQ4ZWYtYjAxNS1iYTY0YzNjMDJjNTEiLCJhdWQiOiJ1c2VyIiwiaWF0IjoxNzcxMDQ3NjczLCJleHAiOjE3NzEwNDg1NzN9.FdGIkE88EgfTTp-gE-URpLF-1wj_JpyT-FM4FYci_9w\",\"refresh_token\":\"c68cbf12a48749afab36837662ff16001f48bdc43f1d4860a3c749ffc55fd95b\",\"expires_in_seconds\":900,\"user\":{\"id\":\"662278fd-e899-4004-b634-e67e5aed9f8d\",\"onboarding_completed\":false,\"phone_verified\":false},\"request_id\":\"deed51dd-bdf0-45b1-acc9-eabd97629d4c\"}",
+    "created_at": "2026-02-14T05:41:13.572Z"
+  },
+  {
+    "id": 14,
+    "request_id": "368f41c2-6b66-4109-a9b4-499a64602133",
+    "method": "POST",
+    "path": "/api/onboarding/complete",
+    "status_code": 200,
+    "request_json": "{\"display_name\":\"スモークA\",\"gender\":\"no_answer\",\"birth_date\":\"1995-01-01\"}",
+    "response_json": "{\"onboarding_completed\":true,\"initial_grant\":{\"applied\":true,\"amount_points\":500,\"reason_code\":\"APPLIED\"},\"balances\":{\"points\":500,\"points_debt\":0},\"request_id\":\"368f41c2-6b66-4109-a9b4-499a64602133\"}",
+    "created_at": "2026-02-14T05:41:13.579Z"
+  },
+  {
+    "id": 15,
+    "request_id": "0db98d65-23b0-45d3-bc19-af1003010499",
+    "method": "POST",
+    "path": "/api/onboarding/complete",
+    "status_code": 200,
+    "request_json": "{\"display_name\":\"スモークB\",\"gender\":\"no_answer\",\"birth_date\":\"1992-03-01\"}",
+    "response_json": "{\"onboarding_completed\":true,\"initial_grant\":{\"applied\":true,\"amount_points\":500,\"reason_code\":\"APPLIED\"},\"balances\":{\"points\":500,\"points_debt\":0},\"request_id\":\"0db98d65-23b0-45d3-bc19-af1003010499\"}",
+    "created_at": "2026-02-14T05:41:13.581Z"
+  },
+  {
+    "id": 16,
+    "request_id": "32c0315d-a9f0-4649-967d-511c8a1a3ad5",
+    "method": "POST",
+    "path": "/api/onboarding/complete",
+    "status_code": 200,
+    "request_json": "{\"display_name\":\"未認証ユーザー\",\"gender\":\"no_answer\",\"birth_date\":\"1990-01-01\"}",
+    "response_json": "{\"onboarding_completed\":true,\"initial_grant\":{\"applied\":true,\"amount_points\":500,\"reason_code\":\"APPLIED\"},\"balances\":{\"points\":500,\"points_debt\":0},\"request_id\":\"32c0315d-a9f0-4649-967d-511c8a1a3ad5\"}",
+    "created_at": "2026-02-14T05:41:13.582Z"
+  },
+  {
+    "id": 17,
+    "request_id": "081fa0db-f159-46fc-8793-df076faa37fc",
+    "method": "POST",
+    "path": "/api/phone/start",
+    "status_code": 200,
+    "request_json": "{\"phone_e164\":\"+819012341111\"}",
+    "response_json": "{\"verification_id\":\"1c6a166d-6bab-4560-811b-4564b6880b2c\",\"request_id\":\"081fa0db-f159-46fc-8793-df076faa37fc\"}",
+    "created_at": "2026-02-14T05:41:13.583Z"
+  },
+  {
+    "id": 18,
+    "request_id": "03e79928-c7b9-479d-8030-3ece5673fcf5",
+    "method": "POST",
+    "path": "/api/phone/confirm",
+    "status_code": 200,
+    "request_json": "{\"verification_id\":\"1c6a166d-6bab-4560-811b-4564b6880b2c\",\"otp\":\"123456\"}",
+    "response_json": "{\"phone_verified\":true,\"request_id\":\"03e79928-c7b9-479d-8030-3ece5673fcf5\"}",
+    "created_at": "2026-02-14T05:41:13.583Z"
+  },
+  {
+    "id": 19,
+    "request_id": "501fc127-9cd2-4e00-b2d6-55ce8040726f",
+    "method": "POST",
+    "path": "/api/phone/start",
+    "status_code": 200,
+    "request_json": "{\"phone_e164\":\"+819012341112\"}",
+    "response_json": "{\"verification_id\":\"ec87d42d-7807-42e2-9df6-340118649d9e\",\"request_id\":\"501fc127-9cd2-4e00-b2d6-55ce8040726f\"}",
+    "created_at": "2026-02-14T05:41:13.584Z"
+  },
+  {
+    "id": 20,
+    "request_id": "c36b0586-df3c-4e7d-a279-021d053b01a8",
+    "method": "POST",
+    "path": "/api/phone/confirm",
+    "status_code": 200,
+    "request_json": "{\"verification_id\":\"ec87d42d-7807-42e2-9df6-340118649d9e\",\"otp\":\"123456\"}",
+    "response_json": "{\"phone_verified\":true,\"request_id\":\"c36b0586-df3c-4e7d-a279-021d053b01a8\"}",
+    "created_at": "2026-02-14T05:41:13.585Z"
+  },
+  {
+    "id": 21,
+    "request_id": "bb5c0f3c-3123-4c01-b9e1-dcb5731de1b4",
+    "method": "POST",
+    "path": "/api/admin/markets",
+    "status_code": 200,
+    "request_json": "{\"title\":\"明日の降水確率は50%を超えるか\",\"description\":\"天気予報に基づく予測\",\"category\":\"weather\",\"options\":[{\"label\":\"はい\",\"display_order\":1},{\"label\":\"いいえ\",\"display_order\":2}],\"close_at\":\"2026-02-14T05:41:16.585Z\",\"resolution_date\":\"2026-02-14T05:41:19.585Z\",\"resolution_criteria\":\"official forecast\",\"resolution_source_hint\":\"https://example.com/weather\",\"status\":\"open\",\"reason\":\"smoke create market1\"}",
+    "response_json": "{\"market_id\":\"3be7eaac-9f22-4233-885c-aef1844f36d3\",\"status\":\"open\",\"request_id\":\"bb5c0f3c-3123-4c01-b9e1-dcb5731de1b4\"}",
+    "created_at": "2026-02-14T05:41:13.586Z"
+  },
+  {
+    "id": 22,
+    "request_id": "cf0e4490-9c4c-42b8-ae5f-927169d0f867",
+    "method": "GET",
+    "path": "/api/markets/3be7eaac-9f22-4233-885c-aef1844f36d3",
+    "status_code": 200,
+    "request_json": "{}",
+    "response_json": "{\"id\":\"3be7eaac-9f22-4233-885c-aef1844f36d3\",\"title\":\"明日の降水確率は50%を超えるか\",\"description\":\"天気予報に基づく予測\",\"category\":\"weather\",\"status\":\"open\",\"close_at\":\"2026-02-14T05:41:16.585Z\",\"resolution_date\":\"2026-02-14T05:41:19.585Z\",\"resolution_criteria\":\"official forecast\",\"resolution_source\":\"https://example.com/weather\",\"options\":[{\"option_id\":\"7ec03588-0976-4a92-871b-76200d4b471d\",\"label\":\"はい\",\"q_points\":0,\"probability\":0.5,\"price_points_per_share\":50},{\"option_id\":\"5089b75f-e273-4f41-814e-a6e0e5989098\",\"label\":\"いいえ\",\"q_points\":0,\"probability\":0.5,\"price_points_per_share\":50}],\"user_position\":null,\"request_id\":\"cf0e4490-9c4c-42b8-ae5f-927169d0f867\"}",
+    "created_at": "2026-02-14T05:41:13.587Z"
+  },
+  {
+    "id": 23,
+    "request_id": "f42eaa81-f15a-4c60-a9a0-28339999c597",
+    "method": "POST",
+    "path": "/api/trades",
+    "status_code": 400,
+    "request_json": "{\"option_id\":\"7ec03588-0976-4a92-871b-76200d4b471d\",\"side\":\"buy\",\"shares\":5,\"max_cost_points\":10000}",
+    "response_json": "{\"error\":{\"code\":\"PHONE_NOT_VERIFIED\",\"message\":\"Phone verification required for trading.\",\"details\":{}},\"request_id\":\"f42eaa81-f15a-4c60-a9a0-28339999c597\"}",
+    "created_at": "2026-02-14T05:41:13.588Z"
+  },
+  {
+    "id": 24,
+    "request_id": "cce89bcc-0fd8-4803-b0f7-0f6ae50802f0",
+    "method": "POST",
+    "path": "/api/trades/quote",
+    "status_code": 200,
+    "request_json": "{\"option_id\":\"7ec03588-0976-4a92-871b-76200d4b471d\",\"side\":\"buy\",\"shares\":5}",
+    "response_json": "{\"quote\":{\"side\":\"buy\",\"shares\":5,\"cost_points\":311,\"price_points_per_share\":50,\"amm_version\":0},\"request_id\":\"cce89bcc-0fd8-4803-b0f7-0f6ae50802f0\"}",
+    "created_at": "2026-02-14T05:41:13.590Z"
+  },
+  {
+    "id": 25,
+    "request_id": "d0aa3e0d-54bc-403d-b27c-02dda7d76663",
+    "method": "POST",
+    "path": "/api/trades",
+    "status_code": 200,
+    "request_json": "{\"option_id\":\"7ec03588-0976-4a92-871b-76200d4b471d\",\"side\":\"buy\",\"shares\":5,\"max_cost_points\":341}",
+    "response_json": "{\"trade\":{\"id\":\"a59372b1-0217-42ae-8f27-e9e0816ef1e2\",\"market_id\":\"3be7eaac-9f22-4233-885c-aef1844f36d3\",\"option_id\":\"7ec03588-0976-4a92-871b-76200d4b471d\",\"side\":\"buy\",\"shares\":5,\"cost_points\":311,\"proceeds_points\":null,\"created_at\":\"2026-02-14T05:41:13.591Z\",\"amm_version\":1},\"position\":{\"market_id\":\"3be7eaac-9f22-4233-885c-aef1844f36d3\",\"option_id\":\"7ec03588-0976-4a92-871b-76200d4b471d\",\"shares\":5},\"balance\":{\"points\":189,\"points_debt\":0},\"request_id\":\"d0aa3e0d-54bc-403d-b27c-02dda7d76663\"}",
+    "created_at": "2026-02-14T05:41:13.592Z"
+  },
+  {
+    "id": 26,
+    "request_id": "d0af8228-dae9-418e-aeea-60c3b2a07782",
+    "method": "POST",
+    "path": "/api/admin/markets/3be7eaac-9f22-4233-885c-aef1844f36d3/resolve",
+    "status_code": 200,
+    "request_json": "{\"winning_option_id\":\"7ec03588-0976-4a92-871b-76200d4b471d\",\"resolution_note\":\"official result\",\"reason\":\"smoke resolve\",\"evidence\":[{\"source_url\":\"https://example.com/weather/result\",\"extracted_fact\":\"はい が的中\"}]}",
+    "response_json": "{\"market_id\":\"3be7eaac-9f22-4233-885c-aef1844f36d3\",\"status\":\"resolved\",\"settlement_run_id\":\"64a45ed1-7e1a-4c12-8c5c-59f50bbbede1\",\"request_id\":\"d0af8228-dae9-418e-aeea-60c3b2a07782\"}",
+    "created_at": "2026-02-14T05:41:20.595Z"
+  },
+  {
+    "id": 27,
+    "request_id": "ed79bcf4-e4f4-419c-9bac-9e1afb79f2d4",
+    "method": "GET",
+    "path": "/api/positions/results?limit=20",
+    "status_code": 200,
+    "request_json": "{}",
+    "response_json": "{\"items\":[{\"market_id\":\"3be7eaac-9f22-4233-885c-aef1844f36d3\",\"market_title\":\"明日の降水確率は50%を超えるか\",\"option_label\":\"はい\",\"shares\":5,\"settled_at\":\"2026-02-14T05:41:20.594Z\",\"result_type\":\"resolved\",\"settlement_payout_points\":500,\"void_payout_points\":0,\"net_points\":189}],\"next_cursor\":null,\"request_id\":\"ed79bcf4-e4f4-419c-9bac-9e1afb79f2d4\"}",
+    "created_at": "2026-02-14T05:41:20.596Z"
+  },
+  {
+    "id": 28,
+    "request_id": "1c848c9c-f1fd-422a-978f-e6e5676b4555",
+    "method": "POST",
+    "path": "/api/admin/users/e9a41608-e302-4b41-9667-7f10dc2a0689/adjust-balance",
+    "status_code": 200,
+    "request_json": "{\"amount_points\":-400,\"reason\":\"smoke debt prep\",\"incident_reference_id\":\"INC-SMOKE-1\"}",
+    "response_json": "{\"adjusted\":true,\"balances\":{\"points\":289,\"points_debt\":0},\"request_id\":\"1c848c9c-f1fd-422a-978f-e6e5676b4555\"}",
+    "created_at": "2026-02-14T05:41:20.597Z"
+  },
+  {
+    "id": 29,
+    "request_id": "486a00e5-03be-44c5-8222-824eadf2b255",
+    "method": "POST",
+    "path": "/api/admin/markets/3be7eaac-9f22-4233-885c-aef1844f36d3/correct",
+    "status_code": 200,
+    "request_json": "{\"winning_option_id\":\"5089b75f-e273-4f41-814e-a6e0e5989098\",\"reason\":\"smoke correction\",\"evidence\":[{\"source_url\":\"https://example.com/weather/correction\",\"extracted_fact\":\"結果を訂正\"}]}",
+    "response_json": "{\"market_id\":\"3be7eaac-9f22-4233-885c-aef1844f36d3\",\"status\":\"resolved\",\"settlement_run_id\":\"f6c36a15-ebed-4053-9a20-5d2ce0dd376a\",\"request_id\":\"486a00e5-03be-44c5-8222-824eadf2b255\"}",
+    "created_at": "2026-02-14T05:41:20.598Z"
+  },
+  {
+    "id": 30,
+    "request_id": "a602b2fb-545e-46d5-ab5b-a9e6e600aca0",
+    "method": "POST",
+    "path": "/api/trades",
+    "status_code": 400,
+    "request_json": "{\"option_id\":\"7ec03588-0976-4a92-871b-76200d4b471d\",\"side\":\"buy\",\"shares\":1,\"max_cost_points\":1000}",
+    "response_json": "{\"error\":{\"code\":\"POINTS_DEBT_PRESENT\",\"message\":\"Outstanding points debt blocks trading.\",\"details\":{}},\"request_id\":\"a602b2fb-545e-46d5-ab5b-a9e6e600aca0\"}",
+    "created_at": "2026-02-14T05:41:20.599Z"
+  },
+  {
+    "id": 31,
+    "request_id": "51cb0900-52b0-4f31-a366-50efcc9e5bfc",
+    "method": "POST",
+    "path": "/api/admin/markets",
+    "status_code": 200,
+    "request_json": "{\"title\":\"明日の気温は20度以上か\",\"description\":\"別マーケット\",\"category\":\"weather\",\"options\":[{\"label\":\"はい\",\"display_order\":1},{\"label\":\"いいえ\",\"display_order\":2}],\"close_at\":\"2026-02-14T05:42:20.599Z\",\"resolution_date\":\"2026-02-14T05:43:20.599Z\",\"resolution_criteria\":\"official weather source\",\"resolution_source_hint\":\"https://example.com/weather/2\",\"status\":\"open\",\"reason\":\"smoke create market2\"}",
+    "response_json": "{\"market_id\":\"4d98a59f-a530-4941-ad16-afde6c145f16\",\"status\":\"open\",\"request_id\":\"51cb0900-52b0-4f31-a366-50efcc9e5bfc\"}",
+    "created_at": "2026-02-14T05:41:20.600Z"
+  },
+  {
+    "id": 32,
+    "request_id": "59d33354-1da7-4b01-8c42-9229f2f028e1",
+    "method": "GET",
+    "path": "/api/markets/4d98a59f-a530-4941-ad16-afde6c145f16",
+    "status_code": 200,
+    "request_json": "{}",
+    "response_json": "{\"id\":\"4d98a59f-a530-4941-ad16-afde6c145f16\",\"title\":\"明日の気温は20度以上か\",\"description\":\"別マーケット\",\"category\":\"weather\",\"status\":\"open\",\"close_at\":\"2026-02-14T05:42:20.599Z\",\"resolution_date\":\"2026-02-14T05:43:20.599Z\",\"resolution_criteria\":\"official weather source\",\"resolution_source\":\"https://example.com/weather/2\",\"options\":[{\"option_id\":\"49ab2539-b258-4980-8df0-00a2f73664f8\",\"label\":\"はい\",\"q_points\":0,\"probability\":0.5,\"price_points_per_share\":50},{\"option_id\":\"19028e97-c8fd-4f8f-85fd-01380240e634\",\"label\":\"いいえ\",\"q_points\":0,\"probability\":0.5,\"price_points_per_share\":50}],\"user_position\":null,\"request_id\":\"59d33354-1da7-4b01-8c42-9229f2f028e1\"}",
+    "created_at": "2026-02-14T05:41:20.601Z"
+  },
+  {
+    "id": 33,
+    "request_id": "b0e824c9-7c1d-40e0-8a2c-b307b5c0a46f",
+    "method": "POST",
+    "path": "/api/trades/quote",
+    "status_code": 200,
+    "request_json": "{\"option_id\":\"49ab2539-b258-4980-8df0-00a2f73664f8\",\"side\":\"buy\",\"shares\":3}",
+    "response_json": "{\"quote\":{\"side\":\"buy\",\"shares\":3,\"cost_points\":173,\"price_points_per_share\":50,\"amm_version\":0},\"request_id\":\"b0e824c9-7c1d-40e0-8a2c-b307b5c0a46f\"}",
+    "created_at": "2026-02-14T05:41:20.602Z"
+  },
+  {
+    "id": 34,
+    "request_id": "17d39188-38f2-466a-ad4d-1457dc8a2a6c",
+    "method": "POST",
+    "path": "/api/trades",
+    "status_code": 200,
+    "request_json": "{\"option_id\":\"49ab2539-b258-4980-8df0-00a2f73664f8\",\"side\":\"buy\",\"shares\":3,\"max_cost_points\":193}",
+    "response_json": "{\"trade\":{\"id\":\"2b315f18-fbd4-46f7-a35c-c87b070e69f8\",\"market_id\":\"4d98a59f-a530-4941-ad16-afde6c145f16\",\"option_id\":\"49ab2539-b258-4980-8df0-00a2f73664f8\",\"side\":\"buy\",\"shares\":3,\"cost_points\":173,\"proceeds_points\":null,\"created_at\":\"2026-02-14T05:41:20.603Z\",\"amm_version\":1},\"position\":{\"market_id\":\"4d98a59f-a530-4941-ad16-afde6c145f16\",\"option_id\":\"49ab2539-b258-4980-8df0-00a2f73664f8\",\"shares\":3},\"balance\":{\"points\":327,\"points_debt\":0},\"request_id\":\"17d39188-38f2-466a-ad4d-1457dc8a2a6c\"}",
+    "created_at": "2026-02-14T05:41:20.603Z"
+  },
+  {
+    "id": 35,
+    "request_id": "a3582828-0499-4fca-9bae-bdee42c4fcb1",
+    "method": "POST",
+    "path": "/api/admin/markets/4d98a59f-a530-4941-ad16-afde6c145f16/void",
+    "status_code": 200,
+    "request_json": "{\"reason\":\"smoke void\"}",
+    "response_json": "{\"market_id\":\"4d98a59f-a530-4941-ad16-afde6c145f16\",\"status\":\"voided\",\"settlement_run_id\":\"49dfd5c8-2e06-42b9-9b2f-6d48ec8a29e4\",\"request_id\":\"a3582828-0499-4fca-9bae-bdee42c4fcb1\"}",
+    "created_at": "2026-02-14T05:41:20.604Z"
+  },
+  {
+    "id": 36,
+    "request_id": "b4a0e2b7-880c-42d3-aa89-be8f5455795a",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "request_json": "{\"events\":[{\"event_id\":\"019097bf-ecd8-4686-9452-d21cb906b205\",\"session_id\":\"c895f90a-3419-4483-8085-3e23d8ab1311\",\"screen_id\":\"home\",\"event_name\":\"screen_view_home\",\"timestamp_utc\":\"2026-02-14T05:41:20.604Z\",\"platform\":\"ios\",\"app_version\":\"0.1.0\",\"auth_state\":\"authenticated\",\"user_id\":\"85cd3143-da2c-40f6-bf46-114d98b063e8\"}]}",
+    "response_json": "{\"accepted\":1,\"validation\":{\"missing_field_rate\":0,\"forbidden_field_hits\":[]},\"request_id\":\"b4a0e2b7-880c-42d3-aa89-be8f5455795a\"}",
+    "created_at": "2026-02-14T05:41:20.605Z"
+  }
+]

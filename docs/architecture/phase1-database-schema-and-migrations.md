@@ -8,6 +8,10 @@ This document is the decision-complete Phase 1 database specification. It exists
 - All monetary-like amounts are `BIGINT` integers (no floating point persistence)
 - All timestamps are `TIMESTAMPTZ` in UTC
 
+Phase 1 RC implementation note:
+- Local clean-checkout runtime in this repository uses SQLite-backed execution for reproducible verification (`DATABASE_URL=./data/phase1.sqlite`).
+- The SQLite migration keeps the same critical invariants/check constraints from this document and is treated as a compatibility harness for Phase 1 validation.
+
 ## 2) Core enums (Phase 1)
 - `market_status`: `draft`, `open`, `betting_closed`, `resolved`, `voided`, `suspended`
 - `candidate_status`: `new`, `reviewing`, `approved`, `rejected`, `converted`

@@ -1,0 +1,7 @@
+
+> mirai-yosoku@0.1.0 db:migrate /Users/tank/Code/mirai-yosoku
+> node scripts/db-migrate.js
+
+db:migrate ok (applied 0, total 1)
+(node:38262) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

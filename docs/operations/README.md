@@ -12,3 +12,4 @@ Use this folder for operating procedures:
 - `/Users/tank/Code/mirai-yosoku/docs/operations/runbook-ingestion-source-failure.md`
 - `/Users/tank/Code/mirai-yosoku/docs/operations/runbook-deploy-and-rollback.md`
 - `/Users/tank/Code/mirai-yosoku/docs/operations/runbook-backfill-and-replay.md`
+- `/Users/tank/Code/mirai-yosoku/docs/operations/runbook-local-rc-runtime-verification.md`

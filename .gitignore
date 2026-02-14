@@ -1,1 +1,8 @@
 .DS_Store
+node_modules/
+dist/
+data/
+.expo/
+apps/mobile-expo/.expo/
+apps/mobile-expo/.expo-shared/
+apps/mobile-expo/web-dist/

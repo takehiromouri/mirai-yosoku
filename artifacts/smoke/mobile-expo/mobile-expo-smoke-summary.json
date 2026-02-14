@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-02-14T05:41:59.285Z",
+  "flows": {
+    "expo_onboarding_phone_gate": "pass",
+    "expo_trade_execution": "pass",
+    "expo_history_results_render": "pass",
+    "expo_analytics_ingest": "pass"
+  },
+  "market_id": "d558a797-8977-4bd2-9341-d4e8a7e6e491",
+  "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+  "artifacts": {
+    "api_log": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-api.log",
+    "worker_log": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-worker.log",
+    "expo_log": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-web.log",
+    "requests": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-requests.json",
+    "traces": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-request-traces.json",
+    "analytics_events": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-analytics-events.json",
+    "home_screenshot": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-home.png",
+    "history_screenshot": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-history.png",
+    "my_page_screenshot": "/Users/tank/Code/mirai-yosoku/artifacts/smoke/mobile-expo/mobile-expo-my-page.png"
+  }
+}

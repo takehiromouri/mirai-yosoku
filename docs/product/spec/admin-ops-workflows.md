@@ -11,6 +11,7 @@ This document defines the minimum safe operational workflows for Phase 1.
 
 ## Workflow: Review event candidates
 1. Open candidate queue (`GET /api/admin/candidates`) filtered by `status=new|reviewing`.
+   - Local RC harness supports explicit ingestion via `POST /api/admin/candidates/ingest` to seed queue items for operator verification.
 2. Start review on selected item (`POST /api/admin/candidates/:id/start-review`).
 3. Inspect source URL and dedupe metadata.
 4. Choose action:

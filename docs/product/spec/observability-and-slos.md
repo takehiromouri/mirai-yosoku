@@ -64,11 +64,13 @@ Phase 1 requires “high reliability” despite no real-money transactions. This
   - `user_id` (nullable when anonymous)
 - Privacy rule: never emit raw phone number, provider token, OTP code, or other secrets.
 - QA gate: release candidate must include analytics verification for every Phase 1 screen contract flow.
+- Local RC verification command for this gate: `pnpm smoke:mobile` (captures Expo runtime analytics artifacts under `artifacts/smoke/mobile-expo/`).
 
 ## Logging (minimum requirements)
 - structured logs with `request_id`
 - include `idempotency_key` for state-changing actions
 - include `market_id`, `user_id` (where applicable), and `settlement_run_id`
+- local RC harness persists request/response traces in `request_traces` for reproducible smoke evidence bundles
 
 ## Alerts (minimum)
 - settlement run failed > 0 in last 15 min

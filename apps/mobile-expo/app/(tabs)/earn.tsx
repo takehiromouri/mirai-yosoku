@@ -1,0 +1,204 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { trackEvent } from '../../src/analytics';
+import { AppSurface } from '../../src/components/AppSurface';
+import { WalletHeader } from '../../src/components/WalletHeader';
+import { useSession } from '../../src/session';
+import { theme } from '../../src/theme';
+
+export default function EarnScreen() {
+  const { api, me, session, sessionId } = useSession();
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!session) {
+        return;
+      }
+
+      void trackEvent(
+        api,
+        {
+          sessionId,
+          authState: 'authenticated',
+          userId: session.userId
+        },
+        session.accessToken,
+        'screen_view_earn',
+        'earn'
+      );
+    }, [api, session, sessionId])
+  );
+
+  if (!session) {
+    return null;
+  }
+
+  return (
+    <AppSurface>
+      <WalletHeader
+        points={me?.balances.points ?? null}
+        coins={null}
+        onHelp={() => {}}
+        onNotification={() => {}}
+      />
+
+      <View style={styles.tabHeader}>
+        <View style={styles.activeTab}>
+          <Text style={styles.activeTabText}>ミッション</Text>
+        </View>
+      </View>
+
+      <View style={styles.content}>
+        <Text style={styles.sectionTitle}>Daily</Text>
+
+        <View style={styles.missionCard}>
+          <View style={styles.missionInfo}>
+            <Text style={styles.missionName}>ログインボーナス</Text>
+            <Text style={styles.missionDesc}>DAY1のボーナスをゲット！</Text>
+          </View>
+          <View style={styles.missionRight}>
+            <View style={styles.missionReward}>
+              <LinearGradient
+                colors={[theme.colors.coinBlue, theme.colors.coinBlueDark]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.coinIconSm}
+              >
+                <Text style={styles.coinIconSmText}>C</Text>
+              </LinearGradient>
+              <Text style={styles.rewardVal}>2</Text>
+            </View>
+            <Pressable style={styles.btnGet}>
+              <Text style={styles.btnGetText}>ゲット</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.missionCard}>
+          <View style={styles.missionInfo}>
+            <Text style={styles.missionName}>初回予想ボーナス</Text>
+            <Text style={styles.missionDesc}>初めてクイズに予想しよう</Text>
+          </View>
+          <View style={styles.missionRight}>
+            <View style={styles.missionReward}>
+              <LinearGradient
+                colors={[theme.colors.coinBlue, theme.colors.coinBlueDark]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.coinIconSm}
+              >
+                <Text style={styles.coinIconSmText}>C</Text>
+              </LinearGradient>
+              <Text style={styles.rewardVal}>10</Text>
+            </View>
+            <Pressable style={[styles.btnGet, styles.btnGetDisabled]} disabled>
+              <Text style={[styles.btnGetText, styles.btnGetTextDisabled]}>未達成</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </AppSurface>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabHeader: {
+    borderBottomWidth: 2,
+    borderBottomColor: '#eee',
+    marginBottom: theme.spacing.lg
+  },
+  activeTab: {
+    paddingVertical: 14,
+    borderBottomWidth: 3,
+    borderBottomColor: theme.colors.blue,
+    alignSelf: 'flex-start',
+    marginBottom: -2
+  },
+  activeTabText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: theme.colors.blue
+  },
+  content: {
+    flex: 1
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: theme.colors.ink,
+    marginBottom: 12
+  },
+  missionCard: {
+    backgroundColor: '#fff',
+    borderRadius: theme.radius.md,
+    padding: 16,
+    marginBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    ...theme.radius.md ? {} : {},
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2
+  },
+  missionInfo: {
+    flex: 1
+  },
+  missionName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: theme.colors.ink,
+    marginBottom: 4
+  },
+  missionDesc: {
+    fontSize: 12,
+    color: theme.colors.muted
+  },
+  missionRight: {
+    alignItems: 'flex-end',
+    gap: 8
+  },
+  missionReward: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4
+  },
+  coinIconSm: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  coinIconSmText: {
+    color: '#fff',
+    fontSize: 8,
+    fontWeight: '700'
+  },
+  rewardVal: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: theme.colors.ink
+  },
+  btnGet: {
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: theme.colors.blue
+  },
+  btnGetDisabled: {
+    backgroundColor: '#ccc'
+  },
+  btnGetText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600'
+  },
+  btnGetTextDisabled: {
+    color: '#fff'
+  }
+});

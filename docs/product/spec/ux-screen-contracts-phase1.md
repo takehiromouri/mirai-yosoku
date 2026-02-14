@@ -5,6 +5,9 @@ This document is normative for screen-level behavior. If any UI is ambiguous in 
 ## Scope
 - User app screens: onboarding/auth, home, market detail, prediction sheet, history, my page.
 - Admin screens: candidate review, market publish, resolve, void, correct, break-glass adjustment.
+- Local RC runtime in this repository includes:
+  - Expo mobile app package at `/Users/tank/Code/mirai-yosoku/apps/mobile-expo` (primary Phase 1 mobile runtime),
+  - verification fallback web surfaces at `/mobile` and `/admin` for clean-checkout harness reproducibility.
 
 ## Global interaction rules
 - All user-visible timestamps are rendered in JST; APIs remain UTC.
@@ -30,14 +33,31 @@ This document is normative for screen-level behavior. If any UI is ambiguous in 
 | Admin resolve/void/correct | Market action panel locked while mutation pending | N/A | Action result panel shows deterministic failure reason | Resolve/correct require evidence; void requires reason | Return to market details with updated state | Settlement/correction job enqueued and visible in status |
 | Admin balance adjustment | N/A | N/A | Blocking error for non-super-admin | Requires reason + incident reference id | Action stays in same screen with confirmation summary | Ledger + audit entries created |
 
+### Market chart range normalization (Phase 1 RC decision)
+- Client-visible range options remain: `all`, `1M`, `1W`, `1D`.
+- API transport normalizes `all` -> `ALL` for `GET /api/markets/:id/history`.
+- No other client range values are allowed.
+
+### My Page settings routing (Phase 1 RC decision)
+- Settings entries must navigate to a dedicated screen or a legal/support destination.
+- Implemented Phase 1 routes:
+  - `profile`: editable display name/gender via `PUT /api/users/me/profile`
+  - `invite-code`: apply code via `POST /api/referral/apply`
+  - `referral`: view/share referral code via `GET /api/referral/code`
+  - `privacy`, `terms`: legal page links
+  - `notification`, `coupon`, `account-delete`: dedicated support/ops guidance screen with explicit external action
+
 ## Validation and copy mapping
 - `AGE_GATE_FAILED` -> `copy.onboarding.ageGateFailed`
 - `PHONE_NOT_VERIFIED` -> `copy.trade.phoneRequired`
+- `PHONE_VERIFICATION_NOT_FOUND` -> `copy.phone.verificationNotFound`
 - `INSUFFICIENT_BALANCE` -> `copy.trade.insufficientPoints`
+- `INSUFFICIENT_SHARES` -> `copy.trade.insufficientShares`
 - `POINTS_DEBT_PRESENT` -> `copy.trade.pointsDebtPresent`
 - `POSITION_SIDE_CONFLICT` -> `copy.trade.singleSidedRequired`
 - `TRADING_CLOSED` -> `copy.trade.marketClosed`
 - `SLIPPAGE_EXCEEDED` -> `copy.trade.slippageExceeded`
+- `MARKET_NOT_FOUND` -> `copy.market.notFound`
 - `RATE_LIMITED` -> `copy.common.rateLimited`
 - `INITIAL_GRANT_NOT_ELIGIBLE_DEVICE` -> `copy.onboarding.initialGrantIneligibleDevice`
 - `INITIAL_GRANT_DEVICE_ID_REQUIRED` -> `copy.onboarding.initialGrantDeviceRequired`

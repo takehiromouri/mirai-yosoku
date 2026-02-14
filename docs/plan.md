@@ -1,48 +1,79 @@
-# Phase 1 Implementation Plan (from `docs/spec.md`)
+# Phase 1 Implementation Plan (Execution Tracking)
 
-**Overall Progress:** `0%`
+**Overall Progress:** `100%`
 
-## Tasks
+## Startup Checklist
 
-- [ ] 🟥 **Step 1: Lock Phase 1 boundaries and contracts**
-  - [ ] 🟥 Lock Phase 1 delivery targets to `mobile` user app + `admin` surface.
-  - [ ] 🟥 Lock mobile framework to `Expo React Native` for Phase 1.
-  - [ ] 🟥 Lock mobile client architecture: Expo managed workflow, Expo Router, secure token storage, polling state sync, EAS env channels.
-  - [ ] 🟥 Keep `web` user app scope as a secondary post-Phase-1 delivery track.
-  - [ ] 🟥 Enforce canonical IA (`Home / History / My Page`) and Phase 1 guardrails server-side.
-  - [ ] 🟥 Keep UTC storage + JST display/reset behavior consistent across APIs and UI.
-  - [ ] 🟥 Mark all Section 15.2 items as explicitly deferred (`NOT_IN_PHASE_1` / feature-flagged).
+- [x] 🟩 `SPEC_PATH` (`/Users/tank/Code/mirai-yosoku/docs/spec.md`) loaded.
+- [x] 🟩 `PLAN_PATH` (`/Users/tank/Code/mirai-yosoku/docs/plan.md`) loaded.
+- [x] 🟩 Runtime gap report completed and prioritized over contract-only completeness.
+- [x] 🟩 Dependency-ordered backlog created and executed runtime-first.
 
-- [ ] 🟥 **Step 2: Build auth and onboarding gates**
-  - [ ] 🟥 Implement Google/Apple social auth flows and session lifecycle.
-  - [ ] 🟥 Implement onboarding profile capture and age gate (`>= 18`).
-  - [ ] 🟥 Implement one-time initial grant (~`500` points) with device/account anti-abuse checks.
-  - [ ] 🟥 Implement phone verification flow and gate trade execution on `phone_verified=true`.
+## Gap Report
 
-- [ ] 🟥 **Step 3: Build markets and AMM trading core**
-  - [ ] 🟥 Implement markets/options APIs for binary + multi-option markets and detail/history views.
-  - [ ] 🟥 Implement quote-first LMSR trading (`POST /api/trades/quote` -> `POST /api/trades`) with slippage guard.
-  - [ ] 🟥 Enforce trade constraints: close-time rejection, single-sided positions, min/max shares, non-negative balance.
+### Contract complete only (initial state)
+- [x] 🟩 Phase 1 API/UX/quality contracts and acceptance docs existed.
+- [x] 🟩 Core domain logic for auth/onboarding/trade/settlement/correction existed.
+- [x] 🟩 Expo route contracts existed under `apps/mobile/app`, but they were non-runtime stubs.
 
-- [ ] 🟥 **Step 4: Build lifecycle, settlement, and admin minimum**
-  - [ ] 🟥 Implement market lifecycle transitions (`draft/open/betting_closed/resolved/voided/suspended`) with `close_at < resolution_date`.
-  - [ ] 🟥 Implement deterministic close snapshot + settlement + void payout rules.
-  - [ ] 🟥 Implement minimum admin actions: create/edit markets, resolve/void/suspend/correct, basic user lookup/balance adjustment.
+### Runtime productized (initially release-blocking)
+- [x] 🟩 Workspace and command contract missing (`pnpm` scripts, typecheck/test/build gates).
+- [x] 🟩 Source tree existed only as compiled `dist` artifacts.
+- [x] 🟩 No DB migration/apply runtime and no persistent state wiring.
+- [x] 🟩 No runnable mobile/admin surfaces wired to live backend.
+- [x] 🟩 No runtime smoke artifacts (logs/traces/evidence bundle).
+- [x] 🟩 No first-class Expo React Native runtime wired end-to-end with live backend and runtime proof.
 
-- [ ] 🟥 **Step 5: Deliver Phase 1 mobile app surfaces**
-  - [ ] 🟥 Implement Home feed, Market Detail, and Predict bottom sheet with quote-driven estimated cost.
-  - [ ] 🟥 Implement History segmented states (`Participating` / `Results`) with empty/loading/error states.
-  - [ ] 🟥 Implement My Page essentials (point balance, rank summary card, settings, invite/coupon entries).
-  - [ ] 🟥 Implement zero-point and insufficient-point UX copy/behavior (trade blocked).
+## Executed Backlog
 
-- [ ] 🟥 **Step 6: Add Phase 1 supporting features**
-  - [ ] 🟥 Implement referral basics (`code generate/apply`) and onboarding/settings integration.
-  - [ ] 🟥 Implement Expo push token registration and basic push delivery for core events (resolved/security).
-  - [ ] 🟥 Implement analytics instrumentation for all mobile screen views and user actions with required event schema.
-  - [ ] 🟥 Implement ranking metric for My Page (`points_earned` timeframe logic).
+- [x] 🟩 **Step 1: Recreate runnable workspace and command contract**
+  - [x] 🟩 Added root `package.json` with required gates.
+  - [x] 🟩 Rehydrated source tree under `apps/`, `packages/`, `scripts/`.
+  - [x] 🟩 Added typecheck/build/runtime smoke scripts.
 
-- [ ] 🟥 **Step 7: Verify release readiness**
-  - [ ] 🟥 Enforce atomic/idempotent state-changing APIs with auth + rate limits + admin audit trail.
-  - [ ] 🟥 Validate analytics coverage and data quality thresholds for all Phase 1 mobile flows.
-  - [ ] 🟥 Validate Phase 1 acceptance criteria in Section 17 end-to-end.
-  - [ ] 🟥 Confirm out-of-scope exclusions from Section 15.2 are not required for launch.
+- [x] 🟩 **Step 2: Real DB + migration pipeline and persistence**
+  - [x] 🟩 Added migration apply script and Phase 1 schema migration.
+  - [x] 🟩 Added DB-backed runtime persistence (`engine_state_snapshots`, request traces, analytics events).
+  - [x] 🟩 Wired API/worker to hydrate/persist live state through SQLite DB.
+
+- [x] 🟩 **Step 3: Backend + worker runtime integration**
+  - [x] 🟩 API server now runs with DB-backed state + trace capture hooks.
+  - [x] 🟩 Worker loop closes due markets and delivers outbox notifications.
+  - [x] 🟩 Added runtime smoke workflow script with reproducible artifacts.
+
+- [x] 🟩 **Step 4: Admin surface implementation**
+  - [x] 🟩 Implemented `/admin` web surface for login, candidate review, market ops, balance adjustment.
+  - [x] 🟩 Added admin candidate ingestion endpoint for end-to-end candidate workflow verification.
+
+- [x] 🟩 **Step 5: Mobile surface implementation (web harness)**
+  - [x] 🟩 Implemented `/mobile` web surface for auth/onboarding/phone/home/trade/history/my-page.
+  - [x] 🟩 Added quote-first trading UX and mapped error copy behavior.
+  - [x] 🟩 Added analytics event emission to backend ingest endpoint.
+
+- [x] 🟩 **Step 6: Verification and regression coverage**
+  - [x] 🟩 Added unit/integration/contract/e2e suites mapped to AC and T matrix coverage.
+  - [x] 🟩 Added persistence/runtime regression tests.
+  - [x] 🟩 All required command gates pass.
+
+- [x] 🟩 **Step 7: Operational artifacts and documentation**
+  - [x] 🟩 Added runtime verification evidence artifacts in `artifacts/smoke/`.
+  - [x] 🟩 Added mobile/admin screenshot artifacts for live runtime verification (`mobile-screenshot.png`, `admin-screenshot.png`).
+  - [x] 🟩 Updated risk register with current mitigation status and evidence references.
+  - [x] 🟩 Added local runtime/run-command documentation.
+  - [x] 🟩 Added AC/T coverage evidence index (`docs/quality/phase1-rc-evidence.md`).
+
+- [x] 🟩 **Step 8: Expo React Native productization uplift**
+  - [x] 🟩 Added first-class Expo app package at `apps/mobile-expo` with Expo Router navigation.
+  - [x] 🟩 Implemented real auth/onboarding/phone/home/market-trade/history/my-page flows against live backend.
+  - [x] 🟩 Implemented secure token persistence, polling refresh, analytics event emission, and UX copy mapping.
+  - [x] 🟩 Added API CORS handling for Expo web verification runtime.
+  - [x] 🟩 Added `pnpm smoke:mobile` live runtime smoke with screenshots, request traces, and analytics evidence.
+  - [x] 🟩 Tightened root release gates so `pnpm typecheck` and `pnpm build` also verify Expo app typecheck/build.
+  - [x] 🟩 Updated docs/runbooks/evidence/risk register for Expo runtime behavior and operations.
+
+- [x] 🟩 **Step 9: Expo mobile UX contract hardening**
+  - [x] 🟩 Closed runtime gaps for market-not-found state, chart range normalization (`all` UI -> `ALL` API), and segment-local history loading/error handling.
+  - [x] 🟩 Added My Page settings routing with dedicated settings surfaces (profile edit, invite-code apply, referral view, legal/support links).
+  - [x] 🟩 Expanded mobile analytics action coverage (tab changes, retries, back/home transitions, submit/result events across auth/onboarding/phone/market/history/my-page/settings).
+  - [x] 🟩 Added onboarding blocking age-gate modal and stricter phone input validation/back navigation behavior.
+  - [x] 🟩 Stabilized runtime smoke harness SQLite startup by cleaning sidecar files and avoiding API/worker migration race during startup.

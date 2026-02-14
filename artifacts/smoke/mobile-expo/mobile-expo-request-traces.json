@@ -1,0 +1,492 @@
+[
+  {
+    "request_id": "2f0aeb12-a174-4347-813f-f1913b665fea",
+    "method": "GET",
+    "path": "/api/positions/results?limit=20",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.283Z"
+  },
+  {
+    "request_id": "cd4444be-3bee-48d1-ae62-1a32c165d88b",
+    "method": "GET",
+    "path": "/api/positions/participating?limit=20",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.281Z"
+  },
+  {
+    "request_id": "20143e8d-cc50-488a-916a-a01a83092e13",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.236Z"
+  },
+  {
+    "request_id": "0865059d-1f04-47ad-9744-edf3093cea2d",
+    "method": "GET",
+    "path": "/api/referral/code",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.234Z"
+  },
+  {
+    "request_id": "c68645ab-13c2-48c6-9021-fcb3bae99439",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.234Z"
+  },
+  {
+    "request_id": "70d84318-3732-405d-9a44-449d57f32ca2",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.227Z"
+  },
+  {
+    "request_id": "7fa4b5e4-a8d5-4b2e-8216-f2550b4d6dee",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.146Z"
+  },
+  {
+    "request_id": "9472e8da-1c8b-43b4-aa2d-3a8849643c29",
+    "method": "GET",
+    "path": "/api/positions/results?limit=20",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.146Z"
+  },
+  {
+    "request_id": "a2e7e643-fb50-4b94-9bab-71724dd680c4",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.145Z"
+  },
+  {
+    "request_id": "c0b3de20-fe10-4776-a944-9e645f1212ba",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.144Z"
+  },
+  {
+    "request_id": "4b773f08-7763-4014-b139-b81fa8dea1d9",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.108Z"
+  },
+  {
+    "request_id": "6f2ea9f7-dc1b-466d-9aff-cadaac01282e",
+    "method": "GET",
+    "path": "/api/positions/participating?limit=20",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.107Z"
+  },
+  {
+    "request_id": "eeef1c7b-3372-4782-9461-a402c2f77d4a",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.106Z"
+  },
+  {
+    "request_id": "cd64f72f-168c-4b7a-a8c9-7af5bd68c989",
+    "method": "GET",
+    "path": "/api/positions/participating?limit=20",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.105Z"
+  },
+  {
+    "request_id": "95815e2a-31b0-4cdb-8b6f-d52a3c883fce",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.105Z"
+  },
+  {
+    "request_id": "f05d17e4-7de1-499c-858f-1052720ed73b",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.095Z"
+  },
+  {
+    "request_id": "0a658c05-e9fd-45d3-adbe-6a009c7b412f",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.061Z"
+  },
+  {
+    "request_id": "cbefde3b-7e96-4e4e-a0b4-cfa863cf0d59",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.045Z"
+  },
+  {
+    "request_id": "8360c510-0865-4964-aba1-23bc1370f239",
+    "method": "POST",
+    "path": "/api/admin/markets/d558a797-8977-4bd2-9341-d4e8a7e6e491/resolve",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:59.021Z"
+  },
+  {
+    "request_id": "b16f00b0-21d7-416b-8060-5cb63d299a97",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:56.866Z"
+  },
+  {
+    "request_id": "07ec82cb-42db-4748-aa3e-149e4545b1cb",
+    "method": "GET",
+    "path": "/api/markets?sort=recommended",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:56.865Z"
+  },
+  {
+    "request_id": "3ded63ad-62de-4a58-a2e6-c7e631666868",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:41.865Z"
+  },
+  {
+    "request_id": "319dfdcf-cb3e-4491-9461-601f22c72777",
+    "method": "GET",
+    "path": "/api/markets?sort=recommended",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:41.864Z"
+  },
+  {
+    "request_id": "7ae252dd-c730-41f0-b424-594bb3a61fdd",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:27.383Z"
+  },
+  {
+    "request_id": "08c5f2ba-89b1-4c1b-94c4-b415ac3b7a21",
+    "method": "GET",
+    "path": "/api/markets/d558a797-8977-4bd2-9341-d4e8a7e6e491/history?range=1W",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:27.383Z"
+  },
+  {
+    "request_id": "2c114e54-2e7f-47c1-828d-d097ba085413",
+    "method": "GET",
+    "path": "/api/markets/d558a797-8977-4bd2-9341-d4e8a7e6e491",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:27.382Z"
+  },
+  {
+    "request_id": "17f2a626-2fd8-43eb-bc58-dd7f6386890c",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:27.381Z"
+  },
+  {
+    "request_id": "93934694-b202-4ae4-9b1f-d0e75393df5f",
+    "method": "POST",
+    "path": "/api/trades",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:27.379Z"
+  },
+  {
+    "request_id": "b0585737-27c9-4406-b42d-cb5215fd6f9f",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:27.364Z"
+  },
+  {
+    "request_id": "fcae5966-e349-46e4-8279-8a61ef517a83",
+    "method": "POST",
+    "path": "/api/trades/quote",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:27.207Z"
+  },
+  {
+    "request_id": "4d59d61d-b46f-435e-9e76-1aa95074198d",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.980Z"
+  },
+  {
+    "request_id": "14420db5-5702-4772-9efb-14d93c917b4c",
+    "method": "GET",
+    "path": "/api/markets/d558a797-8977-4bd2-9341-d4e8a7e6e491/history?range=1W",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.920Z"
+  },
+  {
+    "request_id": "434c5c99-dbe0-4669-83d1-cfbc2e691a28",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.919Z"
+  },
+  {
+    "request_id": "657e698c-6600-4b0e-b6dc-383a999f181c",
+    "method": "GET",
+    "path": "/api/markets/d558a797-8977-4bd2-9341-d4e8a7e6e491",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.918Z"
+  },
+  {
+    "request_id": "86d8c663-b2ac-4077-9b14-3fcf4460dbcc",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.917Z"
+  },
+  {
+    "request_id": "444c8039-f2b7-40d2-898b-a2b03c74e963",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.911Z"
+  },
+  {
+    "request_id": "c17be485-bcb9-4204-8b2a-749d1aedf167",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.866Z"
+  },
+  {
+    "request_id": "ab9c36c9-a66a-4883-ae64-308a38d8e126",
+    "method": "GET",
+    "path": "/api/markets?sort=recommended",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.859Z"
+  },
+  {
+    "request_id": "424cafa0-cf61-4376-a341-2496b324645f",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.858Z"
+  },
+  {
+    "request_id": "8ca86940-d7d5-477a-b3ca-edc3ab2fcbd9",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.858Z"
+  },
+  {
+    "request_id": "f1c4bda4-b936-4129-adaf-f76517baa454",
+    "method": "GET",
+    "path": "/api/markets?sort=recommended",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.857Z"
+  },
+  {
+    "request_id": "8c6a7039-e08d-4c61-bcc8-33fd00724ec9",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.834Z"
+  },
+  {
+    "request_id": "cc7fe3f9-296b-4e1f-b833-b7c1ed46036b",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.832Z"
+  },
+  {
+    "request_id": "12d64a53-d242-403e-be72-1e066f5d8b81",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.831Z"
+  },
+  {
+    "request_id": "fdb2ee41-36cf-4183-8daa-f5397b5cc029",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.829Z"
+  },
+  {
+    "request_id": "805f8d7f-bbfb-4535-9fdd-0fafb07c7786",
+    "method": "POST",
+    "path": "/api/phone/confirm",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.827Z"
+  },
+  {
+    "request_id": "63b384c4-2005-4185-b5e9-e7d9ca047f40",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.812Z"
+  },
+  {
+    "request_id": "5a76e484-b508-427f-abb0-e7815ff9cb5a",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.561Z"
+  },
+  {
+    "request_id": "076aa20f-4d7a-474d-a7c9-c54d302ccccc",
+    "method": "POST",
+    "path": "/api/phone/start",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.559Z"
+  },
+  {
+    "request_id": "d8786ae7-ee9e-4a6a-bb04-03c4690f7c08",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.545Z"
+  },
+  {
+    "request_id": "036654e5-9ce4-45ed-b2e1-d93cf895ce1b",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.466Z"
+  },
+  {
+    "request_id": "aaae48e7-9c62-48d5-ab2e-008fb5eb4642",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.461Z"
+  },
+  {
+    "request_id": "ad8721b6-6f97-4a94-839d-e16bc421258e",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.438Z"
+  },
+  {
+    "request_id": "19a50687-3e81-4b91-9816-ba44a93599d2",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.431Z"
+  },
+  {
+    "request_id": "62f4b878-3365-4384-b24c-3c41cd5acb0a",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.430Z"
+  },
+  {
+    "request_id": "6d49ff4b-e293-4005-830a-2a1d67462fc7",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.428Z"
+  },
+  {
+    "request_id": "b7faa539-e7eb-46d5-a27e-75d67cf21f7b",
+    "method": "POST",
+    "path": "/api/onboarding/complete",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.427Z"
+  },
+  {
+    "request_id": "fe93c4f6-db4c-48f9-9241-404998825317",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.414Z"
+  },
+  {
+    "request_id": "d1fecd25-e2b1-4773-ac1b-a95b8315f0c3",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.412Z"
+  },
+  {
+    "request_id": "ac1228bb-614d-4272-8d7b-2f543e4f629c",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.361Z"
+  },
+  {
+    "request_id": "a658a919-7176-4da0-a0e0-6a8ea84013bf",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.347Z"
+  },
+  {
+    "request_id": "cb600326-6ca1-4872-b120-acadfccce040",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.339Z"
+  },
+  {
+    "request_id": "ded184a4-4a4a-40e0-b864-add2e67855d5",
+    "method": "GET",
+    "path": "/api/users/me",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.324Z"
+  },
+  {
+    "request_id": "3ccbd75c-1c94-4df9-b5c6-6fb1d15fe718",
+    "method": "POST",
+    "path": "/api/auth/social",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.318Z"
+  },
+  {
+    "request_id": "c27db708-85a1-4616-8b86-c8e79d975ce8",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:26.289Z"
+  },
+  {
+    "request_id": "dd4a41c6-b069-46fd-81ea-0208ae8b8213",
+    "method": "POST",
+    "path": "/api/analytics/events",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:25.659Z"
+  },
+  {
+    "request_id": "65bca7d4-bfc4-452b-a433-1daa508fa9c6",
+    "method": "GET",
+    "path": "/api/markets/d558a797-8977-4bd2-9341-d4e8a7e6e491",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:23.023Z"
+  },
+  {
+    "request_id": "dece0dfe-155a-415d-92d0-cbded2a2ebcf",
+    "method": "POST",
+    "path": "/api/admin/markets",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:23.022Z"
+  },
+  {
+    "request_id": "f381a94d-d9e5-4c94-8782-a793b39a2715",
+    "method": "POST",
+    "path": "/api/admin/auth/login",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:23.015Z"
+  },
+  {
+    "request_id": "5c9ff0e8-57ec-42b3-a637-160d2fbfe867",
+    "method": "GET",
+    "path": "/healthz",
+    "status_code": 200,
+    "created_at": "2026-02-14T05:41:21.987Z"
+  }
+]

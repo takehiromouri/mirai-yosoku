@@ -1,0 +1,11 @@
+(node:32905) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+db:migrate ok (applied 0, total 1)
+{"at":"2026-02-14T05:41:13.583Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:14.585Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:15.586Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:16.588Z","closed_markets":["3be7eaac-9f22-4233-885c-aef1844f36d3"],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:17.588Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:18.589Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:19.592Z","closed_markets":[],"delivered_outbox_events":0}
+{"at":"2026-02-14T05:41:20.591Z","closed_markets":[],"delivered_outbox_events":0}

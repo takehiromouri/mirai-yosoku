@@ -1,0 +1,258 @@
+[
+  {
+    "event_id": "1b1f0740-070f-4fd6-a4ce-23662a0e93a6",
+    "event_name": "screen_view_my_page",
+    "screen_id": "my_page",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:59.234Z"
+  },
+  {
+    "event_id": "4a38d5ea-669f-4848-bf2d-6ea68c032087",
+    "event_name": "navigation_tab_change",
+    "screen_id": "tabs",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:59.225Z"
+  },
+  {
+    "event_id": "864943f1-eb35-4c90-b7a6-62b2daee2dcb",
+    "event_name": "screen_view_history",
+    "screen_id": "history",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:59.144Z"
+  },
+  {
+    "event_id": "c38d6c8b-956b-43a7-9cce-9353824d19f1",
+    "event_name": "navigation_history_segment",
+    "screen_id": "history",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:59.142Z"
+  },
+  {
+    "event_id": "11245c34-bce5-4a03-9431-c203edd9552b",
+    "event_name": "screen_view_history",
+    "screen_id": "history",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:59.106Z"
+  },
+  {
+    "event_id": "f5912952-7704-4198-bd82-2d87ea1846b8",
+    "event_name": "navigation_tab_change",
+    "screen_id": "tabs",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:59.093Z"
+  },
+  {
+    "event_id": "3082cf7d-8348-4bba-9d3d-b5434455b22b",
+    "event_name": "screen_view_home",
+    "screen_id": "home",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:59.059Z"
+  },
+  {
+    "event_id": "0e3f88f2-5ebc-42dc-be48-bd3cc535b2e3",
+    "event_name": "navigation_market_back_home",
+    "screen_id": "market_detail",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:59.042Z"
+  },
+  {
+    "event_id": "777b80e0-83a9-4f4a-9627-f494e8ad3f3e",
+    "event_name": "api_result_trade",
+    "screen_id": "market_detail",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:27.380Z"
+  },
+  {
+    "event_id": "8eaac4b0-f685-4488-b319-503d1fd581a4",
+    "event_name": "submit_trade",
+    "screen_id": "market_detail",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:27.362Z"
+  },
+  {
+    "event_id": "ad49034f-1ee5-4039-a308-cf51e2777b46",
+    "event_name": "tap_predict_open",
+    "screen_id": "market_detail",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.977Z"
+  },
+  {
+    "event_id": "14da7009-465c-4939-a413-c7b42b418605",
+    "event_name": "screen_view_market_detail",
+    "screen_id": "market_detail",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.915Z"
+  },
+  {
+    "event_id": "a4d13e65-4a48-40e9-bc44-28580a84fa19",
+    "event_name": "tap_market_card",
+    "screen_id": "home",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.910Z"
+  },
+  {
+    "event_id": "d08df924-f579-4998-b197-6647a7b7ab44",
+    "event_name": "screen_view_home",
+    "screen_id": "home",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.864Z"
+  },
+  {
+    "event_id": "0e5b0011-f76f-482f-a2fa-c6cdd1952888",
+    "event_name": "screen_view_phone",
+    "screen_id": "phone_verify",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.832Z"
+  },
+  {
+    "event_id": "3562f2c4-74e9-4f36-8ea8-e22cef78017a",
+    "event_name": "api_result_phone_confirm",
+    "screen_id": "phone_verify",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.830Z"
+  },
+  {
+    "event_id": "4382b62a-eab5-43ab-a413-acadcf4fa2f3",
+    "event_name": "screen_view_phone",
+    "screen_id": "phone_verify",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.829Z"
+  },
+  {
+    "event_id": "8809d879-5bdc-4be9-a117-309252256eea",
+    "event_name": "submit_phone_confirm",
+    "screen_id": "phone_verify",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.811Z"
+  },
+  {
+    "event_id": "cd8277c8-608f-48ba-8e66-94318fe21118",
+    "event_name": "api_result_phone_start",
+    "screen_id": "phone_verify",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.560Z"
+  },
+  {
+    "event_id": "08d35297-3240-4c8c-8776-3549f949ec4f",
+    "event_name": "submit_phone_start",
+    "screen_id": "phone_verify",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.543Z"
+  },
+  {
+    "event_id": "71eb1b1f-973e-453e-af29-83098df14e99",
+    "event_name": "screen_view_phone",
+    "screen_id": "phone_verify",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.464Z"
+  },
+  {
+    "event_id": "89cbe6f7-45ee-4e40-b862-443f48379017",
+    "event_name": "navigation_onboarding_to_phone",
+    "screen_id": "onboarding_profile",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.459Z"
+  },
+  {
+    "event_id": "4b8b422b-d298-4f36-998b-a70f2ccb1d65",
+    "event_name": "screen_view_onboarding",
+    "screen_id": "onboarding_profile",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.436Z"
+  },
+  {
+    "event_id": "d572cc52-e39f-438a-9b0b-832bd57b3937",
+    "event_name": "api_result_onboarding_complete",
+    "screen_id": "onboarding_profile",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.429Z"
+  },
+  {
+    "event_id": "9fe8a1a9-b866-4991-8e33-a0771ab33fdf",
+    "event_name": "screen_view_onboarding",
+    "screen_id": "onboarding_profile",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.429Z"
+  },
+  {
+    "event_id": "82a01f9f-356b-407b-b69b-76d278d0e36c",
+    "event_name": "screen_view_onboarding",
+    "screen_id": "onboarding_profile",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.412Z"
+  },
+  {
+    "event_id": "6a53934b-fcb6-4893-bf7d-d4719cf164c5",
+    "event_name": "submit_onboarding_complete",
+    "screen_id": "onboarding_profile",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.410Z"
+  },
+  {
+    "event_id": "8e207793-9ec1-49cd-8cf4-f34c90558c34",
+    "event_name": "screen_view_onboarding",
+    "screen_id": "onboarding_profile",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.359Z"
+  },
+  {
+    "event_id": "ff46f2d4-7df9-4cc3-9d75-bcbd87947112",
+    "event_name": "api_result_auth_social",
+    "screen_id": "auth_sign_in",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.345Z"
+  },
+  {
+    "event_id": "9e59e425-0088-4d64-9f97-6a3acd6f1635",
+    "event_name": "screen_view_onboarding",
+    "screen_id": "onboarding_profile",
+    "platform": "ios",
+    "user_id": "4b5cd89e-d13d-4c31-ad24-9ccadea1be4b",
+    "timestamp_utc": "2026-02-14T05:41:26.337Z"
+  },
+  {
+    "event_id": "7110384b-4ba7-44ab-8d0d-1a37713eb3ba",
+    "event_name": "submit_auth_social",
+    "screen_id": "auth_sign_in",
+    "platform": "ios",
+    "user_id": null,
+    "timestamp_utc": "2026-02-14T05:41:26.287Z"
+  },
+  {
+    "event_id": "a1f80c21-ba02-4f24-b5f3-1ed9b14d5c6f",
+    "event_name": "screen_view_sign_in",
+    "screen_id": "auth_sign_in",
+    "platform": "ios",
+    "user_id": null,
+    "timestamp_utc": "2026-02-14T05:41:25.653Z"
+  }
+]
