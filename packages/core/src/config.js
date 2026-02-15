@@ -39,6 +39,8 @@ export function resolveConfig(overrides = {}) {
         openRouterMaxRetries: overrides.openRouterMaxRetries ?? Number(process.env.OPENROUTER_MAX_RETRIES ?? '3'),
         housekeepingIntervalSeconds: overrides.housekeepingIntervalSeconds ??
             Number(process.env.HOUSEKEEPING_INTERVAL_SECONDS ?? '60'),
+        housekeepingScanLimit: overrides.housekeepingScanLimit ??
+            Number(process.env.HOUSEKEEPING_SCAN_LIMIT ?? '10000'),
         idempotencyRetentionSeconds: overrides.idempotencyRetentionSeconds ??
             Number(process.env.IDEMPOTENCY_RETENTION_SECONDS ?? '86400'),
         rateLimitRetentionSeconds: overrides.rateLimitRetentionSeconds ??

@@ -312,6 +312,37 @@ describe('engine housekeeping', () => {
     expect(engine.state.idempotencyRecords.has('fresh')).toBe(true);
   });
 
+  it('bounds housekeeping scans to avoid large one-pass sweeps', () => {
+    const engine = new Phase1Engine({
+      housekeepingIntervalSeconds: 0,
+      housekeepingScanLimit: 1,
+      idempotencyRetentionSeconds: 60
+    });
+    const now = new Date('2026-02-14T00:10:00.000Z');
+    engine.setNowProvider(() => now);
+
+    engine.state.idempotencyRecords.set('old-1', {
+      key: 'old-1',
+      scope: 'scope',
+      requestHash: 'hash-old-1',
+      statusCode: 200,
+      responseBody: { ok: true },
+      createdAt: '2026-02-14T00:00:00.000Z'
+    });
+    engine.state.idempotencyRecords.set('old-2', {
+      key: 'old-2',
+      scope: 'scope',
+      requestHash: 'hash-old-2',
+      statusCode: 200,
+      responseBody: { ok: true },
+      createdAt: '2026-02-14T00:00:00.000Z'
+    });
+
+    const result = engine.runHousekeeping();
+    expect(result.idempotency_pruned).toBe(1);
+    expect(engine.state.idempotencyRecords.size).toBe(1);
+  });
+
   it('prunes expired rate-limit counters by retention', () => {
     const engine = new Phase1Engine({
       housekeepingIntervalSeconds: 0,

@@ -21,7 +21,7 @@ function createPersistentHarness(databasePath) {
         persistence.beginWriteTransaction();
       }
       try {
-        persistence.hydrateEngine(activeEngine, { force: isWrite });
+        persistence.hydrateEngine(activeEngine);
       } catch (error) {
         persistence.rollbackWriteTransaction();
         throw error;
@@ -34,6 +34,7 @@ function createPersistentHarness(databasePath) {
           const canCommit = res.writableEnded && res.statusCode < 500;
           if (!canCommit) {
             persistence.rollbackWriteTransaction();
+            persistence.hydrateEngine(activeEngine, { force: true });
           } else {
             persistence.persistEngine(activeEngine);
             persistence.commitWriteTransaction();
@@ -41,6 +42,7 @@ function createPersistentHarness(databasePath) {
         }
       } catch {
         persistence.rollbackWriteTransaction();
+        persistence.hydrateEngine(activeEngine, { force: true });
       }
       if (activeEngine.config.requestTraceEnabled) {
         persistence.appendRequestTrace(req, res);

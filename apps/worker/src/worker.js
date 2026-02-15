@@ -11,12 +11,14 @@ import {
 
 const pollMs = Number(process.env.WORKER_POLL_MS ?? 5000);
 const jobBatchSize = Number(process.env.WORKER_JOB_BATCH_SIZE ?? 20);
+const metricsIntervalSeconds = Number(process.env.WORKER_METRICS_INTERVAL_SECONDS ?? 15);
 const databaseUrl = process.env.DATABASE_URL ?? './data/phase1.sqlite';
 const isPostgresMode = databaseUrl.startsWith('postgres://') || databaseUrl.startsWith('postgresql://');
 
 const engine = new Phase1Engine();
 const services = createWorkerServices(engine);
 const persistence = isPostgresMode ? null : createApiPersistence();
+let lastMetricsAtMs = 0;
 
 function updateOperationalMetrics() {
   const now = Date.now();
@@ -77,7 +79,14 @@ async function tick() {
     scheduleRecurringJobs(engine);
     const processedJobs = await runJobs();
     const outbox = await deliverOutboxEvents(engine, services);
-    updateOperationalMetrics();
+    const nowMs = Date.now();
+    if (
+      lastMetricsAtMs === 0
+      || nowMs - lastMetricsAtMs >= Math.max(1, metricsIntervalSeconds) * 1000
+    ) {
+      updateOperationalMetrics();
+      lastMetricsAtMs = nowMs;
+    }
     if (persistence) {
       persistence.persistEngine(engine);
       persistence.commitWriteTransaction();

@@ -6,6 +6,7 @@ import {
   normalizePricePoints,
   voidPayoutForShares
 } from '../../packages/core/src/lmsr.js';
+import { issueTokens, verifyAccessToken } from '../../packages/core/src/auth.js';
 import { calculateAgeInJst } from '../../packages/core/src/time.js';
 
 describe('LMSR core math', () => {
@@ -47,5 +48,36 @@ describe('JST age gate', () => {
     const now = new Date('2026-02-14T03:00:00.000Z');
     expect(calculateAgeInJst('2008-02-14', now)).toBe(18);
     expect(calculateAgeInJst('2008-02-15', now)).toBe(17);
+  });
+});
+
+describe('auth token TTL config', () => {
+  it('uses configured access and refresh TTL values when issuing tokens', () => {
+    const issued = issueTokens(
+      {
+        jwtAccessSecret: 'user-secret',
+        jwtAdminAccessSecret: 'admin-secret',
+        refreshTokenPepper: 'pepper',
+        accessTokenTtlSeconds: 1234,
+        refreshTokenTtlDays: 2
+      },
+      'user-1',
+      false,
+      '00000000-0000-4000-8000-000000000001'
+    );
+
+    expect(issued.expiresInSeconds).toBe(1234);
+    const verified = verifyAccessToken(
+      {
+        jwtAccessSecret: 'user-secret',
+        jwtAdminAccessSecret: 'admin-secret'
+      },
+      issued.accessToken,
+      'user'
+    );
+    expect(verified.sub).toBe('user-1');
+    const refreshDeltaDays = (Date.parse(issued.refreshExpiresAt) - Date.now()) / (24 * 60 * 60 * 1000);
+    expect(refreshDeltaDays).toBeGreaterThan(1.8);
+    expect(refreshDeltaDays).toBeLessThan(2.2);
   });
 });

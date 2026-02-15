@@ -15,7 +15,7 @@ const app = createApiApp(engine, {
       persistence.beginWriteTransaction();
     }
     try {
-      persistence.hydrateEngine(activeEngine, { force: isWrite });
+      persistence.hydrateEngine(activeEngine);
     } catch (error) {
       persistence.rollbackWriteTransaction();
       throw error;
@@ -29,6 +29,8 @@ const app = createApiApp(engine, {
         if (!canCommit) {
           // Do not persist possibly partial in-memory mutations on server errors.
           persistence.rollbackWriteTransaction();
+          // Restore in-memory state from durable snapshot after rollback.
+          persistence.hydrateEngine(activeEngine, { force: true });
         } else {
           persistence.persistEngine(activeEngine);
           persistence.commitWriteTransaction();
@@ -36,6 +38,7 @@ const app = createApiApp(engine, {
       }
     } catch (error) {
       persistence.rollbackWriteTransaction();
+      persistence.hydrateEngine(activeEngine, { force: true });
       // eslint-disable-next-line no-console
       console.error('failed to persist request state', error);
     } finally {

@@ -213,4 +213,59 @@ describe('outbox delivery retries', () => {
     expect(secondTick.delivered).toBe(1);
     expect(secondEvent.status).toBe('delivered');
   });
+
+  it('notifies all market participants when event payload omits affected_users', async () => {
+    const { engine, client } = createHarness({
+      ffEnablePushNotifications: false,
+      pushProvider: 'noop'
+    });
+
+    const userA = await signInUser(client, 'outbox-user-e');
+    const userB = await signInUser(client, 'outbox-user-f');
+    engine.state.positionSnapshots.set('snapshot-a', {
+      id: 'snapshot-a',
+      marketId: 'market-1',
+      userId: userA.userId,
+      optionId: 'option-1',
+      sharesAtClose: 5,
+      capturedAt: '2026-02-14T00:00:00.000Z'
+    });
+    engine.state.positionSnapshots.set('snapshot-b', {
+      id: 'snapshot-b',
+      marketId: 'market-1',
+      userId: userB.userId,
+      optionId: 'option-2',
+      sharesAtClose: 5,
+      capturedAt: '2026-02-14T00:00:00.000Z'
+    });
+    engine.state.settlementByMarketId.set('market-1', {
+      marketId: 'market-1',
+      resultType: 'resolved',
+      settledAt: '2026-02-14T00:01:00.000Z',
+      winnerOptionId: 'option-1',
+      payoutByUserId: { [userA.userId]: 500 },
+      voidPayoutByUserId: {}
+    });
+    engine.state.outboxEvents.set('outbox-participants', {
+      id: 'outbox-participants',
+      status: 'pending',
+      eventType: 'market_resolved',
+      payload: { market_id: 'market-1' },
+      createdAt: '2026-02-14T00:00:00.000Z',
+      deliveredAt: null,
+      attempts: 0,
+      nextAttemptAt: null,
+      lastError: null
+    });
+
+    const result = await deliverOutboxEvents(engine, {
+      fetchImpl: async () => new Response('noop', { status: 200 })
+    });
+    expect(result.delivered).toBe(1);
+    const notifiedUserIds = [...engine.state.notifications.values()]
+      .filter((notification) => notification.type === 'market_resolved')
+      .map((notification) => notification.userId)
+      .sort();
+    expect(notifiedUserIds).toEqual([userA.userId, userB.userId].sort());
+  });
 });

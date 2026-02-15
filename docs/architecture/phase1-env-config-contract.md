@@ -55,8 +55,10 @@ This document is the canonical configuration contract for local, staging, and pr
 | `GRAPHILE_WORKER_CONCURRENCY` | no | `10` | worker | worker parallelism |
 | `WORKER_POLL_MS` | no | `5000` | worker | in-process worker tick interval |
 | `WORKER_JOB_BATCH_SIZE` | no | `20` | worker | max jobs claimed per tick |
+| `WORKER_METRICS_INTERVAL_SECONDS` | no | `15` | worker | cadence for queue-depth/settlement-status metric refresh |
 | `INGEST_FAILURE_DISABLE_THRESHOLD` | no | `20` | worker | auto-disable source threshold |
 | `HOUSEKEEPING_INTERVAL_SECONDS` | no | `60` | api, worker | cadence for idempotency/rate-limit/outbox terminal-event pruning |
+| `HOUSEKEEPING_SCAN_LIMIT` | no | `10000` | api, worker | max records scanned per housekeeping pass to cap per-request/per-tick sweep cost |
 
 ## Evidence capture and external fetch
 

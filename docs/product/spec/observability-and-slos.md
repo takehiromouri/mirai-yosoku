@@ -103,3 +103,4 @@ Phase 1 requires “high reliability” despite no real-money transactions. This
 - `docs/operations/runbook-ingestion-source-failure.md`
 - `docs/operations/runbook-deploy-and-rollback.md`
 - `docs/operations/runbook-backfill-and-replay.md`
+- `docs/operations/runbook-load-capacity.md`

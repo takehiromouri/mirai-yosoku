@@ -20,7 +20,7 @@ export function createTestApp() {
         persistence.beginWriteTransaction();
       }
       try {
-        persistence.hydrateEngine(activeEngine, { force: isWrite });
+        persistence.hydrateEngine(activeEngine);
       } catch (error) {
         persistence.rollbackWriteTransaction();
         throw error;
@@ -33,6 +33,7 @@ export function createTestApp() {
           const canCommit = response.writableEnded && response.statusCode < 500;
           if (!canCommit) {
             persistence.rollbackWriteTransaction();
+            persistence.hydrateEngine(activeEngine, { force: true });
           } else {
             persistence.persistEngine(activeEngine);
             persistence.commitWriteTransaction();
@@ -40,6 +41,7 @@ export function createTestApp() {
         }
       } catch {
         persistence.rollbackWriteTransaction();
+        persistence.hydrateEngine(activeEngine, { force: true });
       }
       if (activeEngine.config.requestTraceEnabled) {
         persistence.appendRequestTrace(request, response);

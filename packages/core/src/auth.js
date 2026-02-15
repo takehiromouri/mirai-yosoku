@@ -3,9 +3,11 @@ import { ACCESS_TOKEN_TTL_SECONDS, REFRESH_TOKEN_TTL_DAYS } from './constants.js
 import { addDays, nowUnixSeconds } from './time.js';
 import { createId, sha256 } from './utils.js';
 export function issueTokens(config, userId, isAdmin, sessionId = createId()) {
+    const accessTokenTtlSeconds = Number(config.accessTokenTtlSeconds ?? ACCESS_TOKEN_TTL_SECONDS);
+    const refreshTokenTtlDays = Number(config.refreshTokenTtlDays ?? REFRESH_TOKEN_TTL_DAYS);
     const refreshToken = createId().replace(/-/g, '') + createId().replace(/-/g, '');
     const refreshTokenHash = hashRefreshToken(config.refreshTokenPepper, refreshToken);
-    const refreshExpiresAt = addDays(new Date(), REFRESH_TOKEN_TTL_DAYS).toISOString();
+    const refreshExpiresAt = addDays(new Date(), refreshTokenTtlDays).toISOString();
     const payload = {
         sub: userId,
         sid: sessionId,
@@ -13,7 +15,7 @@ export function issueTokens(config, userId, isAdmin, sessionId = createId()) {
     };
     const accessToken = jwt.sign(payload, isAdmin ? config.jwtAdminAccessSecret : config.jwtAccessSecret, {
         algorithm: 'HS256',
-        expiresIn: ACCESS_TOKEN_TTL_SECONDS
+        expiresIn: accessTokenTtlSeconds
     });
     return {
         accessToken,
@@ -21,7 +23,7 @@ export function issueTokens(config, userId, isAdmin, sessionId = createId()) {
         refreshTokenHash,
         refreshTokenId: sessionId,
         refreshExpiresAt,
-        expiresInSeconds: ACCESS_TOKEN_TTL_SECONDS
+        expiresInSeconds: accessTokenTtlSeconds
     };
 }
 export function verifyAccessToken(config, token, expectedAudience) {

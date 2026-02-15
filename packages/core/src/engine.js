@@ -395,8 +395,14 @@ export class Phase1Engine {
     }
     pruneIdempotencyRecords(nowUnix = nowUnixSeconds(this.now())) {
         let removed = 0;
+        let inspected = 0;
+        const scanLimit = Math.max(1, Number(this.config.housekeepingScanLimit ?? 10_000));
         const cutoff = nowUnix - this.config.idempotencyRetentionSeconds;
         for (const [key, record] of this.state.idempotencyRecords.entries()) {
+            if (inspected >= scanLimit) {
+                break;
+            }
+            inspected += 1;
             const createdAt = Number.isFinite(Date.parse(record.createdAt)) ? Math.floor(Date.parse(record.createdAt) / 1000) : 0;
             if (createdAt === 0 || createdAt < cutoff) {
                 this.state.idempotencyRecords.delete(key);
@@ -410,8 +416,14 @@ export class Phase1Engine {
     }
     pruneRateLimitCounters(nowUnix = nowUnixSeconds(this.now())) {
         let removed = 0;
+        let inspected = 0;
+        const scanLimit = Math.max(1, Number(this.config.housekeepingScanLimit ?? 10_000));
         const retentionSeconds = this.config.rateLimitRetentionSeconds;
         for (const [key, counter] of this.state.rateLimitCounters.entries()) {
+            if (inspected >= scanLimit) {
+                break;
+            }
+            inspected += 1;
             const expiresAt = counter.windowStartEpochSeconds + counter.windowSeconds + retentionSeconds;
             if (expiresAt < nowUnix) {
                 this.state.rateLimitCounters.delete(key);
@@ -425,8 +437,14 @@ export class Phase1Engine {
     }
     pruneOutboxEvents(nowUnix = nowUnixSeconds(this.now())) {
         let removed = 0;
+        let inspected = 0;
+        const scanLimit = Math.max(1, Number(this.config.housekeepingScanLimit ?? 10_000));
         const cutoff = nowUnix - this.config.outboxRetentionSeconds;
         for (const [eventId, event] of this.state.outboxEvents.entries()) {
+            if (inspected >= scanLimit) {
+                break;
+            }
+            inspected += 1;
             if (event.status !== 'delivered' && event.status !== 'failed') {
                 continue;
             }
@@ -764,7 +782,9 @@ export class Phase1Engine {
             const issued = issueTokens({
                 jwtAccessSecret: this.config.jwtAccessSecret,
                 jwtAdminAccessSecret: this.config.jwtAdminAccessSecret,
-                refreshTokenPepper: this.config.refreshTokenPepper
+                refreshTokenPepper: this.config.refreshTokenPepper,
+                accessTokenTtlSeconds: this.config.accessTokenTtlSeconds,
+                refreshTokenTtlDays: this.config.refreshTokenTtlDays
             }, user.id, false);
             const refresh = {
                 id: issued.refreshTokenId,
@@ -812,7 +832,9 @@ export class Phase1Engine {
             const issued = issueTokens({
                 jwtAccessSecret: this.config.jwtAccessSecret,
                 jwtAdminAccessSecret: this.config.jwtAdminAccessSecret,
-                refreshTokenPepper: this.config.refreshTokenPepper
+                refreshTokenPepper: this.config.refreshTokenPepper,
+                accessTokenTtlSeconds: this.config.accessTokenTtlSeconds,
+                refreshTokenTtlDays: this.config.refreshTokenTtlDays
             }, existing.userId, input.isAdmin);
             const replacement = {
                 id: issued.refreshTokenId,
@@ -859,7 +881,9 @@ export class Phase1Engine {
             const issued = issueTokens({
                 jwtAccessSecret: this.config.jwtAccessSecret,
                 jwtAdminAccessSecret: this.config.jwtAdminAccessSecret,
-                refreshTokenPepper: this.config.refreshTokenPepper
+                refreshTokenPepper: this.config.refreshTokenPepper,
+                accessTokenTtlSeconds: this.config.accessTokenTtlSeconds,
+                refreshTokenTtlDays: this.config.refreshTokenTtlDays
             }, admin.id, true);
             const refresh = {
                 id: issued.refreshTokenId,

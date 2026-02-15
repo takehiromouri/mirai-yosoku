@@ -187,14 +187,15 @@ function participantIdsForEvent(engine, event) {
   if (!marketId) {
     return [];
   }
+  const participants = participantUserIds(engine, marketId);
   const settlement = engine.state.settlementByMarketId.get(marketId);
-  if (settlement) {
-    return [...new Set([
+  const settledUsers = settlement
+    ? [
       ...Object.keys(settlement.payoutByUserId ?? {}),
       ...Object.keys(settlement.voidPayoutByUserId ?? {})
-    ])];
-  }
-  return participantUserIds(engine, marketId);
+    ]
+    : [];
+  return [...new Set([...participants, ...settledUsers])];
 }
 
 export async function deliverOutboxEvents(engine, services) {
