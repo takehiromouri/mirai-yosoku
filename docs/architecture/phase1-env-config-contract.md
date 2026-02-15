@@ -54,6 +54,7 @@ This document is the canonical configuration contract for local, staging, and pr
 |---|---|---|---|---|
 | `GRAPHILE_WORKER_CONCURRENCY` | no | `10` | worker | worker parallelism |
 | `WORKER_POLL_MS` | no | `5000` | worker | in-process worker tick interval |
+| `WORKER_SCHEDULER_INTERVAL_MS` | no | `5000` | worker | minimum interval for recurring-scheduler lock acquisition; avoids idle write-lock churn on fast poll cadences |
 | `WORKER_JOB_BATCH_SIZE` | no | `20` | worker | max jobs claimed per tick |
 | `WORKER_METRICS_INTERVAL_SECONDS` | no | `15` | worker | cadence for queue-depth/settlement-status metric refresh |
 | `INGEST_FAILURE_DISABLE_THRESHOLD` | no | `20` | worker | auto-disable source threshold |

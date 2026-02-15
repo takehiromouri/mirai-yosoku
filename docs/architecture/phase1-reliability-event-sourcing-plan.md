@@ -55,6 +55,7 @@ Out of scope: real-money, redemption, ad-watch callbacks, offerwalls, SSE/WebSoc
 - **Scale caveat:** full-state snapshot persistence in the local SQLite harness is correctness-oriented but not the target 1M-DAU runtime shape; production-scale path requires normalized Postgres transactional writes instead of per-request full-state blob serialization.
 - **Hot-path index policy:** request-time critical paths must avoid whole-state scans (trade/ledger/job key lookups use maintained indexes and O(1) map access patterns).
 - **Outbox bounded work + retention:** outbox delivery is attempted in bounded batches per worker tick, and terminal outbox events are pruned by housekeeping retention to prevent unbounded scan growth.
+- **Worker lock discipline:** idle worker ticks must avoid acquiring write locks when no due jobs/outbox work exists, so trade latency SLOs are not degraded by background polling contention.
 
 ---
 
@@ -316,7 +317,7 @@ Constraints:
 - market listing pagination and query plans
 - trade write throughput under contention on hot markets
 - worker job backlog processing time under bursts
-- reproducible runtime harness evidence (`pnpm load:runtime`) captured under `artifacts/load/`
+- reproducible runtime harness evidence (`pnpm load:runtime`) captured under `artifacts/load/`, including staged concurrency probes and cluster headroom estimation
 
 ---
 

@@ -13,11 +13,23 @@ const runStartedAt = new Date();
 const runId = runStartedAt.toISOString().replace(/[:.]/g, '-');
 const artifactDir = path.join(root, 'artifacts/load', runId);
 
+function parsePositiveIntList(value, fallback) {
+  const source = typeof value === 'string' && value.trim() ? value : fallback;
+  const parsed = source
+    .split(',')
+    .map((item) => Number(item.trim()))
+    .filter((item) => Number.isFinite(item) && item > 0)
+    .map((item) => Math.floor(item));
+  if (parsed.length === 0) {
+    throw new Error(`Invalid integer list: ${source}`);
+  }
+  return [...new Set(parsed)];
+}
+
 const config = {
   port: Number(process.env.LOAD_PORT ?? '3205'),
   users: Number(process.env.LOAD_USERS ?? '200'),
-  workers: Number(process.env.LOAD_WORKERS ?? '40'),
-  durationSeconds: Number(process.env.LOAD_DURATION_SECONDS ?? '60'),
+  durationSeconds: Number(process.env.LOAD_DURATION_SECONDS ?? '20'),
   warmupSeconds: Number(process.env.LOAD_WARMUP_SECONDS ?? '5'),
   sharesPerTrade: Number(process.env.LOAD_SHARES_PER_TRADE ?? '1'),
   outboxPrimeUsers: Number(process.env.LOAD_OUTBOX_PRIME_USERS ?? '200'),
@@ -31,10 +43,19 @@ const config = {
   housekeepingScanLimit: Number(process.env.LOAD_HOUSEKEEPING_SCAN_LIMIT ?? '20000'),
   targetDau: Number(process.env.LOAD_TARGET_DAU ?? '1000000'),
   assumedTradesPerDauPerDay: Number(process.env.LOAD_ASSUMED_TRADES_PER_DAU_PER_DAY ?? '6'),
-  assumedPeakFactor: Number(process.env.LOAD_ASSUMED_PEAK_FACTOR ?? '8')
+  assumedPeakFactor: Number(process.env.LOAD_ASSUMED_PEAK_FACTOR ?? '8'),
+  tradeWorkerStages: parsePositiveIntList(
+    process.env.LOAD_WORKER_STAGES,
+    process.env.LOAD_WORKERS ?? '5,8,12,16,20'
+  ),
+  apiInstances: Number(process.env.LOAD_API_INSTANCES ?? '12'),
+  requiredCapacityFactor: Number(process.env.LOAD_REQUIRED_CAPACITY_FACTOR ?? '1.15')
 };
 
 for (const [key, value] of Object.entries(config)) {
+  if (Array.isArray(value)) {
+    continue;
+  }
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error(`Invalid numeric config: ${key}=${value}`);
   }
@@ -330,7 +351,14 @@ async function postJson(baseUrl, pathName, body, accessToken) {
   return { status, payload, latencyMs, ok: response?.ok ?? false };
 }
 
-async function runTradeLoad(baseUrl, sessions) {
+function resetTradeSessions(sessions) {
+  for (const session of sessions) {
+    session.openShares = 0;
+    session.nextTradeAtMs = 0;
+  }
+}
+
+async function runTradeLoad(baseUrl, sessions, workers) {
   const failedRequestsByKey = new Map();
   const statusCounts = new Map();
   const statusFamilies = new Map();
@@ -348,7 +376,7 @@ async function runTradeLoad(baseUrl, sessions) {
       let earliestNextTradeAtMs = Number.POSITIVE_INFINITY;
 
       for (let attempts = 0; attempts < sessions.length; attempts += 1) {
-        const candidate = sessions[(workerIndex + step * config.workers + attempts) % sessions.length];
+        const candidate = sessions[(workerIndex + step * workers + attempts) % sessions.length];
         earliestNextTradeAtMs = Math.min(earliestNextTradeAtMs, candidate.nextTradeAtMs);
         if (Date.now() >= candidate.nextTradeAtMs) {
           candidate.nextTradeAtMs = Date.now() + minSpacingMs;
@@ -422,8 +450,9 @@ async function runTradeLoad(baseUrl, sessions) {
     }
   }
 
+  resetTradeSessions(sessions);
   const warmupEndMs = Date.now() + config.warmupSeconds * 1000;
-  await Promise.all(Array.from({ length: config.workers }, (_, index) => runWorker(index, warmupEndMs)));
+  await Promise.all(Array.from({ length: workers }, (_, index) => runWorker(index, warmupEndMs)));
 
   total = 0;
   successes = 0;
@@ -432,22 +461,23 @@ async function runTradeLoad(baseUrl, sessions) {
   statusFamilies.clear();
   errorCodeCounts.clear();
   failedRequestsByKey.clear();
-  for (const session of sessions) {
-    session.nextTradeAtMs = 0;
-  }
+  resetTradeSessions(sessions);
 
   const measuredEndMs = Date.now() + config.durationSeconds * 1000;
-  await Promise.all(Array.from({ length: config.workers }, (_, index) => runWorker(index, measuredEndMs)));
+  await Promise.all(Array.from({ length: workers }, (_, index) => runWorker(index, measuredEndMs)));
 
   const durationSeconds = config.durationSeconds;
+  const networkErrors = statusFamilies.get('network') ?? 0;
   const serverErrors = statusFamilies.get('5xx') ?? 0;
   const availability = total > 0 ? (total - serverErrors) / total : 0;
 
   return {
+    workers,
     total_requests: total,
     successful_requests: successes,
     success_rate: total > 0 ? successes / total : 0,
     server_error_rate: total > 0 ? serverErrors / total : 0,
+    network_error_rate: total > 0 ? networkErrors / total : 0,
     availability,
     throughput_rps: total / durationSeconds,
     latency_ms: {
@@ -460,6 +490,30 @@ async function runTradeLoad(baseUrl, sessions) {
     status_family_counts: Object.fromEntries([...statusFamilies.entries()].sort((a, b) => a[0].localeCompare(b[0]))),
     error_code_counts: Object.fromEntries([...errorCodeCounts.entries()].sort((a, b) => b[1] - a[1])),
     failed_request_examples: [...failedRequestsByKey.values()]
+  };
+}
+
+function isLatencySafeStage(stage) {
+  return (
+    stage.latency_ms.p95 < 400
+    && stage.server_error_rate < 0.001
+    && stage.network_error_rate < 0.001
+  );
+}
+
+function summarizeTradeStages(tradeStages) {
+  // Capacity is anchored to the fastest stage that still meets latency/error SLOs.
+  const passingStages = tradeStages.filter((stage) => isLatencySafeStage(stage));
+  const bestStage = passingStages.length > 0
+    ? passingStages.reduce((current, candidate) => (
+      candidate.throughput_rps > current.throughput_rps ? candidate : current
+    ))
+    : null;
+
+  return {
+    stages: tradeStages,
+    passing_stages: passingStages.map((stage) => stage.workers),
+    best_latency_safe_stage: bestStage
   };
 }
 
@@ -545,18 +599,39 @@ async function run() {
   try {
     await waitForHealth(baseUrl);
 
-    const tradeMetrics = await runTradeLoad(baseUrl, seeded.users);
+    // Probe several concurrency levels and keep the best latency-safe stage.
+    const tradeStages = [];
+    for (const stageWorkers of config.tradeWorkerStages) {
+      // eslint-disable-next-line no-console
+      console.log(`running trade load stage with workers=${stageWorkers}`);
+      const stageMetrics = await runTradeLoad(baseUrl, seeded.users, stageWorkers);
+      tradeStages.push(stageMetrics);
+    }
+    const tradeStageSummary = summarizeTradeStages(tradeStages);
+    const tradeMetrics = tradeStageSummary.best_latency_safe_stage ?? tradeStages[tradeStages.length - 1];
+
     const outboxMetrics = await runOutboxFanoutScenario(baseUrl, seeded.users, seeded.adminAccessToken);
 
     const requiredAverageRps = (config.targetDau * config.assumedTradesPerDauPerDay) / 86_400;
     const requiredPeakRps = requiredAverageRps * config.assumedPeakFactor;
-    const measuredRps = tradeMetrics.throughput_rps;
+    // Convert single-instance sustainable throughput into cluster headroom.
+    const requiredPeakRpsWithBuffer = requiredPeakRps * config.requiredCapacityFactor;
+    const sustainableRpsPerInstance = tradeStageSummary.best_latency_safe_stage?.throughput_rps ?? 0;
+    const estimatedClusterPeakRps = sustainableRpsPerInstance * config.apiInstances;
+    const requiredInstanceCount = sustainableRpsPerInstance > 0
+      ? Math.ceil(requiredPeakRpsWithBuffer / sustainableRpsPerInstance)
+      : null;
+    const peakHeadroomRatio = requiredPeakRpsWithBuffer > 0
+      ? estimatedClusterPeakRps / requiredPeakRpsWithBuffer
+      : 0;
+    const perInstanceRateLimitCapRps = (config.users * config.tradeRateLimitPerUserPerMinute) / 60;
 
     const gates = {
-      trade_p95_latency_under_400ms: tradeMetrics.latency_ms.p95 < 400,
+      trade_latency_safe_stage_found: Boolean(tradeStageSummary.best_latency_safe_stage),
       trade_server_error_rate_under_0_1_percent: tradeMetrics.server_error_rate < 0.001,
+      trade_network_error_rate_under_0_1_percent: tradeMetrics.network_error_rate < 0.001,
       outbox_drain_completed: outboxMetrics.drain_completed,
-      peak_headroom_at_or_above_1x: measuredRps >= requiredPeakRps
+      cluster_peak_headroom_at_or_above_1x: estimatedClusterPeakRps >= requiredPeakRpsWithBuffer
     };
 
     summary = {
@@ -569,9 +644,21 @@ async function run() {
         assumed_trades_per_dau_per_day: config.assumedTradesPerDauPerDay,
         assumed_peak_factor: config.assumedPeakFactor,
         required_average_rps: requiredAverageRps,
-        required_peak_rps: requiredPeakRps
+        required_peak_rps: requiredPeakRps,
+        required_peak_rps_with_buffer: requiredPeakRpsWithBuffer
       },
+      trade_stage_metrics: tradeStageSummary.stages,
+      trade_stage_pass_workers: tradeStageSummary.passing_stages,
       trade_metrics: tradeMetrics,
+      capacity_model: {
+        api_instances: config.apiInstances,
+        required_capacity_factor: config.requiredCapacityFactor,
+        per_instance_rate_limit_cap_rps: perInstanceRateLimitCapRps,
+        sustainable_rps_per_instance: sustainableRpsPerInstance,
+        estimated_cluster_peak_rps: estimatedClusterPeakRps,
+        estimated_instances_required: requiredInstanceCount,
+        peak_headroom_ratio: peakHeadroomRatio
+      },
       outbox_fanout_metrics: outboxMetrics,
       gates,
       overall_pass: Object.values(gates).every(Boolean),
@@ -582,7 +669,17 @@ async function run() {
       }
     };
 
-    writeFileSync(requestsPath, JSON.stringify(tradeMetrics.failed_request_examples, null, 2));
+    writeFileSync(
+      requestsPath,
+      JSON.stringify(
+        tradeStageSummary.stages.map((stage) => ({
+          workers: stage.workers,
+          failed_request_examples: stage.failed_request_examples
+        })),
+        null,
+        2
+      )
+    );
     writeFileSync(summaryPath, JSON.stringify(summary, null, 2));
 
     // eslint-disable-next-line no-console

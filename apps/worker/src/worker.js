@@ -1,5 +1,5 @@
 import { Phase1Engine } from '../../../packages/core/src/engine.js';
-import { nowUtcIso } from '../../../packages/core/src/time.js';
+import { nowUnixSeconds, nowUtcIso } from '../../../packages/core/src/time.js';
 import { createApiPersistence } from '../../api/src/persistence.js';
 import {
   createWorkerServices,
@@ -12,6 +12,7 @@ import {
 const pollMs = Number(process.env.WORKER_POLL_MS ?? 5000);
 const jobBatchSize = Number(process.env.WORKER_JOB_BATCH_SIZE ?? 20);
 const metricsIntervalSeconds = Number(process.env.WORKER_METRICS_INTERVAL_SECONDS ?? 15);
+const schedulerIntervalMs = Number(process.env.WORKER_SCHEDULER_INTERVAL_MS ?? 5000);
 const databaseUrl = process.env.DATABASE_URL ?? './data/phase1.sqlite';
 const isPostgresMode = databaseUrl.startsWith('postgres://') || databaseUrl.startsWith('postgresql://');
 
@@ -19,6 +20,38 @@ const engine = new Phase1Engine();
 const services = createWorkerServices(engine);
 const persistence = isPostgresMode ? null : createApiPersistence();
 let lastMetricsAtMs = 0;
+let lastSchedulerAtMs = 0;
+
+function hasDueQueuedJobs(now) {
+  for (const job of engine.state.jobs.values()) {
+    if (job.status === 'queued' && new Date(job.scheduledAt) <= now) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasDueOutboxEvents(now) {
+  for (const event of engine.state.outboxEvents.values()) {
+    if (event.status !== 'pending') {
+      continue;
+    }
+    if (!event.nextAttemptAt || new Date(event.nextAttemptAt) <= now) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function housekeepingDue(now) {
+  const nowUnix = nowUnixSeconds(now);
+  return nowUnix - engine.lastHousekeepingAtUnixSeconds >= engine.config.housekeepingIntervalSeconds;
+}
+
+function schedulerDue(nowMs) {
+  const intervalMs = Math.max(1_000, schedulerIntervalMs);
+  return lastSchedulerAtMs === 0 || nowMs - lastSchedulerAtMs >= intervalMs;
+}
 
 function updateOperationalMetrics() {
   const now = Date.now();
@@ -67,25 +100,53 @@ async function runJobs() {
 }
 
 async function tick() {
+  const initialNow = new Date();
+  if (persistence) {
+    // Read-only hydrate avoids taking a write lock when nothing is due.
+    persistence.hydrateEngine(engine);
+  }
+  const initialNowMs = initialNow.getTime();
+  const shouldUpdateMetrics = (
+    lastMetricsAtMs === 0
+    || initialNowMs - lastMetricsAtMs >= Math.max(1, metricsIntervalSeconds) * 1000
+  );
+  const shouldSchedule = schedulerDue(initialNowMs);
+  const shouldRun = (
+    shouldUpdateMetrics
+    || shouldSchedule
+    || housekeepingDue(initialNow)
+    || hasDueQueuedJobs(initialNow)
+    || hasDueOutboxEvents(initialNow)
+  );
+  if (!shouldRun) {
+    return;
+  }
+
   if (persistence) {
     // Share the same write-serialization model as the API process.
     persistence.beginWriteTransaction();
   }
+
   try {
     if (persistence) {
       persistence.hydrateEngine(engine, { force: true });
     }
+    const runStartedAt = new Date();
+    const runStartedAtMs = runStartedAt.getTime();
+    const scheduleNow = shouldSchedule || schedulerDue(runStartedAtMs);
+    if (scheduleNow) {
+      scheduleRecurringJobs(engine);
+      lastSchedulerAtMs = runStartedAtMs;
+    }
     engine.runHousekeeping();
-    scheduleRecurringJobs(engine);
     const processedJobs = await runJobs();
     const outbox = await deliverOutboxEvents(engine, services);
-    const nowMs = Date.now();
     if (
-      lastMetricsAtMs === 0
-      || nowMs - lastMetricsAtMs >= Math.max(1, metricsIntervalSeconds) * 1000
+      shouldUpdateMetrics
+      || runStartedAtMs - lastMetricsAtMs >= Math.max(1, metricsIntervalSeconds) * 1000
     ) {
       updateOperationalMetrics();
-      lastMetricsAtMs = nowMs;
+      lastMetricsAtMs = runStartedAtMs;
     }
     if (persistence) {
       persistence.persistEngine(engine);

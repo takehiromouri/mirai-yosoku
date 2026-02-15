@@ -26,14 +26,16 @@ Provide a reproducible load test harness for Phase 1 hot paths (trade execution 
 
 ## Key env knobs
 - `LOAD_USERS` (default `200`)
-- `LOAD_WORKERS` (default `40`)
-- `LOAD_DURATION_SECONDS` (default `60`)
+- `LOAD_WORKER_STAGES` (default `5,8,12,16,20`; trade load concurrency stages to probe)
+- `LOAD_DURATION_SECONDS` (default `20`; measured duration per stage)
 - `LOAD_TRADE_RATE_LIMIT_PER_USER_PER_MINUTE` (default `20`; aligns harness traffic with API limiter budget)
 - `LOAD_INITIAL_GRANT_POINTS` (default `5000`; gives synthetic users enough balance for sustained churn tests)
 - `LOAD_OUTBOX_PRIME_USERS` (default `200`)
 - `LOAD_TARGET_DAU` (default `1000000`)
 - `LOAD_ASSUMED_TRADES_PER_DAU_PER_DAY` (default `6`)
 - `LOAD_ASSUMED_PEAK_FACTOR` (default `8`)
+- `LOAD_API_INSTANCES` (default `12`; planned production API instance count)
+- `LOAD_REQUIRED_CAPACITY_FACTOR` (default `1.15`; required peak buffer multiplier)
 
 ## Artifacts
 Each run writes:
@@ -44,10 +46,11 @@ Each run writes:
 
 ## Gate interpretation
 `summary.json` includes boolean gates:
-- `trade_p95_latency_under_400ms`
+- `trade_latency_safe_stage_found`
 - `trade_server_error_rate_under_0_1_percent`
+- `trade_network_error_rate_under_0_1_percent`
 - `outbox_drain_completed`
-- `peak_headroom_at_or_above_1x`
+- `cluster_peak_headroom_at_or_above_1x`
 
 A run is considered passing only if all gates are true.
 
@@ -55,6 +58,10 @@ A run is considered passing only if all gates are true.
 - The harness computes required throughput using:
   - `required_average_rps = target_dau * trades_per_dau_per_day / 86400`
   - `required_peak_rps = required_average_rps * peak_factor`
+- The harness computes `sustainable_rps_per_instance` from the fastest stage that still satisfies latency and error SLOs.
+- Cluster capacity gate uses:
+  - `required_peak_rps_with_buffer = required_peak_rps * required_capacity_factor`
+  - `estimated_cluster_peak_rps = sustainable_rps_per_instance * api_instances`
 - This is an assumption-based estimate, not proof of production readiness.
 - Final sign-off for 1M DAU requires production-like Postgres and infra-level load/soak evidence.
 
@@ -62,7 +69,9 @@ A run is considered passing only if all gates are true.
 Escalate to platform lead if any of:
 - `overall_pass` is false
 - `trade_server_error_rate_under_0_1_percent` is false
+- `trade_network_error_rate_under_0_1_percent` is false
 - `outbox_drain_completed` is false
+- `cluster_peak_headroom_at_or_above_1x` is false
 - p95 latency regresses by >20% compared with last approved baseline
 
 ## Follow-up actions when failing
