@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useRef } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { trackEvent } from '../../src/analytics';
 import { AppSurface } from '../../src/components/AppSurface';
@@ -11,6 +11,7 @@ import { AnimatedPressable, FadeInView } from '../../src/animations';
 
 export default function EarnScreen() {
   const { api, me, session, sessionId } = useSession();
+  const scrollRef = useRef<ScrollView>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -37,7 +38,7 @@ export default function EarnScreen() {
   }
 
   return (
-    <AppSurface>
+    <AppSurface scrollRef={scrollRef}>
       <WalletHeader
         points={me?.balances.points ?? null}
         onHelp={() => {}}
@@ -112,20 +113,20 @@ export default function EarnScreen() {
 const styles = StyleSheet.create({
   tabHeader: {
     borderBottomWidth: 2,
-    borderBottomColor: '#eee',
+    borderBottomColor: theme.colors.lineFaint,
     marginBottom: theme.spacing.lg
   },
   activeTab: {
     paddingVertical: 14,
     borderBottomWidth: 3,
-    borderBottomColor: theme.colors.blue,
+    borderBottomColor: theme.colors.brand,
     alignSelf: 'flex-start',
     marginBottom: -2
   },
   activeTabText: {
     fontSize: 14,
     fontWeight: '700',
-    color: theme.colors.blue
+    color: theme.colors.brand
   },
   content: {
     flex: 1
@@ -137,14 +138,13 @@ const styles = StyleSheet.create({
     marginBottom: 12
   },
   missionCard: {
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     borderRadius: theme.radius.md,
     padding: 16,
     marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    ...theme.radius.md ? {} : {},
     shadowColor: '#000',
     shadowOpacity: 0.08,
     shadowRadius: 12,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   rewardIconText: {
-    color: '#fff',
+    color: theme.colors.onBrand,
     fontSize: 8,
     fontWeight: '700'
   },
@@ -194,17 +194,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: theme.colors.blue
+    backgroundColor: theme.colors.brand
   },
   btnGetDisabled: {
-    backgroundColor: '#ccc'
+    backgroundColor: theme.colors.disabled
   },
   btnGetText: {
-    color: '#fff',
+    color: theme.colors.onBrand,
     fontSize: 14,
     fontWeight: '600'
   },
   btnGetTextDisabled: {
-    color: '#fff'
+    color: theme.colors.onBrand
   }
 });

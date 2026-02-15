@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Image, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Image, Linking, Platform, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { ApiError } from '../../src/api';
@@ -40,6 +40,8 @@ const settingsItems: SettingItem[] = [
 export default function MyPageScreen() {
   const router = useRouter();
   const { api, me, refreshMe, session, sessionId, signOut } = useSession();
+
+  const scrollRef = useRef<ScrollView>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -270,7 +272,7 @@ export default function MyPageScreen() {
   }
 
   return (
-    <AppSurface contentContainerStyle={{ backgroundColor: theme.colors.gray50 }}>
+    <AppSurface scrollRef={scrollRef} contentContainerStyle={{ backgroundColor: theme.colors.gray50 }} onRefresh={() => loadMyPage(false)}>
       <WalletHeader
         points={me?.balances.points ?? null}
         onRefresh={() => void handleRefresh()}
@@ -289,7 +291,7 @@ export default function MyPageScreen() {
           {/* Rank Card */}
           <FadeInView delay={0}>
           <LinearGradient
-            colors={[theme.colors.blue, '#0D47A1']}
+            colors={[theme.colors.brand, theme.colors.brandDeep]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.rankCard}
@@ -369,7 +371,7 @@ export default function MyPageScreen() {
             </View>
             <View style={[styles.itemRow, { borderBottomWidth: 0 }]}>
               <View style={styles.campaignIcon}>
-                <Ionicons name="information-circle-outline" size={16} color="#FF9800" />
+                <Ionicons name="information-circle-outline" size={16} color={theme.colors.orange} />
               </View>
               <Text style={styles.itemLabel}>キャンペーン反映待ち</Text>
               <Text style={[styles.itemValue, { color: theme.colors.muted }]}>0</Text>
@@ -508,13 +510,13 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '800',
     fontStyle: 'italic',
-    color: '#fff',
+    color: theme.colors.onBrand,
     opacity: 0.9,
     marginBottom: 4
   },
   rankCardSub: {
     fontSize: 11,
-    color: '#fff',
+    color: theme.colors.onBrand,
     opacity: 0.7
   },
   rankStats: {
@@ -529,14 +531,14 @@ const styles = StyleSheet.create({
   },
   rankStatLabel: {
     fontSize: 10,
-    color: '#fff',
+    color: theme.colors.onBrand,
     opacity: 0.8,
     marginBottom: 4
   },
   rankStatValue: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#fff'
+    color: theme.colors.onBrand
   },
   rankStatUnit: {
     fontSize: 12,
@@ -546,7 +548,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#FFE0B2',
+    backgroundColor: theme.colors.orangeLight,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
@@ -561,7 +563,7 @@ const styles = StyleSheet.create({
   rankAvatarText: {
     fontSize: 24,
     fontWeight: '600',
-    color: '#FF8F00'
+    color: theme.colors.pointGoldDark
   },
   rankNameRow: {
     flexDirection: 'row',
@@ -574,7 +576,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 14,
     fontWeight: '600',
-    color: '#fff'
+    color: theme.colors.onBrand
   },
   rankCardActions: {
     flexDirection: 'row',
@@ -588,12 +590,12 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   rankCardBtnText: {
-    color: '#fff',
+    color: theme.colors.onBrand,
     fontSize: 12,
     fontWeight: '600'
   },
   itemsSection: {
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     marginBottom: 0,
     borderRadius: 16,
     padding: 16,
@@ -610,7 +612,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f5f5f5'
+    borderBottomColor: theme.colors.gray100
   },
   itemIcon: {
     width: 28,
@@ -621,7 +623,7 @@ const styles = StyleSheet.create({
     marginRight: 8
   },
   itemIconText: {
-    color: '#fff',
+    color: theme.colors.onBrand,
     fontSize: 12,
     fontWeight: '700'
   },
@@ -640,15 +642,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#E8EAF6'
+    backgroundColor: theme.colors.brandLight
   },
   itemExchangeBtn: {
-    backgroundColor: '#FFF3E0'
+    backgroundColor: theme.colors.orangeLight
   },
   itemExchangeBtnText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#FF9800'
+    color: theme.colors.orange
   },
   campaignIcon: {
     width: 28,
@@ -657,7 +659,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,
-    backgroundColor: '#FFF3E0'
+    backgroundColor: theme.colors.orangeLight
   },
   referralBanner: {
     marginVertical: 16,
@@ -668,19 +670,19 @@ const styles = StyleSheet.create({
   referralTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#fff',
+    color: theme.colors.onBrand,
     opacity: 0.9,
     marginBottom: 4
   },
   referralBig: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#fff',
+    color: theme.colors.onBrand,
     marginBottom: 4
   },
   referralSub: {
     fontSize: 13,
-    color: '#fff',
+    color: theme.colors.onBrand,
     opacity: 0.9,
     marginBottom: 12
   },
@@ -689,7 +691,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: '#fff'
+    backgroundColor: theme.colors.bgElevated
   },
   referralBtnText: {
     color: theme.colors.orange,
@@ -697,7 +699,7 @@ const styles = StyleSheet.create({
     fontWeight: '700'
   },
   sectionCard: {
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 4,
@@ -716,7 +718,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f5f5f5'
+    borderBottomColor: theme.colors.gray100
   },
   sectionCardIcon: {
     width: 32,
@@ -733,10 +735,10 @@ const styles = StyleSheet.create({
   },
   sectionCardArrow: {
     fontSize: 14,
-    color: '#ccc'
+    color: theme.colors.gray400
   },
   settingsSection: {
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 4,
@@ -754,7 +756,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f5f5f5'
+    borderBottomColor: theme.colors.gray100
   },
   settingsItemIcon: {
     width: 32,
@@ -776,19 +778,19 @@ const styles = StyleSheet.create({
   },
   settingsItemArrow: {
     fontSize: 14,
-    color: '#ccc'
+    color: theme.colors.gray400
   },
   logoutBtn: {
     marginTop: 16,
     paddingVertical: 16,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: theme.colors.blue,
+    borderColor: theme.colors.brand,
     alignItems: 'center',
-    backgroundColor: '#fff'
+    backgroundColor: theme.colors.bgElevated
   },
   logoutBtnText: {
-    color: theme.colors.blue,
+    color: theme.colors.brand,
     fontSize: 15,
     fontWeight: '600'
   }

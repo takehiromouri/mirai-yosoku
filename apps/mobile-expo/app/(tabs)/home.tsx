@@ -1,7 +1,10 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActionSheetIOS,
   Animated,
+  Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -20,8 +23,9 @@ import { mapErrorMessage } from '../../src/copy';
 import { WalletHeader } from '../../src/components/WalletHeader';
 import { useSession } from '../../src/session';
 import { theme, shadows } from '../../src/theme';
+import { hapticLight, hapticSelection } from '../../src/haptics';
 import type { MarketListItem } from '../../src/types';
-import { AnimatedPressable, FadeInView } from '../../src/animations';
+import { AnimatedPressable, FadeInView, animateLayout } from '../../src/animations';
 
 const sortChoices = [
   { value: 'recommended', label: 'おすすめ順' },
@@ -67,7 +71,7 @@ function categoryLabel(category: string) {
 
 function getCategoryIcon(category: string) {
   const normalized = categoryLabel(category);
-  return CATEGORY_ICONS[normalized] ?? { letter: normalized.charAt(0), bg: '#78909C' };
+  return CATEGORY_ICONS[normalized] ?? { letter: normalized.charAt(0), bg: theme.colors.gray600 };
 }
 
 function getChipColor(index: number) {
@@ -82,8 +86,10 @@ export default function HomeScreen() {
   const [markets, setMarkets] = useState<MarketListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sortModalOpen, setSortModalOpen] = useState(false);
 
   const fade = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
 
   const categories = useMemo(() => {
     const values = ['all', ...new Set(markets.map((market) => market.category))];
@@ -182,6 +188,33 @@ export default function HomeScreen() {
     void loadHome();
   }
 
+  function openSortPicker() {
+    hapticLight();
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: [...sortChoices.map((c) => c.label), 'キャンセル'],
+          cancelButtonIndex: sortChoices.length,
+        },
+        (buttonIndex) => {
+          if (buttonIndex < sortChoices.length) {
+            const choice = sortChoices[buttonIndex];
+            animateLayout();
+            setSort(choice.value);
+          }
+        }
+      );
+    } else {
+      setSortModalOpen(true);
+    }
+  }
+
+  function selectSort(value: SortValue) {
+    animateLayout();
+    setSort(value);
+    setSortModalOpen(false);
+  }
+
   if (!session) {
     return null;
   }
@@ -189,7 +222,7 @@ export default function HomeScreen() {
   const heroMarket = markets[0] ?? null;
 
   return (
-    <AppSurface onRefresh={loadHome}>
+    <AppSurface onRefresh={loadHome} scrollRef={scrollRef}>
       <WalletHeader
         points={me?.balances.points ?? null}
         onRefresh={handleRefresh}
@@ -204,7 +237,11 @@ export default function HomeScreen() {
             key={item}
             scaleValue={0.94}
             style={[styles.catTab, category === item ? styles.catTabActive : null]}
+            accessibilityRole="tab"
+            accessibilityLabel={categoryLabel(item)}
             onPress={() => {
+              hapticSelection();
+              animateLayout();
               setCategory(item);
               trackEvent(
                 api,
@@ -270,7 +307,7 @@ export default function HomeScreen() {
                   <Text style={styles.heroMetaText}>{formatJst(heroMarket.close_at)}</Text>
                 </View>
                 <LinearGradient
-                  colors={[theme.colors.blue, theme.colors.blueDark]}
+                  colors={[theme.colors.brand, theme.colors.brandDark]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.heroPredictBtn}
@@ -282,7 +319,12 @@ export default function HomeScreen() {
           ) : null}
 
           <View style={styles.sortRow}>
-            <AnimatedPressable style={styles.sortBtn}>
+            <AnimatedPressable
+              style={styles.sortBtn}
+              onPress={openSortPicker}
+              accessibilityLabel="並び順を変更"
+              accessibilityRole="button"
+            >
               <Text style={styles.sortBtnText}>
                 {sortChoices.find((c) => c.value === sort)?.label ?? 'おすすめ順'}
               </Text>
@@ -355,6 +397,26 @@ export default function HomeScreen() {
           })}
         </Animated.View>
       ) : null}
+
+      {/* Android sort picker modal */}
+      <Modal visible={sortModalOpen} transparent animationType="fade" onRequestClose={() => setSortModalOpen(false)}>
+        <Pressable style={styles.sortModalBackdrop} onPress={() => setSortModalOpen(false)}>
+          <View style={styles.sortModalSheet}>
+            <Text style={styles.sortModalTitle}>並び順</Text>
+            {sortChoices.map((choice) => (
+              <AnimatedPressable
+                key={choice.value}
+                style={[styles.sortModalItem, sort === choice.value && styles.sortModalItemActive]}
+                onPress={() => selectSort(choice.value)}
+              >
+                <Text style={[styles.sortModalItemText, sort === choice.value && styles.sortModalItemTextActive]}>
+                  {choice.label}
+                </Text>
+              </AnimatedPressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
     </AppSurface>
   );
 }
@@ -363,7 +425,7 @@ const styles = StyleSheet.create({
   categoryTabs: {
     marginBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0'
+    borderBottomColor: theme.colors.lineFaint
   },
   catTab: {
     paddingHorizontal: 16,
@@ -374,10 +436,10 @@ const styles = StyleSheet.create({
   catTabText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#BDBDBD'
+    color: theme.colors.gray400
   },
   catTabTextActive: {
-    color: theme.colors.blue,
+    color: theme.colors.brand,
     fontWeight: '700'
   },
   catTabIndicator: {
@@ -386,12 +448,12 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     height: 3,
-    backgroundColor: theme.colors.blue,
+    backgroundColor: theme.colors.brand,
     borderRadius: 2
   },
   heroCarousel: {
     marginVertical: 12,
-    borderRadius: 16,
+    borderRadius: theme.radius.lg,
     overflow: 'hidden',
     padding: 20,
     minHeight: 180,
@@ -400,7 +462,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#fff',
+    color: theme.colors.onBrand,
     marginBottom: 8,
     lineHeight: 25
   },
@@ -418,7 +480,7 @@ const styles = StyleSheet.create({
   },
   heroBarLabelText: {
     fontSize: 11,
-    color: '#fff'
+    color: theme.colors.onBrand
   },
   heroBarFill: {
     flex: 1,
@@ -429,7 +491,7 @@ const styles = StyleSheet.create({
   },
   heroBarFillInner: {
     height: '100%',
-    backgroundColor: theme.colors.blue,
+    backgroundColor: theme.colors.brand,
     borderRadius: 3
   },
   heroMeta: {
@@ -450,10 +512,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     paddingHorizontal: 24,
     paddingVertical: 10,
-    borderRadius: 20
+    borderRadius: theme.radius.pill
   },
   heroPredictBtnText: {
-    color: '#fff',
+    color: theme.colors.onBrand,
     fontSize: 14,
     fontWeight: '600'
   },
@@ -469,11 +531,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     backgroundColor: theme.colors.gray100,
-    borderRadius: 8
+    borderRadius: theme.radius.sm
   },
   sortBtnText: {
     fontSize: 12,
-    color: '#757575'
+    color: theme.colors.gray600
   },
   sortChevron: {
     width: 0,
@@ -483,11 +545,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 5,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: '#999'
+    borderTopColor: theme.colors.muted
   },
   feedCard: {
     marginBottom: 10,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     borderRadius: theme.radius.md,
     padding: 16,
     ...shadows.card
@@ -525,11 +587,11 @@ const styles = StyleSheet.create({
   gaugeText: {
     fontSize: 14,
     fontWeight: '700',
-    color: theme.colors.blue
+    color: theme.colors.brand
   },
   gaugeLabel: {
     fontSize: 8,
-    color: '#999'
+    color: theme.colors.muted
   },
   optionChips: {
     flexDirection: 'row',
@@ -542,7 +604,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: theme.radius.sm,
     borderWidth: 2,
     alignItems: 'center'
   },
@@ -557,13 +619,13 @@ const styles = StyleSheet.create({
   },
   feedMetaText: {
     fontSize: 11,
-    color: '#999'
+    color: theme.colors.muted
   },
   metaDot: {
     width: 3,
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: '#D0D0D0'
+    backgroundColor: theme.colors.gray300
   },
   feedSource: {
     marginLeft: 'auto',
@@ -575,6 +637,41 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#E0E0E0'
-  }
+    backgroundColor: theme.colors.line
+  },
+  sortModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    justifyContent: 'flex-end',
+  },
+  sortModalSheet: {
+    backgroundColor: theme.colors.bgElevated,
+    borderTopLeftRadius: theme.radius.xl,
+    borderTopRightRadius: theme.radius.xl,
+    padding: 20,
+    paddingBottom: 40,
+  },
+  sortModalTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: theme.colors.ink,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  sortModalItem: {
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: theme.radius.sm,
+  },
+  sortModalItemActive: {
+    backgroundColor: theme.colors.brandLight,
+  },
+  sortModalItemText: {
+    fontSize: 15,
+    color: theme.colors.ink,
+  },
+  sortModalItemTextActive: {
+    color: theme.colors.brand,
+    fontWeight: '600',
+  },
 });

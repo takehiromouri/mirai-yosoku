@@ -1,14 +1,16 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '../../src/api';
 import { trackEvent } from '../../src/analytics';
 import { AppSurface } from '../../src/components/AppSurface';
+import { EmptyState } from '../../src/components/EmptyState';
 import { LoadingCards } from '../../src/components/LoadingCards';
 import { StatePanel } from '../../src/components/StatePanel';
 import { WalletHeader } from '../../src/components/WalletHeader';
 import { mapErrorMessage } from '../../src/copy';
 import { formatJst } from '../../src/format';
+import { hapticSelection } from '../../src/haptics';
 import { usePolling } from '../../src/hooks/usePolling';
 import { useSession } from '../../src/session';
 import { theme, shadows } from '../../src/theme';
@@ -39,6 +41,8 @@ export default function HistoryScreen() {
     participating: initialSegmentState,
     results: initialSegmentState
   });
+
+  const scrollRef = useRef<ScrollView>(null);
 
   const activeState = useMemo(() => segmentStates[segment], [segment, segmentStates]);
 
@@ -126,6 +130,7 @@ export default function HistoryScreen() {
   }, 20000, Boolean(session));
 
   function switchSegment(next: Segment) {
+    hapticSelection();
     animateLayout();
     setSegment(next);
 
@@ -214,7 +219,7 @@ export default function HistoryScreen() {
   }
 
   return (
-    <AppSurface contentContainerStyle={{ backgroundColor: '#F5F7FA' }} onRefresh={() => loadSegment(segment, { showLoading: false })}>
+    <AppSurface scrollRef={scrollRef} contentContainerStyle={{ backgroundColor: theme.colors.bgSecondary }} onRefresh={() => loadSegment(segment, { showLoading: false })}>
       <WalletHeader
         points={me?.balances.points ?? null}
         onRefresh={handleRefresh}
@@ -254,17 +259,13 @@ export default function HistoryScreen() {
       ) : null}
 
       {!activeState.loading && !activeState.error && activeState.items.length === 0 ? (
-        <View style={styles.emptyState}>
-          <View style={styles.emptyIcon}>
-            <View style={styles.emptyIconInner} />
-          </View>
-          <Text style={styles.emptyText}>
-            {segment === 'participating' ? '現在参加中のクイズはありません。' : '結果はまだありません。'}
-          </Text>
-          <AnimatedPressable style={styles.btnChallenge} onPress={handleNavigateHome}>
-            <Text style={styles.btnChallengeText}>未来クイズに挑戦する</Text>
-          </AnimatedPressable>
-        </View>
+        <EmptyState
+          icon={segment === 'participating' ? 'time-outline' : 'checkmark-circle-outline'}
+          title={segment === 'participating' ? '参加中のクイズはありません' : '結果はまだありません'}
+          body={segment === 'participating' ? 'ホーム画面からクイズに挑戦してみましょう。' : '参加中のクイズの結果が出るとここに表示されます。'}
+          actionLabel="未来クイズに挑戦する"
+          onAction={handleNavigateHome}
+        />
       ) : null}
 
       {!activeState.loading && !activeState.error
@@ -335,80 +336,37 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.blue
   },
   segmentInactive: {
-    backgroundColor: '#EEEEEE'
+    backgroundColor: theme.colors.lineFaint
   },
   segmentDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#BDBDBD'
+    backgroundColor: theme.colors.gray400
   },
   segmentDotActive: {
-    backgroundColor: '#fff'
+    backgroundColor: theme.colors.onBrand
   },
   segmentCheck: {
     width: 6,
     height: 6,
     borderRadius: 1,
-    backgroundColor: '#BDBDBD'
+    backgroundColor: theme.colors.gray400
   },
   segmentCheckActive: {
-    backgroundColor: '#fff'
+    backgroundColor: theme.colors.onBrand
   },
   segmentLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#999'
+    color: theme.colors.muted
   },
   segmentLabelActive: {
-    color: '#fff'
-  },
-  emptyState: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 60,
-    paddingHorizontal: 40
-  },
-  emptyIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: '#E8EDF3',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20
-  },
-  emptyIconInner: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 3,
-    borderColor: '#C5CDD8',
-    borderTopColor: 'transparent'
-  },
-  emptyText: {
-    fontSize: 15,
-    color: '#999',
-    marginBottom: 24,
-    textAlign: 'center'
-  },
-  btnChallenge: {
-    width: '100%',
-    paddingVertical: 16,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: theme.colors.blue,
-    alignItems: 'center'
-  },
-  btnChallengeText: {
-    color: theme.colors.blue,
-    fontSize: 15,
-    fontWeight: '600'
+    color: theme.colors.onBrand
   },
   card: {
     borderRadius: theme.radius.md,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     marginBottom: theme.spacing.sm,
     overflow: 'hidden',
     ...shadows.card
