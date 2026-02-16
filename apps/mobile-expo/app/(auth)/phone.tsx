@@ -16,7 +16,7 @@ import { AppSurface } from '../../src/components/AppSurface';
 import { StatePanel } from '../../src/components/StatePanel';
 import { mapErrorMessage } from '../../src/copy';
 import { useSession } from '../../src/session';
-import { theme } from '../../src/theme';
+import { theme, typography } from '../../src/theme';
 import { AnimatedPressable } from '../../src/animations';
 
 function isJapaneseE164(value: string) {
@@ -27,9 +27,9 @@ export default function PhoneScreen() {
   const router = useRouter();
   const { api, markPhoneVerified, refreshMe, session, sessionId } = useSession();
 
-  const [phone, setPhone] = useState('+819012341234');
+  const [phone, setPhone] = useState('');
   const [verificationId, setVerificationId] = useState('');
-  const [otp, setOtp] = useState('123456');
+  const [otp, setOtp] = useState('');
   const [starting, setStarting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -238,7 +238,7 @@ export default function PhoneScreen() {
             disabled={starting}
             testID="phone-start"
           >
-            {starting ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionLabel}>認証コードを送信</Text>}
+            {starting ? <ActivityIndicator color={theme.colors.onBrand} /> : <Text style={styles.actionLabel}>認証コードを送信</Text>}
           </AnimatedPressable>
 
           <Text style={styles.label}>認証ID</Text>
@@ -259,7 +259,7 @@ export default function PhoneScreen() {
             disabled={confirming}
             testID="phone-confirm"
           >
-            {confirming ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionLabel}>認証する</Text>}
+            {confirming ? <ActivityIndicator color={theme.colors.onBrand} /> : <Text style={styles.actionLabel}>認証する</Text>}
           </AnimatedPressable>
 
           <AnimatedPressable style={styles.skip} onPress={() => void handleSkip()} testID="phone-skip">
@@ -285,12 +285,12 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.sm
   },
   backLabel: {
-    color: theme.colors.blue,
+    color: theme.colors.brand,
     fontWeight: '700'
   },
   heading: {
+    ...typography.displayMd,
     fontSize: 26,
-    fontWeight: '800',
     color: theme.colors.ink,
     marginTop: 8
   },
@@ -303,13 +303,13 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.line,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     padding: theme.spacing.lg,
     gap: theme.spacing.sm
   },
   label: {
     color: theme.colors.muted,
-    fontSize: 12,
+    ...typography.captionLg,
     fontWeight: '700'
   },
   input: {
@@ -322,14 +322,14 @@ const styles = StyleSheet.create({
   },
   action: {
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.blue,
+    backgroundColor: theme.colors.brand,
     paddingVertical: 12,
     alignItems: 'center',
     marginBottom: theme.spacing.sm
   },
   actionSecondary: {
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.blueDark,
+    backgroundColor: theme.colors.brandDark,
     paddingVertical: 12,
     alignItems: 'center'
   },
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     opacity: 0.7
   },
   actionLabel: {
-    color: '#fff',
+    color: theme.colors.onBrand,
     fontWeight: '800'
   },
   skip: {

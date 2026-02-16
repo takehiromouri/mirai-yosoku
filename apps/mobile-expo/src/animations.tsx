@@ -38,6 +38,8 @@ export function animateLayout() {
 
 type AnimatedPressableProps = PressableProps & {
   scaleValue?: number;
+  accessibilityRole?: PressableProps['accessibilityRole'];
+  accessibilityLabel?: string;
 };
 
 export function AnimatedPressable({
@@ -123,7 +125,7 @@ export function FadeInView({
   }, []);
 
   return (
-    <Animated.View style={[style as any, { opacity, transform: [{ translateY }] }]}>
+    <Animated.View style={[style, { opacity, transform: [{ translateY }] }]}>
       {children}
     </Animated.View>
   );
@@ -164,6 +166,6 @@ export function ShimmerView({
   }, []);
 
   return (
-    <Animated.View style={[style as any, { opacity }]}>{children}</Animated.View>
+    <Animated.View style={[style, { opacity }]}>{children}</Animated.View>
   );
 }

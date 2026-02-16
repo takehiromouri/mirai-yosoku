@@ -5,7 +5,6 @@ import {
   KeyboardAvoidingView,
   Linking,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -19,7 +18,7 @@ import { WalletHeader } from '../../src/components/WalletHeader';
 import { mapErrorMessage } from '../../src/copy';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
-import { AnimatedPressable } from '../../src/animations';
+import { AnimatedPressable, FadeInView } from '../../src/animations';
 
 type SettingTopic =
   | 'profile'
@@ -364,7 +363,7 @@ export default function SettingTopicScreen() {
         'my_page_setting',
         { topic, route: config.ctaRoute }
       );
-      router.replace(config.ctaRoute as any);
+      router.replace(config.ctaRoute as `/${string}`);
       return;
     }
 
@@ -457,7 +456,7 @@ export default function SettingTopicScreen() {
               disabled={!canSubmitProfile || submitting}
               testID="settings-profile-submit"
             >
-              {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryLabel}>保存する</Text>}
+              {submitting ? <ActivityIndicator color={theme.colors.onBrand} /> : <Text style={styles.primaryLabel}>保存する</Text>}
             </AnimatedPressable>
           </View>
         ) : null}
@@ -479,7 +478,7 @@ export default function SettingTopicScreen() {
               disabled={submitting}
               testID="settings-invite-code-submit"
             >
-              {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryLabel}>適用する</Text>}
+              {submitting ? <ActivityIndicator color={theme.colors.onBrand} /> : <Text style={styles.primaryLabel}>適用する</Text>}
             </AnimatedPressable>
           </View>
         ) : null}
@@ -510,7 +509,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md
   },
   backLabel: {
-    color: theme.colors.blue,
+    color: theme.colors.brand,
     fontWeight: '500',
     fontSize: 13
   },
@@ -576,7 +575,7 @@ const styles = StyleSheet.create({
     fontSize: 12
   },
   genderLabelActive: {
-    color: '#fff',
+    color: theme.colors.onBrand,
     fontWeight: '600'
   },
   primaryAction: {
@@ -589,12 +588,12 @@ const styles = StyleSheet.create({
     opacity: 0.5
   },
   primaryLabel: {
-    color: '#fff',
+    color: theme.colors.onBrand,
     fontWeight: '600',
     fontSize: 13
   },
   referralCode: {
-    color: theme.colors.blue,
+    color: theme.colors.brand,
     fontWeight: '700',
     fontSize: 20,
     fontFamily: theme.fonts.mono,

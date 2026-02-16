@@ -11,7 +11,7 @@ import {
   Text,
   View
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { ApiError } from '../../src/api';
 import { trackEvent } from '../../src/analytics';
 import { AppSurface } from '../../src/components/AppSurface';
@@ -22,7 +22,7 @@ import { usePolling } from '../../src/hooks/usePolling';
 import { mapErrorMessage } from '../../src/copy';
 import { WalletHeader } from '../../src/components/WalletHeader';
 import { useSession } from '../../src/session';
-import { theme, shadows } from '../../src/theme';
+import { theme } from '../../src/theme';
 import { hapticLight, hapticSelection } from '../../src/haptics';
 import type { MarketListItem } from '../../src/types';
 import { AnimatedPressable, FadeInView, animateLayout } from '../../src/animations';
@@ -36,24 +36,6 @@ const sortChoices = [
 
 type SortValue = (typeof sortChoices)[number]['value'];
 
-const CHIP_COLORS = [
-  { bg: theme.colors.chipBlue, border: theme.colors.chipBlueBorder, text: theme.colors.chipBlueText },
-  { bg: theme.colors.chipPink, border: theme.colors.chipPinkBorder, text: theme.colors.chipPinkText },
-  { bg: theme.colors.chipGreen, border: theme.colors.chipGreenBorder, text: theme.colors.chipGreenText },
-  { bg: theme.colors.chipOrange, border: theme.colors.chipOrangeBorder, text: theme.colors.chipOrangeText },
-  { bg: theme.colors.chipPurple, border: theme.colors.chipPurpleBorder, text: theme.colors.chipPurpleText }
-];
-
-const CATEGORY_ICONS: Record<string, { letter: string; bg: string }> = {
-  'トップ': { letter: 'ト', bg: '#607D8B' },
-  'スポーツ': { letter: 'ス', bg: '#4CAF50' },
-  '政治': { letter: '政', bg: '#9C27B0' },
-  '経済': { letter: '経', bg: '#2196F3' },
-  '文化': { letter: '文', bg: '#FF9800' },
-  '天気': { letter: '天', bg: '#00ACC1' },
-  '気候': { letter: '気', bg: '#546E7A' }
-};
-
 const CATEGORY_LABELS: Record<string, string> = {
   all: 'すべて',
   top: 'トップ',
@@ -65,17 +47,41 @@ const CATEGORY_LABELS: Record<string, string> = {
   climate: '気候'
 };
 
+const OPTION_ACCENTS = [
+  { bg: 'rgba(52, 199, 89, 0.1)', accent: theme.colors.green },
+  { bg: 'rgba(0, 122, 255, 0.1)', accent: theme.colors.brand },
+  { bg: 'rgba(255, 149, 0, 0.1)', accent: theme.colors.orange },
+  { bg: 'rgba(175, 82, 222, 0.1)', accent: theme.colors.purpleLight },
+];
+
 function categoryLabel(category: string) {
   return CATEGORY_LABELS[category] ?? category;
 }
 
-function getCategoryIcon(category: string) {
-  const normalized = categoryLabel(category);
-  return CATEGORY_ICONS[normalized] ?? { letter: normalized.charAt(0), bg: theme.colors.gray600 };
+function getOptionAccent(index: number) {
+  return OPTION_ACCENTS[index % OPTION_ACCENTS.length];
 }
 
-function getChipColor(index: number) {
-  return CHIP_COLORS[index % CHIP_COLORS.length];
+function LiveBadge() {
+  const pulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 0.3, duration: 900, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 900, useNativeDriver: true }),
+      ])
+    );
+    animation.start();
+    return () => animation.stop();
+  }, []);
+
+  return (
+    <View style={styles.liveBadge}>
+      <Animated.View style={[styles.liveDot, { opacity: pulse }]} />
+      <Text style={styles.liveText}>LIVE</Text>
+    </View>
+  );
 }
 
 export default function HomeScreen() {
@@ -87,16 +93,12 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sortModalOpen, setSortModalOpen] = useState(false);
+  const [allCategories, setAllCategories] = useState<string[]>(['all']);
 
   const fade = useRef(new Animated.Value(0)).current;
   const scrollRef = useRef<ScrollView>(null);
 
-  const categories = useMemo(() => {
-    const values = ['all', ...new Set(markets.map((market) => market.category))];
-    return values;
-  }, [markets]);
-
-  async function loadHome() {
+  const loadHome = useCallback(async () => {
     if (!session) {
       return;
     }
@@ -108,6 +110,9 @@ export default function HomeScreen() {
         refreshMe()
       ]);
       setMarkets(marketResponse.items);
+      if (category === 'all') {
+        setAllCategories(['all', ...new Set(marketResponse.items.map((m: MarketListItem) => m.category))]);
+      }
       Animated.timing(fade, {
         toValue: 1,
         duration: 350,
@@ -122,7 +127,7 @@ export default function HomeScreen() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [api, category, fade, refreshMe, session, sort]);
 
   useFocusEffect(
     useCallback(() => {
@@ -148,7 +153,7 @@ export default function HomeScreen() {
     setLoading(true);
     fade.setValue(0);
     void loadHome();
-  }, [category, sort]);
+  }, [fade, loadHome]);
 
   usePolling(() => {
     void loadHome();
@@ -165,23 +170,6 @@ export default function HomeScreen() {
         },
         session.accessToken,
         'tap_retry_home_feed',
-        'home'
-      );
-    }
-    void loadHome();
-  }
-
-  function handleRefresh() {
-    if (session) {
-      void trackEvent(
-        api,
-        {
-          sessionId,
-          authState: 'authenticated',
-          userId: session.userId
-        },
-        session.accessToken,
-        'tap_refresh_home',
         'home'
       );
     }
@@ -219,24 +207,26 @@ export default function HomeScreen() {
     return null;
   }
 
-  const heroMarket = markets[0] ?? null;
-
   return (
     <AppSurface onRefresh={loadHome} scrollRef={scrollRef}>
       <WalletHeader
         points={me?.balances.points ?? null}
-        onRefresh={handleRefresh}
-        onNotification={() => {}}
-        onSearch={() => {}}
-        onHelp={() => {}}
+        onNotification={() => { hapticSelection(); router.push('/notifications'); }}
+        notificationCount={3}
       />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryTabs}>
-        {categories.map((item) => (
+      {/* Category pills */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.categoryRowContent}
+        style={styles.categoryRow}
+      >
+        {allCategories.map((item) => (
           <AnimatedPressable
             key={item}
             scaleValue={0.94}
-            style={[styles.catTab, category === item ? styles.catTabActive : null]}
+            style={[styles.categoryPill, category === item && styles.categoryPillActive]}
             accessibilityRole="tab"
             accessibilityLabel={categoryLabel(item)}
             onPress={() => {
@@ -245,11 +235,7 @@ export default function HomeScreen() {
               setCategory(item);
               trackEvent(
                 api,
-                {
-                  sessionId,
-                  authState: 'authenticated',
-                  userId: session.userId
-                },
+                { sessionId, authState: 'authenticated', userId: session.userId },
                 session.accessToken,
                 'navigation_filter_change',
                 'home',
@@ -257,68 +243,30 @@ export default function HomeScreen() {
               );
             }}
           >
-            <Text style={[styles.catTabText, category === item ? styles.catTabTextActive : null]}>
+            <Text style={[styles.categoryPillText, category === item && styles.categoryPillTextActive]}>
               {categoryLabel(item)}
             </Text>
-            {category === item ? <View style={styles.catTabIndicator} /> : null}
           </AnimatedPressable>
         ))}
       </ScrollView>
 
+      <View style={styles.divider} />
+
       {loading ? <LoadingCards count={3} /> : null}
 
-      {!loading && error ? <StatePanel title="読み込み失敗" body={error} tone="error" actionLabel="再試行" onAction={handleRetry} /> : null}
+      {!loading && error ? (
+        <StatePanel title="読み込み失敗" body={error} tone="error" actionLabel="再試行" onAction={handleRetry} />
+      ) : null}
 
       {!loading && !error && markets.length === 0 ? (
         <StatePanel title="マーケットがありません" body="公開中マーケットはありません。カテゴリか並び順を変更して再読み込みしてください。" />
       ) : null}
 
-      {!loading && !error ? (
+      {!loading && !error && markets.length > 0 ? (
         <Animated.View style={{ opacity: fade }}>
-          {heroMarket ? (
-            <AnimatedPressable
-              onPress={() => {
-                trackEvent(api, { sessionId, authState: 'authenticated', userId: session.userId }, session.accessToken, 'tap_market_card', 'home', { market_id: heroMarket.id });
-                router.push(`/market/${heroMarket.id}`);
-              }}
-            >
-              <LinearGradient
-                colors={['rgba(20,20,40,0.85)', 'rgba(30,30,60,0.9)']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.heroCarousel}
-              >
-                <Text style={styles.heroTitle}>{heroMarket.title}</Text>
-                <View style={styles.heroBar}>
-                  <View style={styles.heroBarLabel}>
-                    <Text style={styles.heroBarLabelText}>
-                      {heroMarket.options[0]?.label} {heroMarket.options[0]?.price_points_per_share}%
-                    </Text>
-                  </View>
-                  <View style={styles.heroBarFill}>
-                    <View style={[styles.heroBarFillInner, { width: `${heroMarket.options[0]?.price_points_per_share ?? 50}%` }]} />
-                  </View>
-                </View>
-                <View style={styles.heroMeta}>
-                  <Text style={styles.heroMetaText}>{heroMarket.participants}人参加</Text>
-                  <Text style={styles.heroMetaDivider}>|</Text>
-                  <Text style={styles.heroMetaText}>{heroMarket.comments_count}件</Text>
-                  <Text style={styles.heroMetaDivider}>|</Text>
-                  <Text style={styles.heroMetaText}>{formatJst(heroMarket.close_at)}</Text>
-                </View>
-                <LinearGradient
-                  colors={[theme.colors.brand, theme.colors.brandDark]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.heroPredictBtn}
-                >
-                  <Text style={styles.heroPredictBtnText}>予想する</Text>
-                </LinearGradient>
-              </LinearGradient>
-            </AnimatedPressable>
-          ) : null}
-
-          <View style={styles.sortRow}>
+          {/* Feed header */}
+          <View style={styles.feedHeader}>
+            <Text style={styles.feedCount}>{markets.length}件のマーケット</Text>
             <AnimatedPressable
               style={styles.sortBtn}
               onPress={openSortPicker}
@@ -328,70 +276,63 @@ export default function HomeScreen() {
               <Text style={styles.sortBtnText}>
                 {sortChoices.find((c) => c.value === sort)?.label ?? 'おすすめ順'}
               </Text>
-              <View style={styles.sortChevron} />
+              <Ionicons name="chevron-down" size={14} color={theme.colors.muted} />
             </AnimatedPressable>
           </View>
 
-          {markets.slice(heroMarket ? 1 : 0).map((market, index) => {
-            const catIcon = getCategoryIcon(market.category);
+          {/* Market cards */}
+          {markets.map((market, index) => {
             return (
               <FadeInView key={`fade-${market.id}`} delay={index * 50}>
-              <AnimatedPressable
-                key={market.id}
-                scaleValue={0.985}
-                style={styles.feedCard}
-                testID={`home-market-${index}`}
-                onPress={() => {
-                  trackEvent(
-                    api,
-                    { sessionId, authState: 'authenticated', userId: session.userId },
-                    session.accessToken,
-                    'tap_market_card',
-                    'home',
-                    { market_id: market.id }
-                  );
-                  router.push(`/market/${market.id}`);
-                }}
-              >
-                <View style={styles.feedCardHeader}>
-                  <View style={[styles.feedCardIcon, { backgroundColor: catIcon.bg + '18' }]}>
-                    <Text style={[styles.feedCardIconText, { color: catIcon.bg }]}>{catIcon.letter}</Text>
-                  </View>
-                  <Text style={styles.feedCardTitle} numberOfLines={2}>{market.title}</Text>
-                  <View style={styles.feedCardGauge}>
-                    <Text style={styles.gaugeText}>{market.options[0]?.price_points_per_share ?? '-'}%</Text>
-                    <Text style={styles.gaugeLabel}>{market.options[0]?.label ?? ''}</Text>
-                  </View>
-                </View>
-
-                <View style={styles.optionChips}>
-                  {market.options.slice(0, 4).map((option, optIdx) => {
-                    const color = getChipColor(optIdx);
-                    return (
-                      <View
-                        key={option.option_id}
-                        style={[styles.optionChip, { backgroundColor: color.bg, borderColor: color.border }]}
-                      >
-                        <Text style={[styles.optionChipText, { color: color.text }]} numberOfLines={1}>
-                          {option.label}
-                        </Text>
-                      </View>
+                <AnimatedPressable
+                  scaleValue={0.985}
+                  style={styles.marketCard}
+                  testID={`home-market-${index}`}
+                  onPress={() => {
+                    trackEvent(
+                      api,
+                      { sessionId, authState: 'authenticated', userId: session.userId },
+                      session.accessToken,
+                      'tap_market_card',
+                      'home',
+                      { market_id: market.id }
                     );
-                  })}
-                </View>
-
-                <View style={styles.feedMeta}>
-                  <Text style={styles.feedMetaText}>{market.participants}人参加</Text>
-                  <View style={styles.metaDot} />
-                  <Text style={styles.feedMetaText}>{market.comments_count}件</Text>
-                  <View style={styles.metaDot} />
-                  <Text style={styles.feedMetaText}>{formatJst(market.close_at)}</Text>
-                  <View style={styles.feedSource}>
-                    <View style={styles.feedSourceAvatar} />
-                    <Text style={styles.feedMetaText}>{market.source_label}</Text>
+                    router.push(`/market/${market.id}`);
+                  }}
+                >
+                  {/* Card header */}
+                  <View style={styles.cardHeader}>
+                    {market.status === 'trading' && <LiveBadge />}
+                    <Text style={styles.cardTitle} numberOfLines={2}>{market.title}</Text>
                   </View>
-                </View>
-              </AnimatedPressable>
+
+                  {/* Option probability buttons */}
+                  <View style={styles.optionGrid}>
+                    {market.options.slice(0, 4).map((option, optIdx) => {
+                      const accent = getOptionAccent(optIdx);
+                      return (
+                        <View
+                          key={option.option_id}
+                          style={[styles.optionBtn, { backgroundColor: accent.bg }]}
+                        >
+                          <Text style={styles.optionBtnLabel} numberOfLines={1}>
+                            {option.label}
+                          </Text>
+                          <Text style={[styles.optionBtnPercent, { color: accent.accent }]}>
+                            {option.price_points_per_share}%
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+
+                  {/* Card metadata */}
+                  <View style={styles.cardMeta}>
+                    <Text style={styles.metaVolume}>{market.participants.toLocaleString()}人参加</Text>
+                    <View style={styles.metaSpacer} />
+                    <Text style={styles.metaDeadline}>{formatJst(market.close_at)}</Text>
+                  </View>
+                </AnimatedPressable>
               </FadeInView>
             );
           })}
@@ -422,223 +363,151 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  categoryTabs: {
-    marginBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.lineFaint
+  /* ─── Category Pills ─── */
+  categoryRow: {
+    marginBottom: 12,
   },
-  catTab: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    position: 'relative'
-  },
-  catTabActive: {},
-  catTabText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: theme.colors.gray400
-  },
-  catTabTextActive: {
-    color: theme.colors.brand,
-    fontWeight: '700'
-  },
-  catTabIndicator: {
-    position: 'absolute',
-    bottom: 0,
-    left: 16,
-    right: 16,
-    height: 3,
-    backgroundColor: theme.colors.brand,
-    borderRadius: 2
-  },
-  heroCarousel: {
-    marginVertical: 12,
-    borderRadius: theme.radius.lg,
-    overflow: 'hidden',
-    padding: 20,
-    minHeight: 180,
-    justifyContent: 'flex-end'
-  },
-  heroTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: theme.colors.onBrand,
-    marginBottom: 8,
-    lineHeight: 25
-  },
-  heroBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  categoryRowContent: {
     gap: 8,
-    marginBottom: 12
   },
-  heroBarLabel: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 4
+  categoryPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.bgSecondary,
   },
-  heroBarLabelText: {
-    fontSize: 11,
-    color: theme.colors.onBrand
-  },
-  heroBarFill: {
-    flex: 1,
-    height: 6,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 3,
-    overflow: 'hidden'
-  },
-  heroBarFillInner: {
-    height: '100%',
+  categoryPillActive: {
     backgroundColor: theme.colors.brand,
-    borderRadius: 3
   },
-  heroMeta: {
+  categoryPillText: {
+    ...theme.typography.labelMd,
+    color: theme.colors.inkSecondary,
+  },
+  categoryPillTextActive: {
+    color: theme.colors.onBrand,
+  },
+
+  /* ─── Divider ─── */
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: theme.colors.lineFaint,
+    marginBottom: 12,
+  },
+
+  /* ─── Feed Header ─── */
+  feedHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 12
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    paddingTop: 4,
   },
-  heroMetaText: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.7)'
+  feedCount: {
+    ...theme.typography.captionLg,
+    color: theme.colors.muted,
   },
-  heroMetaDivider: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.3)'
-  },
-  heroPredictBtn: {
-    alignSelf: 'flex-end',
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    borderRadius: theme.radius.pill
-  },
-  heroPredictBtnText: {
-    color: theme.colors.onBrand,
-    fontSize: 14,
-    fontWeight: '600'
-  },
-  sortRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    paddingVertical: 8
-  },
+
+  /* ─── Sort Button ─── */
   sortBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
+    gap: 4,
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    backgroundColor: theme.colors.gray100,
-    borderRadius: theme.radius.sm
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.bgSecondary,
   },
   sortBtnText: {
-    fontSize: 12,
-    color: theme.colors.gray600
+    ...theme.typography.captionLg,
+    color: theme.colors.inkSecondary,
   },
-  sortChevron: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 4,
-    borderRightWidth: 4,
-    borderTopWidth: 5,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: theme.colors.muted
-  },
-  feedCard: {
-    marginBottom: 10,
+
+  /* ─── Market Card ─── */
+  marketCard: {
     backgroundColor: theme.colors.bgElevated,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.lg,
     padding: 16,
-    ...shadows.card
+    marginBottom: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.line,
   },
-  feedCardHeader: {
+
+  /* ─── Card Header ─── */
+  cardHeader: {
+    gap: 4,
+    marginBottom: 14,
+  },
+  cardTitle: {
+    ...theme.typography.labelLg,
+    color: theme.colors.ink,
+  },
+
+  /* ─── LIVE Badge ─── */
+  liveBadge: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    marginBottom: 12
-  },
-  feedCardIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
     alignItems: 'center',
-    justifyContent: 'center'
+    gap: 4,
+    alignSelf: 'flex-start',
   },
-  feedCardIconText: {
-    fontSize: 16,
-    fontWeight: '700'
+  liveDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: theme.colors.green,
   },
-  feedCardTitle: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    lineHeight: 21,
-    color: theme.colors.ink
+  liveText: {
+    ...theme.typography.overline,
+    color: theme.colors.green,
   },
-  feedCardGauge: {
-    width: 52,
-    height: 52,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  gaugeText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: theme.colors.brand
-  },
-  gaugeLabel: {
-    fontSize: 8,
-    color: theme.colors.muted
-  },
-  optionChips: {
+
+  /* ─── Option Grid ─── */
+  optionGrid: {
     flexDirection: 'row',
-    gap: 8,
     flexWrap: 'wrap',
-    marginBottom: 12
+    gap: 8,
+    marginBottom: 14,
   },
-  optionChip: {
-    flex: 1,
-    minWidth: 0,
+  optionBtn: {
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: '46%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: theme.radius.sm,
-    borderWidth: 2,
-    alignItems: 'center'
   },
-  optionChipText: {
-    fontSize: 13,
-    fontWeight: '600'
+  optionBtnLabel: {
+    ...theme.typography.labelSm,
+    color: theme.colors.ink,
+    flex: 1,
+    marginRight: 8,
   },
-  feedMeta: {
+  optionBtnPercent: {
+    ...theme.typography.labelMd,
+  },
+
+  /* ─── Card Metadata ─── */
+  cardMeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6
+    gap: 6,
   },
-  feedMetaText: {
-    fontSize: 11,
-    color: theme.colors.muted
+  metaVolume: {
+    ...theme.typography.captionLg,
+    color: theme.colors.inkSecondary,
+    fontWeight: '600',
   },
-  metaDot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: theme.colors.gray300
+  metaSpacer: {
+    flex: 1,
   },
-  feedSource: {
-    marginLeft: 'auto',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4
+  metaDeadline: {
+    ...theme.typography.captionLg,
+    color: theme.colors.muted,
   },
-  feedSourceAvatar: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: theme.colors.line
-  },
+
+  /* ─── Sort Modal (Android) ─── */
   sortModalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.3)',
@@ -652,8 +521,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   sortModalTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...theme.typography.headingSm,
     color: theme.colors.ink,
     marginBottom: 16,
     textAlign: 'center',
@@ -667,7 +535,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.brandLight,
   },
   sortModalItemText: {
-    fontSize: 15,
+    ...theme.typography.bodyMd,
     color: theme.colors.ink,
   },
   sortModalItemTextActive: {

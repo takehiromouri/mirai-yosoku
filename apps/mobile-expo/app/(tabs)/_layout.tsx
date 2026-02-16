@@ -2,11 +2,12 @@ import { Redirect, Tabs } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { trackEvent } from '../../src/analytics';
+import { hapticSelection } from '../../src/haptics';
 import { useSession } from '../../src/session';
 import { theme } from '../../src/theme';
 
-const ACTIVE = theme.colors.blue;
-const INACTIVE = '#94A3B8';
+const ACTIVE = theme.colors.tabActive;
+const INACTIVE = theme.colors.tabInactive;
 
 function IconHome({ focused }: { focused: boolean }) {
   const c = focused ? ACTIVE : INACTIVE;
@@ -70,10 +71,10 @@ function TabIcon({ focused, icon, label }: { focused: boolean; icon: React.React
         friction: 15,
       }),
     ]).start();
-  }, [focused]);
+  }, [focused, opacity, scale]);
 
   return (
-    <View style={styles.tabItem}>
+    <View style={styles.tabItem} accessibilityLabel={label}>
       <Animated.View style={[styles.tabIconPill, focused && styles.tabIconPillActive, { transform: [{ scale }], opacity }]}>
         {icon}
       </Animated.View>
@@ -93,6 +94,7 @@ export default function TabsLayout() {
   const activeSession = session;
 
   function trackTabChange(tab: string) {
+    hapticSelection();
     trackEvent(
       api,
       {
@@ -114,12 +116,12 @@ export default function TabsLayout() {
         tabBarActiveTintColor: ACTIVE,
         tabBarInactiveTintColor: INACTIVE,
         tabBarStyle: {
-          backgroundColor: '#fff',
+          backgroundColor: theme.colors.tabBarBg,
           borderTopWidth: 0,
           height: 88,
           paddingTop: 14,
           paddingBottom: 24,
-          shadowColor: '#1a1a2e',
+          shadowColor: theme.colors.tabBarShadow,
           shadowOpacity: 0.08,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: -4 },
@@ -286,7 +288,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   tabIconPillActive: {
-    backgroundColor: '#EBF3FF'
+    backgroundColor: theme.colors.tabPillActive
   },
   tabLabel: {
     fontSize: 10,

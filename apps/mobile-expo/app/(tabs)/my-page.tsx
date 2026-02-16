@@ -10,8 +10,9 @@ import { LoadingCards } from '../../src/components/LoadingCards';
 import { StatePanel } from '../../src/components/StatePanel';
 import { WalletHeader } from '../../src/components/WalletHeader';
 import { mapErrorMessage } from '../../src/copy';
+import { hapticSelection } from '../../src/haptics';
 import { useSession } from '../../src/session';
-import { theme, shadows } from '../../src/theme';
+import { theme, shadows, typography } from '../../src/theme';
 import { AnimatedPressable, FadeInView } from '../../src/animations';
 
 type SettingItem = {
@@ -275,9 +276,8 @@ export default function MyPageScreen() {
     <AppSurface scrollRef={scrollRef} contentContainerStyle={{ backgroundColor: theme.colors.gray50 }} onRefresh={() => loadMyPage(false)}>
       <WalletHeader
         points={me?.balances.points ?? null}
-        onRefresh={() => void handleRefresh()}
-        onHelp={() => {}}
-        onNotification={() => {}}
+        onNotification={() => { hapticSelection(); router.push('/notifications'); }}
+        notificationCount={3}
       />
 
       {loading ? <LoadingCards count={3} /> : null}
@@ -382,7 +382,7 @@ export default function MyPageScreen() {
           {/* Referral Banner */}
           <FadeInView delay={160}>
           <LinearGradient
-            colors={['#FF6F00', '#FF9800', '#FFB74D']}
+            colors={[theme.colors.orangeDeep, theme.colors.orangeMid, theme.colors.orangePale]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.referralBanner}
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     marginBottom: 12
   },
   rankCardHeader: {
-    fontSize: 20,
+    ...typography.headingLg,
     fontWeight: '800',
     fontStyle: 'italic',
     color: theme.colors.onBrand,
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
     marginBottom: 4
   },
   rankCardSub: {
-    fontSize: 11,
+    ...typography.captionMd,
     color: theme.colors.onBrand,
     opacity: 0.7
   },
@@ -530,18 +530,18 @@ const styles = StyleSheet.create({
     flex: 1
   },
   rankStatLabel: {
-    fontSize: 10,
+    ...typography.captionSm,
     color: theme.colors.onBrand,
     opacity: 0.8,
     marginBottom: 4
   },
   rankStatValue: {
-    fontSize: 28,
+    ...typography.displayMd,
     fontWeight: '700',
     color: theme.colors.onBrand
   },
   rankStatUnit: {
-    fontSize: 12,
+    ...typography.captionLg,
     opacity: 0.8
   },
   rankAvatar: {
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     borderRadius: 28
   },
   rankAvatarText: {
-    fontSize: 24,
+    ...typography.displaySm,
     fontWeight: '600',
     color: theme.colors.pointGoldDark
   },
@@ -574,8 +574,7 @@ const styles = StyleSheet.create({
   },
   rankName: {
     textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.labelMd,
     color: theme.colors.onBrand
   },
   rankCardActions: {
@@ -591,7 +590,7 @@ const styles = StyleSheet.create({
   },
   rankCardBtnText: {
     color: theme.colors.onBrand,
-    fontSize: 12,
+    ...typography.captionLg,
     fontWeight: '600'
   },
   itemsSection: {
@@ -602,8 +601,7 @@ const styles = StyleSheet.create({
     ...shadows.card
   },
   itemsTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...typography.headingSm,
     color: theme.colors.ink,
     marginBottom: 12
   },
@@ -624,18 +622,17 @@ const styles = StyleSheet.create({
   },
   itemIconText: {
     color: theme.colors.onBrand,
-    fontSize: 12,
+    ...typography.captionLg,
     fontWeight: '700'
   },
   itemLabel: {
     flex: 1,
-    fontSize: 15,
+    ...typography.bodyMd,
     fontWeight: '500',
     color: theme.colors.ink
   },
   itemValue: {
-    fontSize: 18,
-    fontWeight: '700',
+    ...typography.headingMd,
     marginRight: 12
   },
   itemActionBtn: {
@@ -648,7 +645,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.orangeLight
   },
   itemExchangeBtnText: {
-    fontSize: 12,
+    ...typography.captionLg,
     fontWeight: '600',
     color: theme.colors.orange
   },
@@ -668,20 +665,20 @@ const styles = StyleSheet.create({
     overflow: 'hidden'
   },
   referralTitle: {
-    fontSize: 12,
+    ...typography.captionLg,
     fontWeight: '600',
     color: theme.colors.onBrand,
     opacity: 0.9,
     marginBottom: 4
   },
   referralBig: {
-    fontSize: 28,
-    fontWeight: '800',
+    ...typography.displayMd,
     color: theme.colors.onBrand,
     marginBottom: 4
   },
   referralSub: {
-    fontSize: 13,
+    ...typography.labelSm,
+    fontWeight: '400',
     color: theme.colors.onBrand,
     opacity: 0.9,
     marginBottom: 12
@@ -695,7 +692,7 @@ const styles = StyleSheet.create({
   },
   referralBtnText: {
     color: theme.colors.orange,
-    fontSize: 13,
+    ...typography.labelSm,
     fontWeight: '700'
   },
   sectionCard: {
@@ -707,8 +704,7 @@ const styles = StyleSheet.create({
     ...shadows.card
   },
   sectionCardHeader: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...typography.headingSm,
     color: theme.colors.ink,
     paddingVertical: 14,
     paddingBottom: 8
@@ -730,11 +726,11 @@ const styles = StyleSheet.create({
   },
   sectionCardLabel: {
     flex: 1,
-    fontSize: 15,
+    ...typography.bodyMd,
     color: theme.colors.ink
   },
   sectionCardArrow: {
-    fontSize: 14,
+    ...typography.bodySm,
     color: theme.colors.gray400
   },
   settingsSection: {
@@ -745,8 +741,7 @@ const styles = StyleSheet.create({
     ...shadows.card
   },
   settingsHeader: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...typography.headingSm,
     color: theme.colors.ink,
     paddingVertical: 14,
     paddingBottom: 8
@@ -768,16 +763,17 @@ const styles = StyleSheet.create({
   },
   settingsItemLabel: {
     flex: 1,
-    fontSize: 15,
+    ...typography.bodyMd,
     color: theme.colors.ink
   },
   settingsItemStatus: {
-    fontSize: 13,
+    ...typography.labelSm,
+    fontWeight: '400',
     marginRight: 4,
     color: theme.colors.muted
   },
   settingsItemArrow: {
-    fontSize: 14,
+    ...typography.bodySm,
     color: theme.colors.gray400
   },
   logoutBtn: {
@@ -791,7 +787,6 @@ const styles = StyleSheet.create({
   },
   logoutBtnText: {
     color: theme.colors.brand,
-    fontSize: 15,
-    fontWeight: '600'
+    ...typography.labelLg
   }
 });

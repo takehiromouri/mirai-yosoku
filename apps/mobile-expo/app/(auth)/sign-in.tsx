@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   View
@@ -14,7 +13,7 @@ import { AppSurface } from '../../src/components/AppSurface';
 import { StatePanel } from '../../src/components/StatePanel';
 import { mapErrorMessage } from '../../src/copy';
 import { useSession } from '../../src/session';
-import { theme } from '../../src/theme';
+import { theme, typography } from '../../src/theme';
 import type { Provider } from '../../src/types';
 import { AnimatedPressable, FadeInView } from '../../src/animations';
 
@@ -67,6 +66,7 @@ export default function SignInScreen() {
         { provider: selectedProvider }
       );
 
+      // TODO: replace stub ID with real OAuth provider user ID once social auth SDK is integrated
       const next = await signIn(selectedProvider, 'mobile-user-001');
       await trackEvent(
         api,
@@ -122,7 +122,7 @@ export default function SignInScreen() {
       <View style={styles.wrap}>
         <FadeInView delay={0} duration={600} translateY={20} style={styles.logoArea}>
           <LinearGradient
-            colors={[theme.colors.blue, theme.colors.blueDark]}
+            colors={[theme.colors.brand, theme.colors.brandDark]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.logoMark}
@@ -142,10 +142,12 @@ export default function SignInScreen() {
             style={styles.btnGoogle}
             onPress={() => void handleSignIn('google')}
             disabled={submitting}
+            accessibilityLabel="Googleでログイン"
+            accessibilityRole="button"
             testID="signIn-submit"
           >
             {submitting && provider === 'google' ? (
-              <ActivityIndicator color="#333" />
+              <ActivityIndicator color={theme.colors.ink} />
             ) : (
               <>
                 <Text style={styles.googleIcon}>G</Text>
@@ -158,9 +160,11 @@ export default function SignInScreen() {
             style={styles.btnApple}
             onPress={() => void handleSignIn('apple')}
             disabled={submitting}
+            accessibilityLabel="Appleでログイン"
+            accessibilityRole="button"
           >
             {submitting && provider === 'apple' ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={theme.colors.onBrand} />
             ) : (
               <>
                 <Text style={styles.appleIcon}></Text>
@@ -169,15 +173,14 @@ export default function SignInScreen() {
             )}
           </AnimatedPressable>
 
-          <AnimatedPressable style={styles.registerLink} onPress={() => void handleSignIn('google')}>
+          <AnimatedPressable
+            style={styles.registerLink}
+            onPress={() => void handleSignIn('google')}
+            accessibilityLabel="新規登録"
+            accessibilityRole="button"
+          >
             <Text style={styles.registerLinkText}>新規登録はこちら</Text>
           </AnimatedPressable>
-
-          <Text style={styles.terms}>
-            ログインすることで、利用規約とプライバシーポリシーに{'\n'}同意したものとみなされます。
-          </Text>
-
-          <Text style={styles.company}>マセンティック</Text>
 
           {error ? (
             <StatePanel
@@ -188,6 +191,10 @@ export default function SignInScreen() {
               tone="error"
             />
           ) : null}
+
+          <Text style={styles.terms}>
+            ログインすることで、利用規約とプライバシーポリシーに{'\n'}同意したものとみなされます。
+          </Text>
         </FadeInView>
       </View>
     </AppSurface>
@@ -198,9 +205,9 @@ const styles = StyleSheet.create({
   wrap: {
     flex: 1,
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 32,
     paddingTop: 80,
-    paddingBottom: 40
+    paddingBottom: 48
   },
   logoArea: {
     flex: 1,
@@ -208,9 +215,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   logoMark: {
-    width: 100,
-    height: 100,
-    borderRadius: 28,
+    width: 88,
+    height: 88,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20
@@ -220,99 +227,90 @@ const styles = StyleSheet.create({
     gap: 5
   },
   logoBar: {
-    width: 36,
-    height: 5,
+    width: 32,
+    height: 4.5,
     borderRadius: 3,
     backgroundColor: 'rgba(255,255,255,0.9)'
   },
   logoBarShort: {
-    width: 24,
-    height: 5,
+    width: 22,
+    height: 4.5,
     borderRadius: 3,
     backgroundColor: 'rgba(255,255,255,0.6)'
   },
   logoDot: {
-    width: 8,
-    height: 8,
+    width: 7,
+    height: 7,
     borderRadius: 4,
     backgroundColor: 'rgba(255,255,255,0.9)'
   },
   logoText: {
-    fontSize: 28,
-    fontWeight: '800',
+    ...typography.displayMd,
     color: theme.colors.ink,
     letterSpacing: 3
   },
   logoSub: {
-    fontSize: 13,
-    color: '#999',
-    marginTop: 4
+    ...typography.labelSm,
+    color: theme.colors.muted,
+    fontWeight: '400',
+    marginTop: 6
   },
   buttonsArea: {
-    gap: 16,
-    alignItems: 'center'
+    gap: 12,
+    alignItems: 'stretch'
   },
   btnGoogle: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
+    gap: 10,
     width: '100%',
-    paddingVertical: 16,
-    borderRadius: 28,
-    borderWidth: 1.5,
-    borderColor: '#E0E0E0',
-    backgroundColor: '#fff'
+    height: 52,
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
+    borderColor: theme.colors.line,
+    backgroundColor: theme.colors.bgElevated
   },
   googleIcon: {
-    fontSize: 18,
-    fontWeight: '700',
+    ...typography.headingMd,
     color: '#4285F4'
   },
   btnGoogleText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#333'
+    ...typography.labelLg,
+    color: theme.colors.ink
   },
   btnApple: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
+    gap: 10,
     width: '100%',
-    paddingVertical: 16,
-    borderRadius: 28,
+    height: 52,
+    borderRadius: theme.radius.pill,
     backgroundColor: '#111'
   },
   appleIcon: {
     fontSize: 18,
-    color: '#fff'
+    color: theme.colors.onBrand
   },
   btnAppleText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#fff'
+    ...typography.labelLg,
+    color: theme.colors.onBrand
   },
   registerLink: {
-    marginTop: 4
+    marginTop: 4,
+    paddingVertical: 8,
+    alignSelf: 'center'
   },
   registerLinkText: {
-    color: theme.colors.blue,
-    fontSize: 14,
-    fontWeight: '600',
-    textDecorationLine: 'underline'
+    ...typography.labelMd,
+    color: theme.colors.brand
   },
   terms: {
-    fontSize: 11,
-    color: '#999',
+    ...typography.captionMd,
+    color: theme.colors.muted,
     textAlign: 'center',
-    lineHeight: 18
-  },
-  company: {
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 2,
-    marginTop: 16,
-    color: '#111'
+    lineHeight: 18,
+    marginTop: 8
   }
 });

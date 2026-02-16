@@ -5,7 +5,6 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -19,7 +18,7 @@ import { StatePanel } from '../../src/components/StatePanel';
 import { grantCopyByCode, mapErrorMessage } from '../../src/copy';
 import { ageFromBirthDate } from '../../src/format';
 import { useSession } from '../../src/session';
-import { theme } from '../../src/theme';
+import { theme, typography } from '../../src/theme';
 import { AnimatedPressable, animateLayout } from '../../src/animations';
 
 const TOTAL_STEPS = 4;
@@ -240,7 +239,7 @@ export default function OnboardingScreen() {
         <View style={styles.bonusScreen}>
           <View style={styles.completionIcon}>
             <LinearGradient
-              colors={[theme.colors.green, '#2E7D32']}
+              colors={[theme.colors.green, theme.colors.greenDark]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.completionIconGradient}
@@ -285,7 +284,7 @@ export default function OnboardingScreen() {
               testID="onboarding-skip-phone"
             >
               <LinearGradient
-                colors={[theme.colors.orange, '#FF6D00']}
+                colors={[theme.colors.orange, theme.colors.orangeDark]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.btnBonusClaim}
@@ -437,13 +436,13 @@ export default function OnboardingScreen() {
           testID="onboarding-submit"
         >
           <LinearGradient
-            colors={[theme.colors.blue, theme.colors.blueDark]}
+            colors={[theme.colors.brand, theme.colors.brandDark]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[styles.btnNext, submitting ? styles.btnNextDisabled : null]}
           >
             {submitting ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={theme.colors.onBrand} />
             ) : (
               <Text style={styles.btnNextText}>
                 {step === TOTAL_STEPS ? 'オンボーディングを完了' : '次へ'}
@@ -488,7 +487,7 @@ const styles = StyleSheet.create({
   },
   backBtnText: {
     fontSize: 28,
-    color: '#333'
+    color: theme.colors.ink
   },
   backBtnSpacer: {
     height: 36
@@ -504,14 +503,14 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#E0E0E0'
+    backgroundColor: theme.colors.line
   },
   dotDone: {
-    backgroundColor: theme.colors.blue,
+    backgroundColor: theme.colors.brand,
     width: 8
   },
   dotCurrent: {
-    backgroundColor: theme.colors.blue,
+    backgroundColor: theme.colors.brand,
     width: 20
   },
   spacer: {
@@ -521,26 +520,25 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   stepTitle: {
-    fontSize: 24,
-    fontWeight: '700',
+    ...typography.displaySm,
     textAlign: 'center',
     marginBottom: 16,
     color: theme.colors.ink
   },
   stepSubtitle: {
-    fontSize: 14,
-    color: '#999',
+    ...typography.bodySm,
+    color: theme.colors.muted,
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 22
   },
   onboardInput: {
+    ...typography.bodyLg,
     width: '100%',
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderRadius: 12,
     backgroundColor: theme.colors.gray100,
-    fontSize: 16,
     textAlign: 'center',
     marginBottom: 16,
     color: theme.colors.ink
@@ -555,7 +553,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#E8EDF3',
+    backgroundColor: theme.colors.bgSecondary,
     alignItems: 'center',
     justifyContent: 'center'
   },
@@ -563,7 +561,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#C5CDD8',
+    backgroundColor: theme.colors.gray400,
     marginBottom: 2
   },
   avatarBody: {
@@ -571,18 +569,18 @@ const styles = StyleSheet.create({
     height: 14,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    backgroundColor: '#C5CDD8'
+    backgroundColor: theme.colors.gray400
   },
   avatarChangeBtn: {
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: theme.colors.blue
+    borderColor: theme.colors.brand
   },
   avatarChangeBtnText: {
-    color: theme.colors.blue,
-    fontSize: 13
+    ...typography.labelSm,
+    color: theme.colors.brand
   },
   genderOptions: {
     flexDirection: 'row',
@@ -594,22 +592,22 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#E0E0E0'
+    borderColor: theme.colors.line
   },
   genderBtnSelected: {
-    borderColor: theme.colors.blue,
-    backgroundColor: theme.colors.blueLight
+    borderColor: theme.colors.brand,
+    backgroundColor: theme.colors.brandLight
   },
   genderBtnText: {
-    fontSize: 16,
-    color: '#555'
+    ...typography.bodyLg,
+    color: theme.colors.gray600
   },
   genderBtnTextSelected: {
-    color: theme.colors.blue
+    color: theme.colors.brand
   },
   note: {
-    fontSize: 12,
-    color: '#bbb',
+    ...typography.captionLg,
+    color: theme.colors.gray400,
     textAlign: 'center',
     marginTop: 8
   },
@@ -624,9 +622,9 @@ const styles = StyleSheet.create({
     opacity: 0.6
   },
   btnNextText: {
-    color: '#fff',
-    fontSize: 17,
-    fontWeight: '600'
+    ...typography.labelLg,
+    color: theme.colors.onBrand,
+    fontSize: 17
   },
   btnSkip: {
     width: '100%',
@@ -634,8 +632,8 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   btnSkipText: {
-    color: '#aaa',
-    fontSize: 14
+    ...typography.bodySm,
+    color: theme.colors.muted
   },
   bonusScreen: {
     flex: 1,
@@ -665,7 +663,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     transform: [{ rotate: '45deg' }]
   },
   checkmarkLong: {
@@ -675,18 +673,18 @@ const styles = StyleSheet.create({
     width: 18,
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     transform: [{ rotate: '-45deg' }]
   },
   bonusTitle: {
+    ...typography.displaySm,
     fontSize: 22,
-    fontWeight: '700',
     marginBottom: 8,
     color: theme.colors.ink
   },
   bonusSub: {
-    fontSize: 14,
-    color: '#999',
+    ...typography.bodySm,
+    color: theme.colors.muted,
     marginBottom: 32
   },
   bonusPointDisplay: {
@@ -703,9 +701,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   bonusPointIconText: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: '700'
+    ...typography.headingLg,
+    color: theme.colors.onBrand
   },
   bonusPointAmount: {
     fontSize: 48,
@@ -723,22 +720,22 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   btnBonusClaimText: {
-    color: '#fff',
-    fontSize: 17,
-    fontWeight: '600'
+    ...typography.labelLg,
+    color: theme.colors.onBrand,
+    fontSize: 17
   },
   doneButtonSecondary: {
     borderRadius: 30,
     borderWidth: 1,
     borderColor: theme.colors.line,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     paddingVertical: 14,
     alignItems: 'center'
   },
   doneButtonSecondaryLabel: {
+    ...typography.labelMd,
     color: theme.colors.inkSecondary,
-    fontWeight: '500',
-    fontSize: 14
+    fontWeight: '500'
   },
   blockOverlay: {
     flex: 1,
@@ -755,14 +752,14 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md
   },
   blockTitle: {
-    color: theme.colors.red,
-    fontWeight: '700',
-    fontSize: 16
+    ...typography.headingSm,
+    color: theme.colors.red
   },
   blockBody: {
+    ...typography.labelSm,
+    fontWeight: '400',
     color: theme.colors.inkSecondary,
-    lineHeight: 20,
-    fontSize: 13
+    lineHeight: 20
   },
   blockAction: {
     borderRadius: 12,
@@ -771,8 +768,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11
   },
   blockActionLabel: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 13
+    ...typography.labelSm,
+    color: theme.colors.onBrand
   }
 });

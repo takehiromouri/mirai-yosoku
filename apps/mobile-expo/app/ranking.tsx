@@ -1,14 +1,15 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { trackEvent } from '../src/analytics';
 import { AppSurface } from '../src/components/AppSurface';
 import { WalletHeader } from '../src/components/WalletHeader';
 import { useSession } from '../src/session';
-import { theme, shadows } from '../src/theme';
+import { theme, shadows, typography } from '../src/theme';
 import { AnimatedPressable, FadeInView, animateLayout } from '../src/animations';
+import { hapticSelection } from '../src/haptics';
 
 type Timeframe = 'daily' | 'weekly' | 'monthly';
 
@@ -39,6 +40,7 @@ export default function RankingScreen() {
   );
 
   function handleTimeframeChange(tf: Timeframe) {
+    hapticSelection();
     animateLayout();
     setTimeframe(tf);
     if (!session) {
@@ -63,7 +65,7 @@ export default function RankingScreen() {
       <WalletHeader points={me?.balances.points ?? null} />
 
       <View style={styles.topBar}>
-        <AnimatedPressable onPress={() => router.back()} hitSlop={8}>
+        <AnimatedPressable onPress={() => router.back()} hitSlop={8} accessibilityLabel="戻る" accessibilityRole="button">
           <Ionicons name="arrow-back" size={24} color={theme.colors.ink} />
         </AnimatedPressable>
         <Text style={styles.topBarTitle}>全体ランキング</Text>
@@ -88,7 +90,7 @@ export default function RankingScreen() {
       {me ? (
         <FadeInView delay={0}>
         <LinearGradient
-          colors={[theme.colors.blue, '#0D47A1']}
+          colors={[theme.colors.brand, theme.colors.brandDeep]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.myRankCard}
@@ -129,8 +131,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12
   },
   topBarTitle: {
-    fontSize: 18,
-    fontWeight: '700',
+    ...typography.headingMd,
     color: theme.colors.ink
   },
   tabRow: {
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: theme.colors.line
@@ -152,12 +153,11 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.ink
   },
   tabText: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.labelMd,
     color: theme.colors.muted
   },
   tabTextActive: {
-    color: '#fff'
+    color: theme.colors.onBrand
   },
   myRankCard: {
     borderRadius: 16,
@@ -166,8 +166,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden'
   },
   myRankLabel: {
-    fontSize: 12,
-    color: '#fff',
+    ...typography.captionLg,
+    color: theme.colors.onBrand,
     opacity: 0.8,
     marginBottom: 12
   },
@@ -180,40 +180,39 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FFE0B2',
+    backgroundColor: theme.colors.orangeLight,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.5)'
   },
   myRankAvatarText: {
-    fontSize: 20,
+    ...typography.headingLg,
     fontWeight: '600',
-    color: '#FF8F00'
+    color: theme.colors.pointGoldDark
   },
   myRankInfo: {
     flex: 1
   },
   myRankName: {
-    fontSize: 16,
+    ...typography.headingSm,
     fontWeight: '600',
-    color: '#fff',
+    color: theme.colors.onBrand,
     marginBottom: 4
   },
   myRankValue: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#fff'
+    ...typography.displaySm,
+    color: theme.colors.onBrand
   },
   placeholderCard: {
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.bgElevated,
     borderRadius: 16,
     padding: 40,
     alignItems: 'center',
     ...shadows.card
   },
   placeholderText: {
-    fontSize: 15,
+    ...typography.bodyMd,
     color: theme.colors.muted,
     textAlign: 'center'
   }

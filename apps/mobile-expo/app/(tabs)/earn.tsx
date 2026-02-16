@@ -1,15 +1,17 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { trackEvent } from '../../src/analytics';
 import { AppSurface } from '../../src/components/AppSurface';
 import { WalletHeader } from '../../src/components/WalletHeader';
+import { hapticSelection } from '../../src/haptics';
 import { useSession } from '../../src/session';
-import { theme } from '../../src/theme';
+import { theme, typography } from '../../src/theme';
 import { AnimatedPressable, FadeInView } from '../../src/animations';
 
 export default function EarnScreen() {
+  const router = useRouter();
   const { api, me, session, sessionId } = useSession();
   const scrollRef = useRef<ScrollView>(null);
 
@@ -41,8 +43,8 @@ export default function EarnScreen() {
     <AppSurface scrollRef={scrollRef}>
       <WalletHeader
         points={me?.balances.points ?? null}
-        onHelp={() => {}}
-        onNotification={() => {}}
+        onNotification={() => { hapticSelection(); router.push('/notifications'); }}
+        notificationCount={3}
       />
 
       <View style={styles.tabHeader}>
@@ -124,7 +126,7 @@ const styles = StyleSheet.create({
     marginBottom: -2
   },
   activeTabText: {
-    fontSize: 14,
+    ...typography.labelMd,
     fontWeight: '700',
     color: theme.colors.brand
   },
@@ -132,8 +134,7 @@ const styles = StyleSheet.create({
     flex: 1
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...typography.headingSm,
     color: theme.colors.ink,
     marginBottom: 12
   },
@@ -155,13 +156,12 @@ const styles = StyleSheet.create({
     flex: 1
   },
   missionName: {
-    fontSize: 15,
-    fontWeight: '600',
+    ...typography.labelLg,
     color: theme.colors.ink,
     marginBottom: 4
   },
   missionDesc: {
-    fontSize: 12,
+    ...typography.captionLg,
     color: theme.colors.muted
   },
   missionRight: {
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     fontWeight: '700'
   },
   rewardVal: {
-    fontSize: 15,
+    ...typography.labelLg,
     fontWeight: '700',
     color: theme.colors.ink
   },
@@ -201,8 +201,7 @@ const styles = StyleSheet.create({
   },
   btnGetText: {
     color: theme.colors.onBrand,
-    fontSize: 14,
-    fontWeight: '600'
+    ...typography.labelMd
   },
   btnGetTextDisabled: {
     color: theme.colors.onBrand

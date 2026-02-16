@@ -70,6 +70,7 @@ export interface MarketDetailResponse {
     probability: number;
     price_points_per_share: number;
   }>;
+  participants?: number;
   user_position: {
     option_id: string;
     shares: number;
@@ -179,5 +180,23 @@ export interface OnboardingResponse {
 
 export interface ReferralCodeResponse {
   code: string;
+  request_id: string;
+}
+
+export type NotificationType = 'trade_result' | 'market_closing' | 'points_received' | 'system';
+
+export interface NotificationItem {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  read: boolean;
+  created_at: string; // ISO 8601
+  target_market_id?: string; // optional deep link
+}
+
+export interface NotificationListResponse {
+  items: NotificationItem[];
+  next_cursor: string | null;
   request_id: string;
 }

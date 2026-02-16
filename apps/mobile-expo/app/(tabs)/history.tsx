@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '../../src/api';
 import { trackEvent } from '../../src/analytics';
 import { AppSurface } from '../../src/components/AppSurface';
@@ -46,7 +46,7 @@ export default function HistoryScreen() {
 
   const activeState = useMemo(() => segmentStates[segment], [segment, segmentStates]);
 
-  async function loadSegment(target: Segment, options?: { showLoading?: boolean }) {
+  const loadSegment = useCallback(async (target: Segment, options?: { showLoading?: boolean }) => {
     if (!session) {
       return;
     }
@@ -95,7 +95,7 @@ export default function HistoryScreen() {
         }
       }));
     }
-  }
+  }, [api, refreshMe, session]);
 
   useFocusEffect(
     useCallback(() => {
@@ -123,7 +123,7 @@ export default function HistoryScreen() {
       return;
     }
     void loadSegment('participating', { showLoading: true });
-  }, [session]);
+  }, [loadSegment, session]);
 
   usePolling(() => {
     void loadSegment(segment, { showLoading: false });
@@ -222,9 +222,8 @@ export default function HistoryScreen() {
     <AppSurface scrollRef={scrollRef} contentContainerStyle={{ backgroundColor: theme.colors.bgSecondary }} onRefresh={() => loadSegment(segment, { showLoading: false })}>
       <WalletHeader
         points={me?.balances.points ?? null}
-        onRefresh={handleRefresh}
-        onHelp={() => {}}
-        onNotification={() => {}}
+        onNotification={() => { hapticSelection(); router.push('/notifications'); }}
+        notificationCount={3}
       />
 
       <View style={styles.segmentRow}>
